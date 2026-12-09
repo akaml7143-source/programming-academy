@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Real browser-backed preview for HTML, CSS, and JavaScript projects.
@@ -39,7 +39,7 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
             if (mounted) setState(() => _loading = false);
           },
           onWebResourceError: (error) {
-            if (!mounted || !error.isForMainFrame) return;
+            if (!mounted || error.isForMainFrame != true) return;
             setState(() {
               _loading = false;
               _error = error.description;
