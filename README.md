@@ -28,6 +28,12 @@ An Arabic-first bilingual learning application for studying programming from beg
 - مختبر كتابة أكواد مع إمكانية النسخ.
 - مسار GitHub Actions لفحص وبناء APK.
 
+## Complete curriculum | المنهج الكامل
+
+The planned beginner-to-professional sequence is documented in [docs/COMPLETE_CURRICULUM.md](docs/COMPLETE_CURRICULUM.md). It distinguishes what exists in the app now from what remains planned.
+
+خارطة المنهج من الصفر إلى الاحتراف موجودة في [docs/COMPLETE_CURRICULUM.md](docs/COMPLETE_CURRICULUM.md)، مع توضيح المنفذ حالياً وما زال ضمن الخطة.
+
 ## Bilingual rule | قاعدة اللغتين
 
 Every English learning sentence is followed immediately by its Arabic meaning.
