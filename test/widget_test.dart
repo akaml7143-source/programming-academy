@@ -59,7 +59,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const AcademyApp());
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('المختبر'));
