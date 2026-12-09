@@ -782,12 +782,6 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
     saveDraft();
   }
 
-  String _tag(String tag, String fallback) {
-    final match = RegExp('<$tag[^>]*>([\\s\\S]*?)</$tag>',
-      caseSensitive: false).firstMatch(controller.text);
-    return match?.group(1)?.replaceAll(RegExp('<[^>]+>'), '').trim() ?? fallback;
-  }
-
   Widget _phone() {
     final html = selectedLanguage == 'HTML';
     return Center(
@@ -1017,7 +1011,7 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
             }, icon: const Icon(Icons.copy), label: const Text('نسخ الكود')),
             OutlinedButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text(
-                'التشغيل الفعلي للغات قيد التجهيز؛ المعاينة المباشرة الحالية لـ HTML.'))),
+                'التشغيل الفعلي للغات قيد التجهيز؛ المعاينة المباشرة تعرض HTML المدعوم أثناء الكتابة. تشغيل Python وDart وFlutter الفعلي قيد التطوير.'))),
               icon: const Icon(Icons.play_arrow), label: const Text('تشغيل')),
           ]),
         ]);
@@ -1037,7 +1031,7 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
         const SizedBox(height: 12),
         _phone(),
         const SizedBox(height: 8),
-        const Text('تتحدث معاينة HTML مع كل تعديل',
+        const Text('تُعرض عناصر HTML المدعومة وتتحدث فور كل تعديل',
           style: TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
       ]);
       return ListView(padding: const EdgeInsets.all(16), children: [
