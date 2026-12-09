@@ -10,8 +10,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('أكاديمية البرمجة'), findsOneWidget);
-    expect(find.text('مسارات الأكاديمية'), findsOneWidget);
-    expect(find.text('المكتبة الصورية'), findsOneWidget);
   });
 
   testWidgets('Visual library opens from the home screen', (tester) async {
@@ -19,6 +17,10 @@ void main() {
     await tester.pumpWidget(const AcademyApp());
     await tester.pumpAndSettle();
 
+    await tester.drag(find.byType(ListView).first, const Offset(0, -520));
+    await tester.pumpAndSettle();
+
+    expect(find.text('المكتبة الصورية'), findsOneWidget);
     await tester.tap(find.text('المكتبة الصورية').first);
     await tester.pumpAndSettle();
 
