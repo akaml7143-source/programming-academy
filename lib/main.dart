@@ -122,7 +122,7 @@ class _AcademyShellState extends State<AcademyShell> {
       const CodeLabScreen(),
       ProgressScreen(completed: completed),
       const GlossaryScreen(),
-      const DeveloperToolboxScreen(),
+      DeveloperToolboxScreen(onOpenLab: () => setState(() => selectedIndex = 2)),
     ];
     return Directionality(
       textDirection: TextDirection.rtl,
