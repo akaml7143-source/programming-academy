@@ -1000,7 +1000,7 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
         const SizedBox(height: 12),
         _phone(),
         const SizedBox(height: 8),
-        const Text('تُعرض عناصر HTML المدعومة وتتحدث فور كل تعديل',
+        const Text('معاينة مباشرة لـ HTML وCSS وJavaScript',
           style: TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
       ]);
       return ListView(padding: const EdgeInsets.all(16), children: [
@@ -1041,8 +1041,8 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
         const SizedBox(height: 18),
         const Card(child: Padding(padding: EdgeInsets.all(14),
           child: BilingualPair(value: BilingualText(
-            'The live preview currently renders a safe HTML subset. Running Python, Dart, and Flutter, diagnostics, project packaging, and APK builds need dedicated execution and build services.',
-            'المعاينة المباشرة الحالية تدعم جزءاً آمناً من HTML. تشغيل Python وDart وFlutter وتشخيص الأخطاء وتجميع المشاريع وبناء APK تحتاج بيئات تشغيل وبناء مخصصة ضمن مراحل التطوير.')))),
+            'The browser preview supports HTML, CSS, and JavaScript. Python, Dart, and Flutter execution engines are still being built and are not active yet.',
+            'معاينة المتصفح تدعم HTML وCSS وJavaScript. محركات تشغيل Python وDart وFlutter ما زالت قيد البناء ولم تُفعّل بعد.')))),
       ]);
     }));
   }
