@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/academy_data.dart';
 import 'screens/visual_library_screen.dart';
+import 'screens/developer_toolbox_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -121,6 +122,7 @@ class _AcademyShellState extends State<AcademyShell> {
       const CodeLabScreen(),
       ProgressScreen(completed: completed),
       const GlossaryScreen(),
+      const DeveloperToolboxScreen(),
     ];
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -135,6 +137,7 @@ class _AcademyShellState extends State<AcademyShell> {
             NavigationDestination(icon: Icon(Icons.code), label: 'المختبر'),
             NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'إنجازاتي'),
             NavigationDestination(icon: Icon(Icons.translate), label: 'المصطلحات'),
+            NavigationDestination(icon: Icon(Icons.build_circle_outlined), selectedIcon: Icon(Icons.build_circle), label: 'الأدوات'),
           ],
         ),
       ),

@@ -33,8 +33,8 @@ void main() {
 
   testWidgets('Code studio opens with editor and phone preview', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await tester.view.setPhysicalSize(const Size(900, 1600));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
