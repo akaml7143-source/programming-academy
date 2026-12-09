@@ -890,7 +890,7 @@ class AcademyPreview extends StatelessWidget {
                   context: context,
                   locale: const flutter.Locale('ar'),
                   delegates: const [
-                    flutter_localizations.GlobalMaterialLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
                     flutter_localizations.GlobalWidgetsLocalizations.delegate,
                   ],
                   child: flutter.Material(color: Colors.transparent, child: _editor()),
