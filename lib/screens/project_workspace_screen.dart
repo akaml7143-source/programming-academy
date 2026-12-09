@@ -18,7 +18,8 @@ import '../services/python_runtime_service.dart';
 import 'live_web_preview.dart';
 
 class ProjectWorkspaceScreen extends StatefulWidget {
-  const ProjectWorkspaceScreen({super.key});
+  const ProjectWorkspaceScreen({super.key, this.useNativePreview = true});
+  final bool useNativePreview;
 
   @override
   State<ProjectWorkspaceScreen> createState() => _ProjectWorkspaceScreenState();
@@ -529,6 +530,47 @@ class AcademyPreview extends StatelessWidget {
     }
   }
 
+  void _adjustIndent({required bool add}) {
+    final value = _controller.value;
+    final text = value.text;
+    final a = value.selection.start.clamp(0, text.length).toInt();
+    final b = value.selection.end.clamp(0, text.length).toInt();
+    final first = a < b ? a : b;
+    final last = a < b ? b : a;
+    final lineStart = text.lastIndexOf('\n', first - 1) + 1;
+    final nextBreak = text.indexOf('\n', last);
+    final blockEnd = nextBreak < 0 ? text.length : nextBreak;
+    final changed = text.substring(lineStart, blockEnd).split('\n').map((line) {
+      if (add) return '  $line';
+      if (line.startsWith('\t')) return line.substring(1);
+      if (line.startsWith('  ')) return line.substring(2);
+      if (line.startsWith(' ')) return line.substring(1);
+      return line;
+    }).toList(growable: false);
+    final replacement = changed.join('\n');
+    final updated = text.replaceRange(lineStart, blockEnd, replacement);
+    _controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: lineStart + replacement.length),
+    );
+  }
+
+  void _duplicateCurrentLine() {
+    final text = _controller.text;
+    if (text.isEmpty) return;
+    final caret = _controller.selection.extentOffset.clamp(0, text.length).toInt();
+    final lineStart = text.lastIndexOf('\n', caret - 1) + 1;
+    final nextBreak = text.indexOf('\n', caret);
+    final lineEnd = nextBreak < 0 ? text.length : nextBreak;
+    final line = text.substring(lineStart, lineEnd);
+    final insert = '\n$line';
+    final updated = text.replaceRange(lineEnd, lineEnd, insert);
+    _controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: lineEnd + insert.length),
+    );
+  }
+
   Future<void> _showFindReplace() async {
     String find = '';
     String replacement = '';
@@ -675,6 +717,15 @@ class AcademyPreview extends StatelessWidget {
               IconButton(tooltip: 'تنظيف الفراغات الزائدة', visualDensity: VisualDensity.compact,
                 onPressed: _cleanTrailingSpaces,
                 icon: const Icon(Icons.cleaning_services_outlined, color: Color(0xFFC3D7CE), size: 18)),
+              IconButton(tooltip: 'زيادة المسافة البادئة', visualDensity: VisualDensity.compact,
+                onPressed: () => _adjustIndent(add: true),
+                icon: const Icon(Icons.format_indent_increase, color: Color(0xFFC3D7CE), size: 18)),
+              IconButton(tooltip: 'تقليل المسافة البادئة', visualDensity: VisualDensity.compact,
+                onPressed: () => _adjustIndent(add: false),
+                icon: const Icon(Icons.format_indent_decrease, color: Color(0xFFC3D7CE), size: 18)),
+              IconButton(tooltip: 'تكرار السطر الحالي', visualDensity: VisualDensity.compact,
+                onPressed: _duplicateCurrentLine,
+                icon: const Icon(Icons.content_copy, color: Color(0xFFC3D7CE), size: 18)),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                 child: Text('${_controller.text.split('\n').length} سطر • ${_controller.text.length} حرف',
                   style: const TextStyle(color: Color(0xFF9DB7AA), fontSize: 10))),
@@ -790,7 +841,8 @@ class AcademyPreview extends StatelessWidget {
         ]),
       );
     }
-    return LiveWebPreview(source: _webDocument());
+    final document = _webDocument();
+    return widget.useNativePreview ? LiveWebPreview(source: document) : SafeHtmlPreview(source: document);
   }
 
   @override

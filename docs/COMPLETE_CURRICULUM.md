@@ -1,6 +1,6 @@
 # Complete Learning Roadmap | خارطة المنهج الكامل
 
-> Status: curriculum blueprint. The installed app currently contains starter lessons and a first visual library; the full lesson catalogue below is planned for gradual implementation and verification.
+> Status: staged curriculum. The app currently includes 24 bilingual lessons across eight learning paths. The remaining topics and advanced projects below are still a roadmap and will be added in reviewed batches.
 
 > الحالة: هذه خارطة المنهج المعتمدة للتوسّع. يحتوي التطبيق حالياً على دروس تأسيسية ومكتبة مرئية أولية، وسيُضاف المحتوى الكامل على دفعات مع اختبار كل دفعة.
 

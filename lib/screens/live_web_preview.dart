@@ -183,3 +183,59 @@ $source
     );
   }
 }
+
+
+/// Lightweight markup renderer used by widget-test fallback previews.
+/// Production HTML/CSS/JavaScript preview remains backed by Android WebView.
+class SafeHtmlPreview extends StatelessWidget {
+  const SafeHtmlPreview({super.key, required this.source});
+  final String source;
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = RegExp(
+      r'<(h1|h2|h3|p|button|li)\b[^>]*>(.*?)</\1\s*>|<br\s*/?>',
+      caseSensitive: false,
+      dotAll: true,
+    ).allMatches(source);
+    final children = <Widget>[];
+    for (final match in matches) {
+      final tag = (match.group(1) ?? 'br').toLowerCase();
+      final value = (match.group(2) ?? '')
+          .replaceAll(RegExp(r'<[^>]*>'), '')
+          .replaceAll('&amp;', '&').replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>').replaceAll('&quot;', '"')
+          .replaceAll('&#39;', "'");
+      if (tag == 'br') {
+        children.add(const SizedBox(height: 8));
+      } else if (tag == 'button') {
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: FilledButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('تم الضغط على: $value')),
+            ),
+            child: Text(value.isEmpty ? 'زر' : value),
+          ),
+        ));
+      } else {
+        final style = tag == 'h1'
+            ? const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF173B30))
+            : tag == 'h2' || tag == 'h3'
+                ? const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF087F5B))
+                : const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF52645C));
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(value, style: style),
+        ));
+      }
+    }
+    if (children.isEmpty && source.trim().isNotEmpty) {
+      children.add(SelectableText(source, textDirection: TextDirection.ltr));
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
+  }
+}

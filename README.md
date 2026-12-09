@@ -9,14 +9,14 @@ An Arabic-first bilingual learning application for studying programming from beg
 - Flutter application with an emerald Material 3 interface.
 - Responsive layouts designed for phones and tablets.
 - Eight learning paths: foundations, Python, Dart, Flutter, web, databases/backend, AI, and software engineering.
-- Starter lessons with bilingual explanations, code examples, expected output, exercises, and quizzes.
+- 24 bilingual lessons across eight learning paths, with examples, expected output, exercises, and quizzes.
 - Local lesson progress saved on the device.
 - English-to-Arabic programming glossary.
-- Code-writing workspace with copy support.
+- Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, local project storage, HTML/CSS/JavaScript WebView preview, restricted educational Python and Dart runners, and an experimental Flutter preview.
 - Illustrated visual library with 10 diagrams covering programming basics, web, Flutter, app architecture, Git, and release workflow.
-- Code practice workspace with Python, Dart, and HTML starter templates plus locally saved drafts.
+
 - An eight-step visual roadmap from an app idea to an Android APK.
-- The current code workspace does not execute programs yet; a secure execution environment is a separately planned feature.
+
 - GitHub Actions workflow for Android APK checks and build.
 
 - تطبيق Flutter بواجهة زمردية.
@@ -63,6 +63,6 @@ The GitHub Actions workflow generates the Android platform scaffold in its build
 
 ## Scope note | ملاحظة حول نطاق الإصدار
 
-This commit creates the app foundation and a reviewed starter lesson set. The eight learning paths and full curriculum roadmap are present, but the complete professional course library is not finished yet. More lesson batches, a real code execution engine, cloud synchronization, and iOS build automation remain future development tasks.
+The current release contains eight learning paths and 24 bilingual lessons; the complete professional curriculum remains a staged expansion, not a finished catalogue. Python and Dart execution are restricted educational subsets. Flutter preview is experimental. The GitHub workflow builds the Academy app itself; generating APKs for learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
 
 يؤسس هذا الإصدار التطبيق ويضيف مجموعة أولية من الدروس. المسارات الثمانية وخارطة المنهج موجودة، لكن مكتبة الدورات الاحترافية الكاملة لم تكتمل بعد. ما زالت هناك مهام لاحقة مثل إضافة دفعات دروس، ومحرك حقيقي لتشغيل الأكواد، والمزامنة السحابية، وأتمتة بناء iOS.

@@ -52,7 +52,7 @@ void main() {
     expect(find.text('اختر المجال'), findsOneWidget);
   });
 
-  testWidgets('Code studio opens with editor and phone preview', (tester) async {
+  testWidgets('Main lab opens the multi-file workspace and preview-only screen', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
@@ -61,22 +61,13 @@ void main() {
 
     await tester.pumpWidget(const AcademyApp(useNativePreview: false));
     await tester.pumpAndSettle();
-
     await tester.tap(find.text('المختبر'));
     await tester.pumpAndSettle();
 
-    expect(find.text('استوديو صناعة التطبيقات'), findsOneWidget);
-    expect(find.text('معاينة الهاتف'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
-
-    await tester.enterText(
-      find.byType(TextField),
-      '<h1>My live preview</h1><p>It updates as I type.</p>',
-    );
-    await tester.pump();
-
-    expect(find.text('My live preview'), findsOneWidget);
-    expect(find.text('It updates as I type.'), findsOneWidget);
+    expect(find.text('المعاينة فقط'), findsOneWidget);
+    expect(find.textContaining('ولا تنشئ ملفات APK'), findsOneWidget);
+    expect(find.text('index.html'), findsWidgets);
+    expect(find.text('إضافة ملف'), findsOneWidget);
   });
 
   testWidgets('Notes can be created, edited, and persisted', (tester) async {
@@ -105,7 +96,7 @@ void main() {
     expect(find.text('مراجعة المتغيرات والدوال'), findsOneWidget);
   });
 
-  testWidgets('Training projects can be saved, reopened, and edited', (tester) async {
+  testWidgets('Workspace projects and files are saved locally', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openTools(tester);
 
@@ -113,31 +104,25 @@ void main() {
     await tester.tap(find.text('4. ورشة صناعة التطبيقات'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField).at(0), 'مشروع الاختبار');
-    await tester.enterText(find.byType(TextField).at(1), '<h1>النسخة الأولى</h1>');
-    await tester.tap(find.text('حفظ المشروع'));
+    await tester.tap(find.byTooltip('مشروع جديد'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'مشروع تدريبي محفوظ');
+    await tester.tap(find.text('إنشاء'));
     await tester.pumpAndSettle();
 
-    await scrollTo(tester, 'مشروع الاختبار');
-    expect(find.text('مشروع الاختبار'), findsOneWidget);
+    expect(find.text('مشروع تدريبي محفوظ'), findsOneWidget);
+    await tester.tap(find.text('إضافة ملف'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'notes.py');
+    await tester.tap(find.text('إضافة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('notes.py'), findsWidgets);
     final prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getStringList('academy_toolbox_projects')!.first,
-      contains('مشروع الاختبار'),
-    );
-
-    await tester.tap(find.text('مشروع الاختبار'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(1), '<h1>النسخة الثانية</h1>');
-    await tester.tap(find.text('حفظ المشروع'));
-    await tester.pumpAndSettle();
-
-    expect(
-      (await SharedPreferences.getInstance())
-          .getStringList('academy_toolbox_projects')!
-          .first,
-      contains('النسخة الثانية'),
-    );
+    final saved = prefs.getStringList('academy_workspace_projects')!;
+    expect(saved, isNotEmpty);
+    expect(saved.first, contains('مشروع تدريبي محفوظ'));
+    expect(saved.first, contains('notes.py'));
   });
 
   testWidgets('Error tutor explains a common unmatched brace', (tester) async {
@@ -155,7 +140,7 @@ void main() {
     expect(find.textContaining('قوس فتح'), findsOneWidget);
   });
 
-  testWidgets('Challenge permits retry after an incorrect answer', (tester) async {
+  testWidgets('Challenge centre explains answers and advances', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openTools(tester);
 
@@ -163,19 +148,16 @@ void main() {
     await tester.tap(find.text('8. الاختبارات والتحديات'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('challenge-option-1')));
+    expect(find.text('مركز التحديات والاختبارات'), findsOneWidget);
+    await tester.tap(find.text('إطفاء الجهاز'));
     await tester.pump();
-    await tester.tap(find.text('تحقق'));
-    await tester.pumpAndSettle();
-    expect(find.text('إعادة المحاولة'), findsOneWidget);
-
-    await tester.tap(find.text('إعادة المحاولة'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('challenge-option-0')));
-    await tester.pump();
-    await tester.tap(find.text('تحقق'));
+    await tester.tap(find.text('تحقق من الإجابة'));
     await tester.pumpAndSettle();
 
-    expect(find.text('أحسنت! المتغير يخزن قيمة.'), findsOneWidget);
+    expect(find.textContaining('الإجابة الصحيحة: تخزين قيمة.'), findsOneWidget);
+    await tester.tap(find.text('السؤال التالي'));
+    await tester.pumpAndSettle();
+    expect(find.text('2/12'), findsOneWidget);
   });
+}
 }

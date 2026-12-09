@@ -319,92 +319,6 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     );
   }
 
-  void _openChallenge() {
-    int? answer;
-    bool checked = false;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, refresh) {
-          Widget choice(String label, int value) {
-            final selected = answer == value;
-            return InkWell(
-              key: ValueKey<String>('challenge-option-' + value.toString()),
-              borderRadius: BorderRadius.circular(12),
-              onTap: checked ? null : () => refresh(() => answer = value),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 5),
-                child: Row(
-                  children: [
-                    Icon(
-                      selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                      color: selected ? _green : Colors.blueGrey,
-                    ),
-                    const SizedBox(width: 9),
-                    Text(label),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return AlertDialog(
-            title: const Text('تحدي البرمجة'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'ما وظيفة المتغير (Variable)؟\n\n'
-                  'أ) تخزين قيمة يمكن استخدامها لاحقاً\n'
-                  'ب) إيقاف التطبيق\n'
-                  'ج) تغيير لون الشاشة',
-                ),
-                const SizedBox(height: 10),
-                choice('أ', 0),
-                choice('ب', 1),
-                choice('ج', 2),
-                if (checked) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    answer == 0
-                        ? 'أحسنت! المتغير يخزن قيمة.'
-                        : 'الإجابة الصحيحة هي أ. اقرأ الشرح ثم أعد المحاولة.',
-                    style: const TextStyle(
-                      color: _green,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('إغلاق'),
-              ),
-              if (checked && answer != 0)
-                FilledButton(
-                  onPressed: () => refresh(() {
-                    answer = null;
-                    checked = false;
-                  }),
-                  child: const Text('إعادة المحاولة'),
-                )
-              else
-                FilledButton(
-                  onPressed: answer == null || checked
-                      ? null
-                      : () => refresh(() => checked = true),
-                  child: const Text('تحقق'),
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
   Widget _toolCard({
     required int number,
     required String title,
@@ -449,7 +363,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: _ink),
             ),
             const SizedBox(height: 5),
-            const Text('عشر أدوات تساعدك تتعلم وتبني مشاريعك خطوة بخطوة.'),
+            const Text('عشر أدوات تعليمية وعملية مترابطة؛ حالة كل ميزة موضحة داخلها.'),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(16),
@@ -478,27 +392,21 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             _toolCard(
               number: 1,
               title: 'محرر الأكواد الاحترافي',
-              subtitle: 'افتح المحرر لكتابة الكود وحفظ المسودة واستخدام القوالب.',
+              subtitle: 'محرر متعدد الملفات مع أرقام الأسطر والتلوين والإكمال التلقائي والبحث.',
               icon: Icons.code,
               onTap: _openWorkspace,
             ),
             _toolCard(
               number: 2,
-              title: 'مشغّل الأكواد',
-              subtitle: 'يفتح المعاينة الحية المتاحة حالياً للغة HTML.',
+              title: 'مشغّل الأكواد الآمن',
+              subtitle: 'تشغيل تعليمي محدود لـ Python وDart، ومعاينة فعلية للويب.',
               icon: Icons.play_circle_outline,
-              onTap: () {
-                _showInfo(
-                  'حالة مشغّل الأكواد',
-                  'المعاينة الحية الحالية تدعم HTML فقط. تشغيل Python وDart وFlutter فعلياً يحتاج بيئة تنفيذ معزولة وخادماً آمناً، لذلك لا نعرضها كأنها تعمل الآن.',
-                  Icons.play_circle_outline,
-                );
-              },
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 3,
               title: 'مدرس الأخطاء',
-              subtitle: 'فحص أولي للكود مع تفسير الملاحظات بالعربية.',
+              subtitle: 'تشخيص أولي للأخطاء الشائعة؛ لا يستبدل فحوصات المحرك الفعلية.',
               icon: Icons.bug_report_outlined,
               onTap: _openDiagnostics,
             ),
@@ -507,19 +415,19 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               title: 'ورشة صناعة التطبيقات',
               subtitle: 'أنشئ مشروعاً تدريبياً واحفظه وعدّله.',
               icon: Icons.construction,
-              onTap: _addProject,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 5,
               title: 'معاينة الهاتف المباشرة',
-              subtitle: 'شاهد مشاريع الويب وواجهات Flutter ضمن الاستوديو متعدد الملفات.',
+              subtitle: 'WebView للويب، ومعاينة Flutter تجريبية؛ لا تنشئ APK.',
               icon: Icons.phone_android,
               onTap: _openWorkspace,
             ),
             _toolCard(
               number: 6,
-              title: 'بناء ملفات APK',
-              subtitle: 'بناء نسخة الأكاديمية ونشرها عبر GitHub Actions.',
+              title: 'بناء APK للأكاديمية',
+              subtitle: 'يبني تطبيق الأكاديمية فقط؛ بناء مشاريع المتعلم غير متاح بعد.',
               icon: Icons.android,
               onTap: () => _showInfo(
                 'بناء APK',
@@ -530,16 +438,16 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             _toolCard(
               number: 7,
               title: 'مكتبة المشاريع العملية',
-              subtitle: 'افتح مشاريعك المحفوظة أو أنشئ مشروعاً جديداً.',
+              subtitle: 'إدارة المشاريع متعددة الملفات المحفوظة محلياً على الجهاز.',
               icon: Icons.folder_open,
-              onTap: _addProject,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 8,
               title: 'الاختبارات والتحديات',
-              subtitle: 'اختبر فهمك مع تصحيح وإمكانية إعادة المحاولة.',
+              subtitle: '12 سؤالاً متدرجاً مع شرح فوري وحفظ أفضل نتيجة.',
               icon: Icons.quiz_outlined,
-              onTap: _openChallenge,
+              onTap: _openChallengeCenter,
             ),
             _toolCard(
               number: 9,
@@ -547,20 +455,6 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               subtitle: 'أضف ملاحظاتك وعدّلها واحذفها؛ تحفظ محلياً.',
               icon: Icons.note_alt_outlined,
               onTap: _addNote,
-            ),
-            _toolCard(
-              number: 11,
-              title: 'استوديو المشاريع متعدد الملفات',
-              subtitle: 'ملفات HTML وCSS وJavaScript وDart وPython، مع حفظ ومعاينة وتشغيل محدود لـ Dart.',
-              icon: Icons.code_rounded,
-              onTap: _openWorkspace,
-            ),
-            _toolCard(
-              number: 12,
-              title: 'مركز الاختبارات المتدرجة',
-              subtitle: '12 سؤالاً متنوعاً مع تصحيح فوري وشرح عربي وحفظ أفضل نتيجة.',
-              icon: Icons.emoji_events_outlined,
-              onTap: _openChallengeCenter,
             ),
             _toolCard(
               number: 10,

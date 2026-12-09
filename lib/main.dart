@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/academy_data.dart';
+import 'data/academy_curriculum_extension.dart';
 import 'screens/visual_library_screen.dart';
 import 'screens/developer_toolbox_screen.dart';
-import 'screens/live_web_preview.dart';
+import 'screens/project_workspace_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -203,15 +204,15 @@ class PageFrame extends StatelessWidget {
 }
 
 AcademyLesson findNextLesson(Set<String> completed) {
-  for (final course in academyCourses) {
+  for (final course in academyCurriculum) {
     for (final lesson in course.lessons) {
       if (!completed.contains(lesson.id)) return lesson;
     }
   }
-  return academyCourses.first.lessons.first;
+  return academyCurriculum.first.lessons.first;
 }
 
-int get totalLessons => academyCourses.fold<int>(0, (sum, course) => sum + course.lessons.length);
+int get totalLessons => academyCurriculum.fold<int>(0, (sum, course) => sum + course.lessons.length);
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -349,7 +350,7 @@ class HomeScreen extends StatelessWidget {
               return Wrap(
                 spacing: 12,
                 runSpacing: 12,
-                children: academyCourses.map((course) {
+                children: academyCurriculum.map((course) {
                   return SizedBox(
                     width: width,
                     child: CourseCard(
@@ -475,7 +476,7 @@ class CoursesScreen extends StatelessWidget {
           const SizedBox(height: 4),
           const Text('Courses • English title, then Arabic meaning.', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 12),
-          ...academyCourses.map((course) => Padding(
+          ...academyCurriculum.map((course) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: CourseCard(course: course, completed: completed, onTap: () => onOpenCourse(course)),
               )),
@@ -735,316 +736,13 @@ class LessonSection extends StatelessWidget {
   }
 }
 
-class CodeLabScreen extends StatefulWidget {
+class CodeLabScreen extends StatelessWidget {
   const CodeLabScreen({super.key, this.useNativePreview = true});
-
   final bool useNativePreview;
-  @override
-  State<CodeLabScreen> createState() => _CodeLabScreenState();
-}
-
-class _CodeLabScreenState extends State<CodeLabScreen> {
-  final TextEditingController controller = TextEditingController(
-    text: '<h1>My first app</h1>\n<p>I am learning to build apps.</p>\n<button>Start</button>',
-  );
-  String selectedLanguage = 'HTML';
-  int device = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    controller.addListener(_refresh);
-    loadDraft();
-  }
-
-  void _refresh() { if (mounted) setState(() {}); }
-
-  Future<void> loadDraft() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString('code_lab_draft');
-    final language = prefs.getString('code_lab_language') ?? 'HTML';
-    if (!mounted) return;
-    setState(() {
-      if (saved != null) controller.text = saved;
-      selectedLanguage = language;
-    });
-  }
-
-  Future<void> saveDraft() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('code_lab_draft', controller.text);
-    await prefs.setString('code_lab_language', selectedLanguage);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم حفظ المشروع على هذا الجهاز.')));
-  }
-
-  void useTemplate(String language, String code) {
-    setState(() {
-      selectedLanguage = language;
-      controller.value = TextEditingValue(
-        text: code, selection: TextSelection.collapsed(offset: code.length));
-    });
-    saveDraft();
-  }
-
-  Widget _phone() {
-    final html = selectedLanguage == 'HTML';
-    return Center(
-      child: Container(
-        width: device == 0 ? 238 : 270,
-        padding: const EdgeInsets.all(9),
-        decoration: BoxDecoration(color: const Color(0xFF17231F),
-          borderRadius: BorderRadius.circular(34),
-          boxShadow: const [BoxShadow(color: Color(0x26000000),
-            blurRadius: 16, offset: Offset(0, 7))]),
-        child: Container(
-          height: 420, clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: const Color(0xFFF7FBF8),
-            borderRadius: BorderRadius.circular(27)),
-          child: Column(children: [
-            Container(height: 26, alignment: Alignment.center,
-              child: Container(width: 62, height: 13,
-                decoration: BoxDecoration(color: const Color(0xFF17231F),
-                  borderRadius: BorderRadius.circular(12)))),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: html
-                    ? (widget.useNativePreview
-                        ? LiveWebPreview(source: controller.text)
-                        : LiveHtmlPreview(source: controller.text))
-                    : _codePreview(),
-              ),
-            ),
-
-            Container(height: 5, width: 76, margin: const EdgeInsets.only(bottom: 7),
-              decoration: BoxDecoration(color: const Color(0xFF263A32),
-                borderRadius: BorderRadius.circular(8))),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Widget _codePreview() {
-    final isPython = selectedLanguage == 'Python';
-    final heading = isPython ? 'مخرجات البرنامج' : 'معاينة الكود';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0F6F2),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDCEAE2)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(heading, style: const TextStyle(
-            color: Color(0xFF173B30), fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          SelectableText(
-            controller.text,
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(
-              fontFamily: 'monospace', fontSize: 11,
-              color: Color(0xFF52645C), height: 1.5),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            isPython
-              ? 'هذه معاينة للكود المكتوب. محرك تنفيذ Python التفاعلي قيد التطوير.'
-              : 'تظهر تغييرات الكود هنا مباشرة. تشغيل Dart وFlutter فعلياً يحتاج محرك بناء مخصص.',
-            style: const TextStyle(fontSize: 11, color: Color(0xFF687A72)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _editor() {
-    final count = '\n'.allMatches(controller.text).length + 1;
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF101B18),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF29473D)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1B2B25),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.circle, size: 9, color: Color(0xFFFF6B6B)),
-                const SizedBox(width: 5),
-                const Icon(Icons.circle, size: 9, color: Color(0xFFFFD166)),
-                const SizedBox(width: 5),
-                const Icon(Icons.circle, size: 9, color: Color(0xFF55C98A)),
-                const Spacer(),
-                Text(
-                  '$selectedLanguage  •  main',
-                  textDirection: TextDirection.ltr,
-                  style: const TextStyle(color: Color(0xFFC3D7CE), fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 300,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 36,
-                  padding: const EdgeInsets.only(top: 12),
-                  color: const Color(0xFF15231E),
-                  child: Column(
-                    children: List.generate(
-                      count,
-                      (i) => SizedBox(
-                        height: 22,
-                        child: Text(
-                          '${i + 1}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 11,
-                            color: Color(0xFF6E8A7D),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    minLines: null,
-                    maxLines: null,
-                    expands: true,
-                    keyboardType: TextInputType.multiline,
-                    textAlign: TextAlign.left,
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 13,
-                      height: 1.7,
-                      color: Color(0xFFE0F2E9),
-                    ),
-                    cursorColor: const Color(0xFF66D6A7),
-                    decoration: const InputDecoration(
-                      contentPadding: EdgeInsets.fromLTRB(10, 12, 10, 12),
-                      border: InputBorder.none,
-                      hintText: 'Write your code here...',
-                      hintStyle: TextStyle(color: Color(0xFF71877D)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    controller.removeListener(_refresh);
-    controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    return PageFrame(child: LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 760;
-      final editor = Column(crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _editor(),
-          const SizedBox(height: 10),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            FilledButton.icon(onPressed: saveDraft,
-              icon: const Icon(Icons.save_outlined), label: const Text('حفظ المشروع')),
-            OutlinedButton.icon(onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: controller.text));
-              if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('تم نسخ الكود.')));
-            }, icon: const Icon(Icons.copy), label: const Text('نسخ الكود')),
-            OutlinedButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text(
-                'التشغيل الفعلي للغات قيد التجهيز؛ المعاينة المباشرة تعرض HTML المدعوم أثناء الكتابة. تشغيل Python وDart وFlutter الفعلي قيد التطوير.'))),
-              icon: const Icon(Icons.play_arrow), label: const Text('تشغيل')),
-          ]),
-        ]);
-      final preview = Column(children: [
-        Row(children: [
-          const Expanded(child: Text('معاينة الهاتف',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-          SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 0, icon: Icon(Icons.phone_android, size: 16)),
-              ButtonSegment(value: 1, icon: Icon(Icons.tablet_android, size: 16)),
-            ],
-            selected: {device},
-            onSelectionChanged: (v) => setState(() => device = v.first),
-            showSelectedIcon: false),
-        ]),
-        const SizedBox(height: 12),
-        _phone(),
-        const SizedBox(height: 8),
-        const Text('معاينة مباشرة لـ HTML وCSS وJavaScript',
-          style: TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
-      ]);
-      return ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('استوديو صناعة التطبيقات',
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold,
-            color: Color(0xFF173B30))),
-        const SizedBox(height: 4),
-        const Text('Code editor + live device preview',
-          textDirection: TextDirection.ltr,
-          style: TextStyle(color: Colors.grey, fontSize: 12)),
-        const SizedBox(height: 12),
-        const BilingualPair(value: BilingualText(
-          'Write code and see supported previews update as you type.',
-          'اكتب الكود وشاهد المعاينة المدعومة تتحدث أثناء الكتابة.')),
-        const SizedBox(height: 14),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          ChoiceChip(label: const Text('HTML'), selected: selectedLanguage == 'HTML',
-            onSelected: (_) => useTemplate('HTML',
-              '<h1>My first app</h1>\n<p>I am learning to build apps.</p>\n<button>Start</button>')),
-          ChoiceChip(label: const Text('Python'), selected: selectedLanguage == 'Python',
-            onSelected: (_) => useTemplate('Python',
-              'name = "Learner"\nprint("Hello, " + name)')),
-          ChoiceChip(label: const Text('Dart'), selected: selectedLanguage == 'Dart',
-            onSelected: (_) => useTemplate('Dart',
-              'void main() {\n  print("Hello, world!");\n}')),
-          ChoiceChip(label: const Text('Flutter'), selected: selectedLanguage == 'Flutter',
-            onSelected: (_) => useTemplate('Flutter',
-              'MaterialApp(\n  home: Scaffold(\n    body: Center(\n      child: Text("Hello app!"),\n    ),\n  ),\n)')),
-        ]),
-        const SizedBox(height: 12),
-        if (wide) Row(crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 6, child: editor),
-            const SizedBox(width: 18),
-            Expanded(flex: 5, child: preview),
-          ])
-        else ...[editor, const SizedBox(height: 22), preview],
-        const SizedBox(height: 18),
-        const Card(child: Padding(padding: EdgeInsets.all(14),
-          child: BilingualPair(value: BilingualText(
-            'The browser preview supports HTML, CSS, and JavaScript. Python, Dart, and Flutter execution engines are still being built and are not active yet.',
-            'معاينة المتصفح تدعم HTML وCSS وJavaScript. محركات تشغيل Python وDart وFlutter ما زالت قيد البناء ولم تُفعّل بعد.')))),
-      ]);
-    }));
+    return ProjectWorkspaceScreen(useNativePreview: useNativePreview);
   }
 }
 
@@ -1091,7 +789,7 @@ class ProgressScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const Text('تقدم كل مسار', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
           const SizedBox(height: 10),
-          ...academyCourses.map((course) {
+          ...academyCurriculum.map((course) {
             final count = course.lessons.where((lesson) => completed.contains(lesson.id)).length;
             final courseRatio = course.lessons.isEmpty ? 0.0 : count / course.lessons.length;
             return Card(

@@ -1,49 +1,45 @@
-# Coding Studio and Ten-Tool Delivery Plan | خطة استوديو البرمجة والأدوات العشر
+# Coding Studio and Ten-Tool Status | حالة استوديو البرمجة والأدوات العشر
 
-This document tracks implementation truthfully. A visible interface is not proof that a backend capability is complete.
+This document distinguishes implemented behavior from limited or unavailable capabilities.
 
-## User-approved target
+## Implemented
 
-Build all ten capabilities as one coordinated product plan, plus a responsive coding workspace with a phone/tablet preview beside the editor.
+- The main lab tab opens the multi-file Project Workspace.
+- Editor: syntax highlighting, line numbers, folding gutter, language-aware completion words, find/replace, indentation increase/decrease, line duplication, trailing-space cleanup, copy, and local autosave.
+- Projects: multiple HTML, CSS, JavaScript, Dart, and Python files; create, add, delete, switch, reopen, and export JSON.
+- Web preview: Android WebView with a restrictive Content Security Policy blocking network connections, frames, and form submission.
+- Python: embedded educational runtime with an AST allow-listed interpreter supporting a limited subset, interactive input(), print(), basic values, arithmetic, conditions, bounded loops, simple functions, and dictionary get().
+- Dart: D4rt interpreter with time/step limits and no user filesystem imports.
+- Challenges: 12 offline questions with explanations, progress, and saved best score.
+- Local lesson progress, drafts, projects, and notes.
+- 24 bilingual lessons across eight paths after the current expansion batch.
 
-## Current verified first increment
+## Limitations
 
-- Responsive code workspace layout: implemented in the Flutter app.
-- Editable multiline code area with line-number gutter: implemented (basic editor; syntax coloring and completion are not yet implemented).
-- HTML starter template and live preview: implemented for a deliberately small safe subset (h1, p, button text).
-- Python, Dart, and Flutter starter templates: available in the editor.
-- Local draft persistence and copy: retained.
-- Device preview size switch: implemented as a layout preview.
-- Actual execution for Python/Dart/Flutter: not implemented.
-- Full HTML/CSS/JavaScript browser engine: not implemented.
-- APK generation from user-created projects: not implemented by this increment.
+1. Python is a restricted educational subset, not unrestricted CPython. Modules, filesystem, network, and many language features are unavailable by design.
+2. Dart is an interpreter, not the complete Dart SDK or Flutter toolchain. Package imports and external project files are blocked.
+3. Flutter preview is experimental and interpreter-backed for a limited subset; it is not a full Android/iOS emulator and will not run every Flutter app.
+4. Web preview is a real in-app WebView, with deliberately constrained browser capabilities.
+5. The APK workflow builds this Academy app only. It does not package learner-created projects.
+6. Error tutor uses heuristic beginner checks; it is not connected to full compiler diagnostics.
+7. Notes and projects are local; cloud sync and managed offline course packs are not implemented.
+8. The complete professional curriculum is still expanding; the roadmap contains future topics and capstone work not yet in the app.
 
-## Ten capabilities and honest status
+## Ten tools
 
-1. Professional editor — foundation started; syntax highlighting, autocomplete, formatting, find/replace and robust line gutter remain.
-2. Safe code runner — planned; requires isolated execution, resource limits and output capture.
-3. Error tutor — planned; needs compiler/runtime diagnostics and Arabic explanations.
-4. App workshop — planned; needs project creation, file tree and guided milestones.
-5. Live preview — HTML starter preview implemented; full browser and Flutter device previews remain.
-6. APK builder — planned; requires project packaging and a secure build service.
-7. Project library — planned; starter templates exist, persistent multi-project management remains.
-8. Tests and challenges — existing lesson quizzes remain; coding challenges and automated evaluation planned.
-9. Notes and bookmarks — planned.
-10. Offline learning — existing lesson content and local progress are available; downloadable project/docs/offline asset management planned.
+1. Professional editor — Project Workspace.
+2. Restricted code runner — Project Workspace.
+3. Arabic error tutor — heuristic diagnostics.
+4. App workshop — multi-file Project Workspace.
+5. Live preview — WebView for web projects and experimental Flutter preview.
+6. APK build — GitHub Actions builds the Academy app only.
+7. Project library — local multi-project library.
+8. Tests and challenges — 12-question offline Challenge Centre.
+9. Notes — locally saved.
+10. Offline learning — bundled lessons and local progress.
 
-## Delivery sequence
+## Safety and validation
 
-- Increment A: responsive editor, line gutter, starter templates, local save/copy, HTML preview (this branch).
-- Increment B: project/file management, notes, coding challenges, improved editor.
-- Increment C: sandbox execution and error diagnostics.
-- Increment D: full web preview and Flutter preview workflow.
-- Increment E: remote Android APK build pipeline and artifact management.
-- Increment F: offline packs, sync boundaries, final device testing.
+User code has no arbitrary system shell, user file, or network access. Time, step, source-size, and output limits apply to the restricted teaching interpreters. Never label text rendering as code execution, the experimental Flutter view as a full simulator, or the Academy APK as a learner-project APK.
 
-## Safety and reliability boundaries
-
-Never execute arbitrary user code in the app process or on an unrestricted server. Execution must be isolated with time, memory, filesystem and network limits. A preview placeholder must never be labeled as a running app. APK status is complete only after a real build artifact is produced and verified.
-
-## Compatibility
-
-The app is Flutter and targets Android in the current CI workflow. The coding workspace adapts to narrow phone layouts and wider tablet layouts; a tablet preview control is a visual size mode, not an actual iPad simulator.
+Previous build #63 passed dependency setup, Python runtime packaging/tests, Flutter analysis/tests, APK generation, and artifact upload. A fresh CI run is required after this source update. Physical Android device installation and interaction remain unverified.
