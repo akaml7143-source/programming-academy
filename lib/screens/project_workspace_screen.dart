@@ -471,7 +471,7 @@ class AcademyPreview extends StatelessWidget {
             _pythonInputRequest = null;
             _pythonPrompt = '';
           });
-          if (message.isNotEmpty) _appendConsole('\\n$message\\n');
+          if (message.isNotEmpty) _appendConsole('\n$message\n');
         }
         break;
     }
@@ -492,13 +492,13 @@ class AcademyPreview extends StatelessWidget {
       _pythonInputRequest = null;
       _pythonPrompt = '';
     });
-    _appendConsole('تشغيل Python...\\n');
+    _appendConsole('تشغيل Python...\n');
     try {
       await PythonRuntimeService.instance.runCode(source, runId: runId);
     } catch (error) {
       if (!mounted) return;
       setState(() => _pythonRunning = false);
-      _appendConsole('تعذّر تشغيل Python: $error\\n');
+      _appendConsole('تعذّر تشغيل Python: $error\n');
     }
   }
 
@@ -511,11 +511,11 @@ class AcademyPreview extends StatelessWidget {
       _pythonInputRequest = null;
       _pythonPrompt = '';
     });
-    _appendConsole('$value\\n');
+    _appendConsole('$value\n');
     try {
       await PythonRuntimeService.instance.submitInput(requestId, value);
     } catch (error) {
-      _appendConsole('تعذّر إرسال الإدخال: $error\\n');
+      _appendConsole('تعذّر إرسال الإدخال: $error\n');
     }
   }
 
@@ -570,8 +570,17 @@ class AcademyPreview extends StatelessWidget {
 
   void _cleanTrailingSpaces() {
     final updated = _controller.text
-        .split('\\n')
-        .map((line) => line.replaceFirst(RegExp(r'[ \\t]+
+        .split('\n')
+        .map((line) => line.replaceFirst(RegExp(r'[ \t]+$'), ''))
+        .join('\n');
+    _controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: updated.length),
+    );
+    _message('تم تنظيف الفراغات الزائدة بنهاية الأسطر.');
+  }
+
+  String _webDocument() {
     var html = _files['index.html'] ??
         _files.entries
             .where((entry) => entry.key.toLowerCase().endsWith('.html'))
@@ -667,7 +676,7 @@ class AcademyPreview extends StatelessWidget {
                 onPressed: _cleanTrailingSpaces,
                 icon: const Icon(Icons.cleaning_services_outlined, color: Color(0xFFC3D7CE), size: 18)),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                child: Text('${_controller.text.split('\\n').length} سطر • ${_controller.text.length} حرف',
+                child: Text('${_controller.text.split('\n').length} سطر • ${_controller.text.length} حرف',
                   style: const TextStyle(color: Color(0xFF9DB7AA), fontSize: 10))),
             ]),
           ),
@@ -885,7 +894,7 @@ class AcademyPreview extends StatelessWidget {
   }
 }
 ), ''))
-        .join('\\n');
+        .join('\n');
     _controller.value = TextEditingValue(
       text: updated,
       selection: TextSelection.collapsed(offset: updated.length),

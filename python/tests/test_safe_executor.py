@@ -47,7 +47,7 @@ print("المجموع:", total)
 
     def test_unbounded_loop_stops(self):
         with self.assertRaises(SafeExecutionError):
-            self.execute("while True:\\n    pass")
+            self.execute("while True: pass")
 
 
 if __name__ == "__main__":

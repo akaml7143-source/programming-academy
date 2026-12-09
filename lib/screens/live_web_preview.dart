@@ -49,8 +49,7 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
             final url = request.url;
             // Keep the preview inside the app; block top-level external navigation.
             if (url.startsWith('about:') ||
-                url.startsWith('data:') ||
-                url.startsWith('file:')) {
+                url.startsWith('data:')) {
               return NavigationDecision.navigate;
             }
             return NavigationDecision.prevent;
@@ -103,14 +102,14 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
     ).hasMatch(trimmed);
     const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\'">';
     if (isFullDocument) {
-      if (RegExp(r'<head\\b[^>]*>', caseSensitive: false).hasMatch(source)) {
+      if (RegExp(r'<head\b[^>]*>', caseSensitive: false).hasMatch(source)) {
         return source.replaceFirst(
-          RegExp(r'<head\\b[^>]*>', caseSensitive: false),
+          RegExp(r'<head\b[^>]*>', caseSensitive: false),
           (match) => '${match.group(0)}$policy',
         );
       }
       return source.replaceFirst(
-        RegExp(r'<html\\b[^>]*>', caseSensitive: false),
+        RegExp(r'<html\b[^>]*>', caseSensitive: false),
         (match) => '${match.group(0)}<head>$policy</head>',
       );
     }
