@@ -804,17 +804,17 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
               ChoiceChip(
                 label: const Text('Python'),
                 selected: selectedLanguage == 'Python',
-                onSelected: (_) => useTemplate('Python', 'name = "Learner"\\nprint("Hello, " + name)'),
+                onSelected: (_) => useTemplate('Python', 'name = "Learner"\nprint("Hello, " + name)'),
               ),
               ChoiceChip(
                 label: const Text('Dart'),
                 selected: selectedLanguage == 'Dart',
-                onSelected: (_) => useTemplate('Dart', 'void main() {\\n  print("Hello, world!");\\n}'),
+                onSelected: (_) => useTemplate('Dart', 'void main() {\n  print("Hello, world!");\n}'),
               ),
               ChoiceChip(
                 label: const Text('HTML'),
                 selected: selectedLanguage == 'HTML',
-                onSelected: (_) => useTemplate('HTML', '<h1>My first page</h1>\\n<p>I am learning web development.</p>'),
+                onSelected: (_) => useTemplate('HTML', '<h1>My first page</h1>\n<p>I am learning web development.</p>'),
               ),
             ],
           ),
