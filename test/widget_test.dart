@@ -163,14 +163,16 @@ void main() {
     await tester.tap(find.text('8. الاختبارات والتحديات'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('ب').last);
+    await tester.tap(find.byKey(const ValueKey<String>('challenge-option-1')));
+    await tester.pump();
     await tester.tap(find.text('تحقق'));
     await tester.pumpAndSettle();
     expect(find.text('إعادة المحاولة'), findsOneWidget);
 
     await tester.tap(find.text('إعادة المحاولة'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('أ').last);
+    await tester.tap(find.byKey(const ValueKey<String>('challenge-option-0')));
+    await tester.pump();
     await tester.tap(find.text('تحقق'));
     await tester.pumpAndSettle();
 
