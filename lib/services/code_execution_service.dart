@@ -31,7 +31,7 @@ CodeExecutionResult executeDartProgram(String source) {
       RegExp(r'^\s*(?:part|part\s+of)\b', multiLine: true).hasMatch(source)) {
     return const CodeExecutionResult(
       success: false,
-      output: 'هذه المكتبات وملفات المشروع الخارجية غير متاحة في مختبر Dart.',
+      output: 'لا يسمح باستيراد هذه المكتبات أو ملفات المشروع الخارجية في مختبر Dart.',
     );
   }
   try {
