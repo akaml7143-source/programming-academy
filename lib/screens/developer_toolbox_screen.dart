@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'challenge_center_screen.dart';
+import 'project_workspace_screen.dart';
+
 /// أدوات تعمل محلياً. تشغيل اللغات وبناء مشاريع المستخدم يحتاجان خدمة تنفيذ آمنة.
 class DeveloperToolboxScreen extends StatefulWidget {
   const DeveloperToolboxScreen({super.key, required this.onOpenLab});
@@ -291,6 +294,14 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     );
   }
 
+  void _openWorkspace() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectWorkspaceScreen()));
+  }
+
+  void _openChallengeCenter() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChallengeCenterScreen()));
+  }
+
   void _showInfo(String title, String body, IconData icon) {
     showDialog<void>(
       context: context,
@@ -469,7 +480,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               title: 'محرر الأكواد الاحترافي',
               subtitle: 'افتح المحرر لكتابة الكود وحفظ المسودة واستخدام القوالب.',
               icon: Icons.code,
-              onTap: widget.onOpenLab,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 2,
@@ -501,9 +512,9 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             _toolCard(
               number: 5,
               title: 'معاينة الهاتف المباشرة',
-              subtitle: 'شاهد تغييرات HTML في شاشة الهاتف الافتراضي.',
+              subtitle: 'شاهد مشاريع الويب وواجهات Flutter ضمن الاستوديو متعدد الملفات.',
               icon: Icons.phone_android,
-              onTap: widget.onOpenLab,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 6,
@@ -536,6 +547,20 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               subtitle: 'أضف ملاحظاتك وعدّلها واحذفها؛ تحفظ محلياً.',
               icon: Icons.note_alt_outlined,
               onTap: _addNote,
+            ),
+            _toolCard(
+              number: 11,
+              title: 'استوديو المشاريع متعدد الملفات',
+              subtitle: 'ملفات HTML وCSS وJavaScript وDart وPython، مع حفظ ومعاينة وتشغيل محدود لـ Dart.',
+              icon: Icons.code_rounded,
+              onTap: _openWorkspace,
+            ),
+            _toolCard(
+              number: 12,
+              title: 'مركز الاختبارات المتدرجة',
+              subtitle: '12 سؤالاً متنوعاً مع تصحيح فوري وشرح عربي وحفظ أفضل نتيجة.',
+              icon: Icons.emoji_events_outlined,
+              onTap: _openChallengeCenter,
             ),
             _toolCard(
               number: 10,
