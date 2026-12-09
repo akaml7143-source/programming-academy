@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest build for this branch; later commits supersede earlier runs.
+concurrency:
+  group: programming-academy-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Analyze, test, and build APK
