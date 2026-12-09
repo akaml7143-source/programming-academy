@@ -102,7 +102,7 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
           actions: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 14),
-              child: Center(child: Text('أفضل نتيجة: \$_best/\${_questions.length}')),
+              child: Center(child: Text('أفضل نتيجة: $_best/${_questions.length}')),
             ),
           ],
         ),
@@ -128,7 +128,7 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            Text('\${_index + 1}/\${_questions.length}'),
+                            Text('${_index + 1}/${_questions.length}'),
                           ],
                         ),
                         const SizedBox(height: 22),
@@ -185,8 +185,8 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
                                   const SizedBox(height: 10),
                                   Text(
                                     _selected == question.answer
-                                        ? 'إجابة صحيحة. \${question.explanation}'
-                                        : 'الإجابة الصحيحة: \${question.options[question.answer]}. \${question.explanation}',
+                                        ? 'إجابة صحيحة. ${question.explanation}'
+                                        : 'الإجابة الصحيحة: ${question.options[question.answer]}. ${question.explanation}',
                                     style: const TextStyle(color: Color(0xFF087F5B), height: 1.6),
                                   ),
                                 ],
@@ -224,9 +224,9 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
             const SizedBox(height: 12),
             const Text('أكملت التحدي!', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 23)),
             const SizedBox(height: 10),
-            Text('نتيجتك: \$_score من \${_questions.length} — $percentage%', style: const TextStyle(fontSize: 18, color: Color(0xFF087F5B))),
+            Text('نتيجتك: $_score من ${_questions.length} — $percentage%', style: const TextStyle(fontSize: 18, color: Color(0xFF087F5B))),
             const SizedBox(height: 8),
-            Text('أفضل نتيجة محفوظة: \$_best من \${_questions.length}'),
+            Text('أفضل نتيجة محفوظة: $_best من ${_questions.length}'),
             const SizedBox(height: 16),
             FilledButton.icon(onPressed: _restart, icon: const Icon(Icons.refresh), label: const Text('إعادة التحدي')),
           ],

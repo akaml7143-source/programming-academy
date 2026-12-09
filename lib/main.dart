@@ -127,7 +127,7 @@ class _AcademyShellState extends State<AcademyShell> {
       CodeLabScreen(useNativePreview: widget.useNativePreview),
       ProgressScreen(completed: completed),
       const GlossaryScreen(),
-      DeveloperToolboxScreen(onOpenLab: () => setState(() => selectedIndex = 2)),
+      DeveloperToolboxScreen(onOpenLab: () => setState(() => selectedIndex = 2), useNativePreview: widget.useNativePreview),
     ];
     return Directionality(
       textDirection: TextDirection.rtl,

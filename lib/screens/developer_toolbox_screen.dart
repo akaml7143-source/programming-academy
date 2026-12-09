@@ -6,9 +6,10 @@ import 'project_workspace_screen.dart';
 
 /// أدوات تعمل محلياً. تشغيل اللغات وبناء مشاريع المستخدم يحتاجان خدمة تنفيذ آمنة.
 class DeveloperToolboxScreen extends StatefulWidget {
-  const DeveloperToolboxScreen({super.key, required this.onOpenLab});
+  const DeveloperToolboxScreen({super.key, required this.onOpenLab, this.useNativePreview = true});
 
   final VoidCallback onOpenLab;
+  final bool useNativePreview;
 
   @override
   State<DeveloperToolboxScreen> createState() => _DeveloperToolboxScreenState();
@@ -291,7 +292,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
   }
 
   void _openWorkspace() {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectWorkspaceScreen()));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProjectWorkspaceScreen(useNativePreview: widget.useNativePreview)));
   }
 
   void _openChallengeCenter() {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart' as flutter;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_code_editor/flutter_code_editor.dart';
@@ -882,7 +883,7 @@ class AcademyPreview extends StatelessWidget {
               children: [
                 _fileBar(),
                 const SizedBox(height: 10),
-                Material(color: Colors.transparent, child: _editor()),
+                flutter.Material(color: Colors.transparent, child: _editor()),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
