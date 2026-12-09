@@ -1,0 +1,57 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Analyze, test, and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform scaffolding
+        shell: bash
+        run: |
+          mkdir -p /tmp/academy-source
+          cp pubspec.yaml /tmp/academy-source/pubspec.yaml
+          cp -R lib /tmp/academy-source/lib
+          cp -R test /tmp/academy-source/test
+          flutter create --platforms=android --org com.programmingacademy --project-name programming_academy --overwrite .
+          cp /tmp/academy-source/pubspec.yaml pubspec.yaml
+          rm -rf lib test
+          cp -R /tmp/academy-source/lib lib
+          cp -R /tmp/academy-source/test test
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze source
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: programming-academy-android
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error

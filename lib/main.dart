@@ -1,0 +1,868 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'data/academy_data.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const AcademyApp());
+}
+
+class AcademyApp extends StatelessWidget {
+  const AcademyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF087F5B),
+      brightness: Brightness.light,
+    );
+    return MaterialApp(
+      title: 'Programming Academy',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: colors,
+        scaffoldBackgroundColor: const Color(0xFFF4F8F6),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFF4F8F6),
+          foregroundColor: Color(0xFF173B30),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0xFFE5EEE9)),
+          ),
+        ),
+      ),
+      home: const AcademyShell(),
+    );
+  }
+}
+
+class AcademyShell extends StatefulWidget {
+  const AcademyShell({super.key});
+
+  @override
+  State<AcademyShell> createState() => _AcademyShellState();
+}
+
+class _AcademyShellState extends State<AcademyShell> {
+  int selectedIndex = 0;
+  Set<String> completed = <String>{};
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadProgress();
+  }
+
+  Future<void> loadProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('completed_lessons') ?? <String>[];
+    if (!mounted) return;
+    setState(() {
+      completed = saved.toSet();
+      loading = false;
+    });
+  }
+
+  Future<void> markCompleted(String lessonId) async {
+    if (completed.contains(lessonId)) return;
+    final updated = <String>{...completed, lessonId};
+    setState(() => completed = updated);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('completed_lessons', updated.toList());
+  }
+
+  void openLesson(AcademyLesson lesson) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LessonScreen(
+          lesson: lesson,
+          alreadyCompleted: completed.contains(lesson.id),
+          onCompleted: () => markCompleted(lesson.id),
+        ),
+      ),
+    );
+  }
+
+  void openCourse(AcademyCourse course) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CourseDetailsScreen(
+          course: course,
+          completed: completed,
+          onOpenLesson: openLesson,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final pages = <Widget>[
+      HomeScreen(completed: completed, onOpenCourse: openCourse, onOpenLesson: openLesson),
+      CoursesScreen(completed: completed, onOpenCourse: openCourse),
+      const CodeLabScreen(),
+      ProgressScreen(completed: completed),
+      const GlossaryScreen(),
+    ];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        body: SafeArea(child: pages[selectedIndex]),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (index) => setState(() => selectedIndex = index),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
+            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'الدورات'),
+            NavigationDestination(icon: Icon(Icons.code), label: 'المختبر'),
+            NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'إنجازاتي'),
+            NavigationDestination(icon: Icon(Icons.translate), label: 'المصطلحات'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class BilingualPair extends StatelessWidget {
+  const BilingualPair({
+    super.key,
+    required this.value,
+    this.center = false,
+    this.englishStyle,
+    this.arabicStyle,
+  });
+
+  final BilingualText value;
+  final bool center;
+  final TextStyle? englishStyle;
+  final TextStyle? arabicStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+      children: [
+        Text(
+          value.en,
+          textDirection: TextDirection.ltr,
+          textAlign: center ? TextAlign.center : TextAlign.right,
+          style: englishStyle ?? const TextStyle(color: Colors.grey, fontSize: 12, height: 1.5),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value.ar,
+          textAlign: center ? TextAlign.center : TextAlign.right,
+          style: arabicStyle ?? const TextStyle(color: Color(0xFF243F34), fontSize: 14, height: 1.6),
+        ),
+      ],
+    );
+  }
+}
+
+class PageFrame extends StatelessWidget {
+  const PageFrame({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1120),
+        child: child,
+      ),
+    );
+  }
+}
+
+AcademyLesson findNextLesson(Set<String> completed) {
+  for (final course in academyCourses) {
+    for (final lesson in course.lessons) {
+      if (!completed.contains(lesson.id)) return lesson;
+    }
+  }
+  return academyCourses.first.lessons.first;
+}
+
+int get totalLessons => academyCourses.fold<int>(0, (sum, course) => sum + course.lessons.length);
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({
+    super.key,
+    required this.completed,
+    required this.onOpenCourse,
+    required this.onOpenLesson,
+  });
+
+  final Set<String> completed;
+  final ValueChanged<AcademyCourse> onOpenCourse;
+  final ValueChanged<AcademyLesson> onOpenLesson;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = totalLessons == 0 ? 0.0 : completed.length / totalLessons;
+    final nextLesson = findNextLesson(completed);
+    return PageFrame(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: const LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [Color(0xFF075D46), Color(0xFF0D8967)],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Icon(Icons.school_rounded, color: Colors.white, size: 30),
+                    SizedBox(width: 10),
+                    Text('أكاديمية البرمجة', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text('Your journey from zero to confident coding.', textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: TextStyle(color: Color(0xFFD6F3E7), fontSize: 13)),
+                const SizedBox(height: 4),
+                const Text('رحلتك من الصفر إلى فهم البرمجة وبناء مشاريعك بنفسك.', style: TextStyle(color: Colors.white, fontSize: 15, height: 1.5), textAlign: TextAlign.right),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(child: HeaderStat(label: 'الدروس المكتملة', value: completed.length.toString())),
+                    const SizedBox(width: 10),
+                    const Expanded(child: HeaderStat(label: 'الهدف اليومي', value: '60 دقيقة')),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: progress.clamp(0.0, 1.0),
+                    minHeight: 9,
+                    backgroundColor: Colors.white24,
+                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFD88A)),
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text((progress * 100).round().toString() + '% من الدروس الموجودة حالياً', style: const TextStyle(color: Colors.white, fontSize: 12)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const SectionHeading(title: 'أكمل من حيث توقفت', subtitle: 'Continue learning'),
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  FilledButton(onPressed: () => onOpenLesson(nextLesson), child: const Text('ابدأ الدرس')),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(nextLesson.titleAr, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                        Text(nextLesson.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 11)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const CircleAvatar(backgroundColor: Color(0xFFE2F3EB), child: Icon(Icons.play_arrow_rounded, color: Color(0xFF087F5B))),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const SectionHeading(title: 'مسارات الأكاديمية', subtitle: 'Learning paths'),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 690 ? 2 : 1;
+              final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: academyCourses.map((course) {
+                  return SizedBox(
+                    width: width,
+                    child: CourseCard(
+                      course: course,
+                      completed: completed,
+                      onTap: () => onOpenCourse(course),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+          const SizedBox(height: 18),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: BilingualPair(value: BilingualText('Learn one concept, practice it, then explain it in your own words.', 'تعلّم مفهوماً واحداً، وطبّقه، ثم حاول شرحه بكلماتك.')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class HeaderStat extends StatelessWidget {
+  const HeaderStat({super.key, required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(value, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(label, style: const TextStyle(color: Color(0xFFD6F3E7), fontSize: 11)),
+        ],
+      ),
+    );
+  }
+}
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({super.key, required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(child: Text(subtitle, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.grey, fontSize: 11))),
+        Text(title, style: const TextStyle(color: Color(0xFF173B30), fontSize: 17, fontWeight: FontWeight.bold)),
+      ],
+    );
+  }
+}
+
+class CourseCard extends StatelessWidget {
+  const CourseCard({super.key, required this.course, required this.completed, required this.onTap});
+
+  final AcademyCourse course;
+  final Set<String> completed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = course.lessons.where((lesson) => completed.contains(lesson.id)).length;
+    final ratio = course.lessons.isEmpty ? 0.0 : done / course.lessons.length;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(course.lessons.length.toString() + ' درس متاح حالياً', style: const TextStyle(color: Colors.grey, fontSize: 11))),
+                  CircleAvatar(backgroundColor: course.color.withValues(alpha: 0.12), child: Icon(course.icon, color: course.color)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(course.titleAr, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(course.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+              const SizedBox(height: 8),
+              Text(course.description.ar, textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF52645C), height: 1.5, fontSize: 12)),
+              const SizedBox(height: 12),
+              ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: ratio, minHeight: 6, backgroundColor: const Color(0xFFEAF0EC))),
+              const SizedBox(height: 6),
+              Text(done.toString() + ' من ' + course.lessons.length.toString() + ' مكتمل', style: const TextStyle(color: Colors.grey, fontSize: 11)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CoursesScreen extends StatelessWidget {
+  const CoursesScreen({super.key, required this.completed, required this.onOpenCourse});
+
+  final Set<String> completed;
+  final ValueChanged<AcademyCourse> onOpenCourse;
+
+  @override
+  Widget build(BuildContext context) {
+    return PageFrame(
+      child: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Text('مسارات التعلم', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+          const SizedBox(height: 4),
+          const Text('Courses • English title, then Arabic meaning.', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey, fontSize: 12)),
+          const SizedBox(height: 12),
+          ...academyCourses.map((course) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: CourseCard(course: course, completed: completed, onTap: () => onOpenCourse(course)),
+              )),
+        ],
+      ),
+    );
+  }
+}
+
+class CourseDetailsScreen extends StatelessWidget {
+  const CourseDetailsScreen({super.key, required this.course, required this.completed, required this.onOpenLesson});
+
+  final AcademyCourse course;
+  final Set<String> completed;
+  final ValueChanged<AcademyLesson> onOpenLesson;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(course.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        body: PageFrame(
+          child: ListView(
+            padding: const EdgeInsets.all(18),
+            children: [
+              BilingualPair(value: BilingualText(course.titleEn, course.description.ar)),
+              const SizedBox(height: 18),
+              const Text('الموضوعات التي ستتعلمها', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              ...course.topics.map((topic) => Padding(padding: const EdgeInsets.only(bottom: 10), child: BilingualPair(value: topic))),
+              const SizedBox(height: 12),
+              const Text('الدروس المتاحة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              ...course.lessons.asMap().entries.map((entry) {
+                final index = entry.key;
+                final lesson = entry.value;
+                final isDone = completed.contains(lesson.id);
+                return Card(
+                  child: ListTile(
+                    onTap: () => onOpenLesson(lesson),
+                    leading: CircleAvatar(
+                      backgroundColor: isDone ? const Color(0xFFE0F3E8) : const Color(0xFFF0F4F1),
+                      child: Icon(isDone ? Icons.check : Icons.play_arrow, color: isDone ? const Color(0xFF087F5B) : Colors.blueGrey),
+                    ),
+                    title: Text((index + 1).toString() + '. ' + lesson.titleAr, textAlign: TextAlign.right),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(lesson.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right),
+                        Text(lesson.minutes.toString() + ' دقيقة • ' + (isDone ? 'مكتمل' : 'غير مكتمل')),
+                      ],
+                    ),
+                    trailing: const Icon(Icons.chevron_left),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LessonScreen extends StatefulWidget {
+  const LessonScreen({super.key, required this.lesson, required this.alreadyCompleted, required this.onCompleted});
+
+  final AcademyLesson lesson;
+  final bool alreadyCompleted;
+  final Future<void> Function() onCompleted;
+
+  @override
+  State<LessonScreen> createState() => _LessonScreenState();
+}
+
+class _LessonScreenState extends State<LessonScreen> {
+  int? selectedAnswer;
+  bool checked = false;
+  bool saved = false;
+
+  Future<void> checkAnswer() async {
+    if (selectedAnswer == null) return;
+    setState(() => checked = true);
+    final correct = selectedAnswer == widget.lesson.correctIndex;
+    if (correct && !widget.alreadyCompleted && !saved) {
+      await widget.onCompleted();
+      saved = true;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(correct ? 'إجابة صحيحة! تم حفظ تقدمك.' : 'راجع الشرح وحاول مرة أخرى.'),
+        backgroundColor: correct ? const Color(0xFF087F5B) : const Color(0xFF9B493D),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lesson = widget.lesson;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(lesson.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis),
+          actions: [
+            if (widget.alreadyCompleted || saved)
+              const Padding(padding: EdgeInsetsDirectional.only(end: 16), child: Icon(Icons.verified, color: Color(0xFF087F5B))),
+          ],
+        ),
+        body: PageFrame(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+            children: [
+              Text(lesson.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+              const SizedBox(height: 5),
+              Text(lesson.titleAr, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+              const SizedBox(height: 8),
+              Text(lesson.minutes.toString() + ' دقيقة', style: const TextStyle(color: Colors.grey)),
+              const SizedBox(height: 14),
+              LessonSection(title: 'ملخص الدرس', child: BilingualPair(value: lesson.summary)),
+              const SizedBox(height: 12),
+              LessonSection(
+                title: 'الشرح',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: lesson.explanations.map((item) => Padding(padding: const EdgeInsets.only(bottom: 13), child: BilingualPair(value: item))).toList(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              LessonSection(
+                title: 'مثال برمجي • Code example',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(color: const Color(0xFF14251F), borderRadius: BorderRadius.circular(14)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: lesson.codeLines.map((line) => Padding(
+                              padding: const EdgeInsets.only(bottom: 13),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SelectableText(line.code, textDirection: TextDirection.ltr, style: const TextStyle(color: Color(0xFFB8F0D4), fontFamily: 'monospace', fontSize: 13, height: 1.5)),
+                                  const SizedBox(height: 5),
+                                  Text(line.ar, textAlign: TextAlign.right, style: const TextStyle(color: Color(0xFFE0EBE5), fontSize: 12, height: 1.5)),
+                                ],
+                              ),
+                            )).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text('Expected output • النتيجة المتوقعة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    const SizedBox(height: 5),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(color: const Color(0xFFEAF4EE), borderRadius: BorderRadius.circular(12)),
+                      child: SelectableText(lesson.output, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', color: Color(0xFF194B39))),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              LessonSection(title: 'تمرين عملي', child: BilingualPair(value: lesson.exercise)),
+              const SizedBox(height: 12),
+              LessonSection(
+                title: 'اختبر فهمك',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BilingualPair(value: lesson.question),
+                    const SizedBox(height: 12),
+                    ...lesson.options.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final option = entry.value;
+                      final isSelected = selectedAnswer == index;
+                      Color borderColor = const Color(0xFFE0E9E3);
+                      Color fillColor = Colors.white;
+                      if (checked && index == lesson.correctIndex) {
+                        borderColor = const Color(0xFF087F5B);
+                        fillColor = const Color(0xFFE5F4EB);
+                      } else if (checked && isSelected) {
+                        borderColor = const Color(0xFFB34E42);
+                        fillColor = const Color(0xFFFFEFED);
+                      } else if (isSelected) {
+                        borderColor = const Color(0xFF087F5B);
+                        fillColor = const Color(0xFFF0F8F3);
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: InkWell(
+                          onTap: checked ? null : () => setState(() => selectedAnswer = index),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(color: fillColor, borderRadius: BorderRadius.circular(14), border: Border.all(color: borderColor)),
+                            child: Row(
+                              children: [
+                                Icon(isSelected ? Icons.radio_button_checked : Icons.radio_button_off, color: borderColor),
+                                const SizedBox(width: 10),
+                                Expanded(child: BilingualPair(value: option)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 8),
+                    FilledButton(onPressed: selectedAnswer == null || checked ? null : checkAnswer, child: const Text('تحقق من الإجابة')),
+                    if (checked) ...[
+                      const SizedBox(height: 12),
+                      BilingualPair(value: lesson.answerExplanation),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          selectedAnswer = null;
+                          checked = false;
+                        }),
+                        child: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LessonSection extends StatelessWidget {
+  const LessonSection({super.key, required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+            const SizedBox(height: 13),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CodeLabScreen extends StatefulWidget {
+  const CodeLabScreen({super.key});
+
+  @override
+  State<CodeLabScreen> createState() => _CodeLabScreenState();
+}
+
+class _CodeLabScreenState extends State<CodeLabScreen> {
+  final TextEditingController controller = TextEditingController(text: 'print("I am learning programming")');
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> copyCode() async {
+    await Clipboard.setData(ClipboardData(text: controller.text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ الكود.')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageFrame(
+      child: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Text('مختبر كتابة الأكواد', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+          const SizedBox(height: 4),
+          const Text('Code writing workspace', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey)),
+          const SizedBox(height: 14),
+          const BilingualPair(value: BilingualText('Write, edit, and copy your practice code here.', 'اكتب أكواد التدريب وعدّلها وانسخها من هنا.')),
+          const SizedBox(height: 14),
+          TextField(
+            controller: controller,
+            minLines: 9,
+            maxLines: 16,
+            textAlign: TextAlign.left,
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
+            decoration: const InputDecoration(hintText: 'Write your code here...', alignLabelWithHint: true),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(onPressed: copyCode, icon: const Icon(Icons.copy), label: const Text('نسخ الكود')),
+          const SizedBox(height: 14),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: BilingualPair(value: BilingualText('This first version is a writing workspace; it does not execute code yet.', 'هذه النسخة الأولى مساحة لكتابة الأكواد ونسخها، ولا تنفّذ الكود فعلياً حتى الآن.')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ProgressScreen extends StatelessWidget {
+  const ProgressScreen({super.key, required this.completed});
+
+  final Set<String> completed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = totalLessons == 0 ? 0.0 : completed.length / totalLessons;
+    return PageFrame(
+      child: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Text('إنجازاتي', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+          const SizedBox(height: 4),
+          const Text('My learning progress', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey)),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: 142,
+                    height: 142,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CircularProgressIndicator(value: ratio, strokeWidth: 12, backgroundColor: const Color(0xFFE5EEE9), color: const Color(0xFF087F5B)),
+                        Center(child: Text((ratio * 100).round().toString() + '%', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold))),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(completed.length.toString() + ' من ' + totalLessons.toString() + ' درس مكتمل', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+                  const SizedBox(height: 4),
+                  const Text('يُحفظ تقدمك على هذا الجهاز تلقائياً.', style: TextStyle(color: Colors.grey)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text('تقدم كل مسار', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+          const SizedBox(height: 10),
+          ...academyCourses.map((course) {
+            final count = course.lessons.where((lesson) => completed.contains(lesson.id)).length;
+            final courseRatio = course.lessons.isEmpty ? 0.0 : count / course.lessons.length;
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(course.titleAr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: courseRatio, minHeight: 7)),
+                    const SizedBox(height: 5),
+                    Text(count.toString() + ' من ' + course.lessons.length.toString() + ' دروس', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+class GlossaryScreen extends StatelessWidget {
+  const GlossaryScreen({super.key});
+
+  static const List<BilingualText> terms = [
+    BilingualText('Algorithm', 'خوارزمية: خطوات مرتبة لحل مشكلة.'),
+    BilingualText('Application (App)', 'تطبيق: برنامج يؤدي مهمة للمستخدم.'),
+    BilingualText('API', 'واجهة برمجية: طريقة تواصل البرامج مع بعضها.'),
+    BilingualText('Backend', 'النظام الخلفي: الجزء الذي يعالج البيانات على الخادم.'),
+    BilingualText('Boolean', 'قيمة منطقية: إما true أو false.'),
+    BilingualText('Class', 'صنف: قالب لإنشاء كائنات برمجية.'),
+    BilingualText('Code', 'كود: تعليمات مكتوبة بلغة برمجية.'),
+    BilingualText('Commit', 'حفظ تغييرات: لقطة من تغييرات المشروع في Git.'),
+    BilingualText('Condition', 'شرط: تعبير يحدد أي مسار ينفذه البرنامج.'),
+    BilingualText('Database', 'قاعدة بيانات: نظام منظم لحفظ المعلومات.'),
+    BilingualText('Debugging', 'تصحيح الأخطاء: العثور على الأخطاء البرمجية وإصلاحها.'),
+    BilingualText('Function', 'دالة: مجموعة تعليمات قابلة لإعادة الاستخدام.'),
+    BilingualText('Frontend', 'الواجهة الأمامية: الجزء الذي يتفاعل معه المستخدم.'),
+    BilingualText('Loop', 'حلقة تكرار: إعادة تنفيذ تعليمات أكثر من مرة.'),
+    BilingualText('Variable', 'متغير: اسم يشير إلى قيمة في البرنامج.'),
+    BilingualText('Widget', 'عنصر واجهة: جزء من واجهة Flutter.'),
+    BilingualText('Framework', 'إطار عمل: أدوات وقواعد تساعد على بناء البرامج.'),
+    BilingualText('Repository', 'مستودع: مكان لحفظ ملفات المشروع وتاريخه.'),
+    BilingualText('Responsive Design', 'تصميم متجاوب: واجهة تتكيف مع أحجام الشاشات.'),
+    BilingualText('Testing', 'اختبار: فحص البرنامج للتأكد من سلوكه الصحيح.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return PageFrame(
+      child: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Text('قاموس المصطلحات', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+          const SizedBox(height: 4),
+          const Text('English programming terms • Arabic meanings', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey, fontSize: 12)),
+          const SizedBox(height: 6),
+          const Text('كل مصطلح إنجليزي وتحته معناه باللغة العربية.', style: TextStyle(color: Color(0xFF52645C))),
+          const SizedBox(height: 14),
+          ...terms.map((term) => Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: BilingualPair(
+                    value: term,
+                    englishStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF087F5B)),
+                    arabicStyle: const TextStyle(fontSize: 13, color: Color(0xFF29463B), height: 1.5),
+                  ),
+                ),
+              )),
+        ],
+      ),
+    );
+  }
+}
