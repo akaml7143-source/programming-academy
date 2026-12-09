@@ -98,7 +98,7 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
   String _documentFor(String source) {
     final trimmed = source.trim();
     final isFullDocument = RegExp(
-      r'<\\s*(?:!doctype\\s+html|html)(?:\\s|>)',
+      r'<\s*(?:!doctype\s+html|html)(?:\s|>)',
       caseSensitive: false,
     ).hasMatch(trimmed);
     if (isFullDocument) return source;
