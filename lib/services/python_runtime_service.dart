@@ -46,6 +46,7 @@ class PythonRuntimeService {
       sync: false,
     ).catchError((Object error) {
       if (!(_ready?.isCompleted ?? true)) _ready!.completeError(error);
+      return null;
     }));
 
     try {
