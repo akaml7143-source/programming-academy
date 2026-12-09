@@ -882,7 +882,7 @@ class AcademyPreview extends StatelessWidget {
               children: [
                 _fileBar(),
                 const SizedBox(height: 10),
-                _editor(),
+                Material(color: Colors.transparent, child: _editor()),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
