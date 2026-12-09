@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/academy_data.dart';
@@ -806,56 +807,96 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
               child: Container(width: 62, height: 13,
                 decoration: BoxDecoration(color: const Color(0xFF17231F),
                   borderRadius: BorderRadius.circular(12)))),
-            Expanded(child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: html ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 34),
-                  Text(_tag('h1', 'تطبيقك يظهر هنا'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 21,
-                      fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
-                  const SizedBox(height: 15),
-                  Text(_tag('p', 'عدّل كود HTML وشاهد النتيجة هنا.'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, height: 1.6,
-                      color: Color(0xFF52645C))),
-                  const SizedBox(height: 22),
-                  Center(child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
-                    decoration: BoxDecoration(color: const Color(0xFF087F5B),
-                      borderRadius: BorderRadius.circular(14)),
-                    child: Text(_tag('button', 'ابدأ الآن'),
-                      style: const TextStyle(color: Colors.white,
-                        fontWeight: FontWeight.bold)))),
-                  const Spacer(),
-                  const Text('معاينة HTML مباشرة', textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 10, color: Colors.grey)),
-                ],
-              ) : Column(mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.phone_iphone_rounded, size: 52,
-                    color: Color(0xFF087F5B)),
-                  const SizedBox(height: 12),
-                  const Text('معاينة المشروع',
-                    style: TextStyle(fontWeight: FontWeight.bold,
-                      color: Color(0xFF173B30))),
-                  const SizedBox(height: 8),
-                  Text(selectedLanguage == 'Flutter'
-                    ? 'ستظهر واجهة Flutter بعد تشغيل المشروع في بيئة البناء.'
-                    : 'هذه شاشة معاينة شكلية. تشغيل $selectedLanguage الفعلي يحتاج بيئة تنفيذ.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, height: 1.5,
-                      color: Color(0xFF687A72))),
-                ],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: html
+                    ? Html(
+                        data: controller.text,
+                        style: {
+                          'body': Style(
+                            margin: Margins.zero,
+                            padding: HtmlPaddings.all(8),
+                            color: const Color(0xFF173B30),
+                            fontSize: FontSize(14),
+                          ),
+                          'h1': Style(
+                            color: const Color(0xFF173B30),
+                            fontSize: FontSize(22),
+                            fontWeight: FontWeight.bold,
+                            textAlign: TextAlign.center,
+                          ),
+                          'h2': Style(
+                            color: const Color(0xFF087F5B),
+                            fontSize: FontSize(19),
+                            fontWeight: FontWeight.bold,
+                          ),
+                          'p': Style(
+                            color: const Color(0xFF52645C),
+                            fontSize: FontSize(14),
+                            lineHeight: const LineHeight(1.5),
+                          ),
+                          'button': Style(
+                            display: Display.inlineBlock,
+                            color: Colors.white,
+                            backgroundColor: const Color(0xFF087F5B),
+                            padding: HtmlPaddings.symmetric(
+                              horizontal: 18,
+                              vertical: 10,
+                            ),
+                            border: Border.all(
+                              color: const Color(0xFF087F5B),
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        },
+                      )
+                    : _codePreview(),
               ),
-            )),
+            ),
+
             Container(height: 5, width: 76, margin: const EdgeInsets.only(bottom: 7),
               decoration: BoxDecoration(color: const Color(0xFF263A32),
                 borderRadius: BorderRadius.circular(8))),
           ]),
         ),
+      ),
+    );
+  }
+
+  Widget _codePreview() {
+    final isPython = selectedLanguage == 'Python';
+    final heading = isPython ? 'مخرجات البرنامج' : 'معاينة الكود';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F6F2),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFDCEAE2)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(heading, style: const TextStyle(
+            color: Color(0xFF173B30), fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          SelectableText(
+            controller.text,
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(
+              fontFamily: 'monospace', fontSize: 11,
+              color: Color(0xFF52645C), height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            isPython
+              ? 'هذه معاينة للكود المكتوب. محرك تنفيذ Python التفاعلي قيد التطوير.'
+              : 'تظهر تغييرات الكود هنا مباشرة. تشغيل Dart وFlutter فعلياً يحتاج محرك بناء مخصص.',
+            style: const TextStyle(fontSize: 11, color: Color(0xFF687A72)),
+          ),
+        ],
       ),
     );
   }
