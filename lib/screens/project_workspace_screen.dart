@@ -890,7 +890,9 @@ class AcademyPreview extends StatelessWidget {
                   context: context,
                   locale: const flutter.Locale('ar'),
                   delegates: const [
-                    GlobalMaterialLocalizations.delegate,
+                    // The embedded CodeField uses Flutter's MaterialLocalizations, not material_ui's replacement.
+                    // ignore: deprecated_member_use
+                    flutter_localizations.GlobalMaterialLocalizations.delegate,
                     flutter_localizations.GlobalWidgetsLocalizations.delegate,
                   ],
                   child: flutter.Material(color: Colors.transparent, child: _editor()),
