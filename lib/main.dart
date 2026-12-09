@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/academy_data.dart';
+import 'screens/visual_library_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -91,6 +92,12 @@ class _AcademyShellState extends State<AcademyShell> {
     );
   }
 
+  void openVisualLibrary() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const VisualLibraryScreen()),
+    );
+  }
+
   void openCourse(AcademyCourse course) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -109,7 +116,7 @@ class _AcademyShellState extends State<AcademyShell> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final pages = <Widget>[
-      HomeScreen(completed: completed, onOpenCourse: openCourse, onOpenLesson: openLesson),
+      HomeScreen(completed: completed, onOpenCourse: openCourse, onOpenLesson: openLesson, onOpenVisualLibrary: openVisualLibrary),
       CoursesScreen(completed: completed, onOpenCourse: openCourse),
       const CodeLabScreen(),
       ProgressScreen(completed: completed),
@@ -204,11 +211,13 @@ class HomeScreen extends StatelessWidget {
     required this.completed,
     required this.onOpenCourse,
     required this.onOpenLesson,
+    required this.onOpenVisualLibrary,
   });
 
   final Set<String> completed;
   final ValueChanged<AcademyCourse> onOpenCourse;
   final ValueChanged<AcademyLesson> onOpenLesson;
+  final VoidCallback onOpenVisualLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -288,6 +297,37 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   const CircleAvatar(backgroundColor: Color(0xFFE2F3EB), child: Icon(Icons.play_arrow_rounded, color: Color(0xFF087F5B))),
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onOpenVisualLibrary,
+              child: const Padding(
+                padding: EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.arrow_back_rounded, color: Color(0xFF087F5B)),
+                    Spacer(),
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('المكتبة الصورية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+                          SizedBox(height: 4),
+                          Text('رسومات ومخططات تشرح البرمجة بصرياً', textAlign: TextAlign.right, style: TextStyle(color: Colors.grey, fontSize: 12)),
+                          SizedBox(height: 3),
+                          Text('Visual programming library', textDirection: TextDirection.ltr, style: TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    CircleAvatar(backgroundColor: Color(0xFFE2F3EB), child: Icon(Icons.auto_awesome, color: Color(0xFF087F5B))),
+                  ],
+                ),
               ),
             ),
           ),
@@ -696,6 +736,40 @@ class CodeLabScreen extends StatefulWidget {
 
 class _CodeLabScreenState extends State<CodeLabScreen> {
   final TextEditingController controller = TextEditingController(text: 'print("I am learning programming")');
+  String selectedLanguage = 'Python';
+
+  @override
+  void initState() {
+    super.initState();
+    loadDraft();
+  }
+
+  Future<void> loadDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('code_lab_draft');
+    final language = prefs.getString('code_lab_language') ?? 'Python';
+    if (!mounted || saved == null) return;
+    setState(() {
+      controller.text = saved;
+      selectedLanguage = language;
+    });
+  }
+
+  Future<void> saveDraft() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('code_lab_draft', controller.text);
+    await prefs.setString('code_lab_language', selectedLanguage);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ مسودتك على هذا الجهاز.')));
+  }
+
+  void useTemplate(String language, String code) {
+    setState(() {
+      selectedLanguage = language;
+      controller.text = code;
+      controller.selection = TextSelection.collapsed(offset: controller.text.length);
+    });
+  }
 
   @override
   void dispose() {
@@ -721,6 +795,32 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
           const SizedBox(height: 14),
           const BilingualPair(value: BilingualText('Write, edit, and copy your practice code here.', 'اكتب أكواد التدريب وعدّلها وانسخها من هنا.')),
           const SizedBox(height: 14),
+          const Text('اختر لغة ومثالاً للبدء', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Python'),
+                selected: selectedLanguage == 'Python',
+                onSelected: (_) => useTemplate('Python', 'name = "Learner"\\nprint("Hello, " + name)'),
+              ),
+              ChoiceChip(
+                label: const Text('Dart'),
+                selected: selectedLanguage == 'Dart',
+                onSelected: (_) => useTemplate('Dart', 'void main() {\\n  print("Hello, world!");\\n}'),
+              ),
+              ChoiceChip(
+                label: const Text('HTML'),
+                selected: selectedLanguage == 'HTML',
+                onSelected: (_) => useTemplate('HTML', '<h1>My first page</h1>\\n<p>I am learning web development.</p>'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text('اللغة المختارة: ' + selectedLanguage, style: const TextStyle(color: Color(0xFF087F5B), fontSize: 12, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
           TextField(
             controller: controller,
             minLines: 9,
@@ -731,12 +831,19 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
             decoration: const InputDecoration(hintText: 'Write your code here...', alignLabelWithHint: true),
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(onPressed: copyCode, icon: const Icon(Icons.copy), label: const Text('نسخ الكود')),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              FilledButton.icon(onPressed: saveDraft, icon: const Icon(Icons.save_outlined), label: const Text('حفظ المسودة')),
+              OutlinedButton.icon(onPressed: copyCode, icon: const Icon(Icons.copy), label: const Text('نسخ الكود')),
+            ],
+          ),
           const SizedBox(height: 14),
           const Card(
             child: Padding(
               padding: EdgeInsets.all(16),
-              child: BilingualPair(value: BilingualText('This first version is a writing workspace; it does not execute code yet.', 'هذه النسخة الأولى مساحة لكتابة الأكواد ونسخها، ولا تنفّذ الكود فعلياً حتى الآن.')),
+              child: BilingualPair(value: BilingualText('This workspace saves your draft on this device and copies code. Code execution will be added after a secure execution environment is prepared.', 'يحفظ هذا المختبر مسودتك على الجهاز ويسمح بنسخ الكود. تشغيل الأكواد فعلياً سيُضاف لاحقاً بعد تجهيز بيئة تنفيذ آمنة.')),
             ),
           ),
         ],
