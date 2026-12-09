@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 // flutter_code_editor uses Flutter's Material TextField and needs its matching surface.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as flutter;
+import 'package:flutter_localizations/flutter_localizations.dart' as flutter_localizations;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_code_editor/flutter_code_editor.dart';
@@ -885,7 +886,15 @@ class AcademyPreview extends StatelessWidget {
               children: [
                 _fileBar(),
                 const SizedBox(height: 10),
-                flutter.Material(color: Colors.transparent, child: _editor()),
+                flutter.Localizations.override(
+                  context: context,
+                  locale: const flutter.Locale('ar'),
+                  delegates: const [
+                    flutter_localizations.GlobalMaterialLocalizations.delegate,
+                    flutter_localizations.GlobalWidgetsLocalizations.delegate,
+                  ],
+                  child: flutter.Material(color: Colors.transparent, child: _editor()),
+                ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
