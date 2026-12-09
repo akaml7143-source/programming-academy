@@ -43,7 +43,7 @@ class AcademyApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const AcademyShell(),
+      home: AcademyShell(useNativePreview: useNativePreview),
     );
   }
 }
