@@ -5,6 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:programming_academy/main.dart';
 
 void main() {
+  Future<void> scrollTo(WidgetTester tester, String label) async {
+    await tester.scrollUntilVisible(
+      find.text(label),
+      260,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+  }
+
   Future<void> openTools(WidgetTester tester) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
@@ -74,7 +83,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openTools(tester);
 
-    await tester.ensureVisible(find.text('9. دفتر الملاحظات'));
+    await scrollTo(tester, '9. دفتر الملاحظات');
     await tester.tap(find.text('9. دفتر الملاحظات'));
     await tester.pumpAndSettle();
 
@@ -86,7 +95,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getStringList('academy_toolbox_notes'), contains('مراجعة المتغيرات'));
 
-    await tester.ensureVisible(find.text('مراجعة المتغيرات'));
+    await scrollTo(tester, 'مراجعة المتغيرات');
     await tester.tap(find.text('مراجعة المتغيرات'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'مراجعة المتغيرات والدوال');
@@ -100,7 +109,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openTools(tester);
 
-    await tester.ensureVisible(find.text('4. ورشة صناعة التطبيقات'));
+    await scrollTo(tester, '4. ورشة صناعة التطبيقات');
     await tester.tap(find.text('4. ورشة صناعة التطبيقات'));
     await tester.pumpAndSettle();
 
@@ -109,7 +118,7 @@ void main() {
     await tester.tap(find.text('حفظ المشروع'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('مشروع الاختبار'));
+    await scrollTo(tester, 'مشروع الاختبار');
     expect(find.text('مشروع الاختبار'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(
@@ -135,7 +144,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openTools(tester);
 
-    await tester.ensureVisible(find.text('3. مدرس الأخطاء'));
+    await scrollTo(tester, '3. مدرس الأخطاء');
     await tester.tap(find.text('3. مدرس الأخطاء'));
     await tester.pumpAndSettle();
 
@@ -150,7 +159,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openTools(tester);
 
-    await tester.ensureVisible(find.text('8. الاختبارات والتحديات'));
+    await scrollTo(tester, '8. الاختبارات والتحديات');
     await tester.tap(find.text('8. الاختبارات والتحديات'));
     await tester.pumpAndSettle();
 
