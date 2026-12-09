@@ -49,6 +49,33 @@ print("المجموع:", total)
         with self.assertRaises(SafeExecutionError):
             self.execute('open("file.txt", "w")')
 
+    def test_for_else_runs_only_without_break(self):
+        _, output = self.execute('''
+for value in range(5):
+    if value == 2:
+        break
+else:
+    print("else ran")
+print("finished")
+''')
+        self.assertNotIn("else ran", output)
+        self.assertIn("finished", output)
+
+    def test_while_else_runs_only_without_break(self):
+        _, output = self.execute('''
+count = 0
+while count < 3:
+    count += 1
+else:
+    print("completed")
+print("finished")
+''')
+        self.assertIn("completed", output)
+
+    def test_integer_multiplication_is_bounded(self):
+        with self.assertRaises(SafeExecutionError):
+            self.execute("value = (2 ** 2048) * (2 ** 2048)")
+
     def test_unbounded_loop_stops(self):
         with self.assertRaises(SafeExecutionError):
             self.execute("while True: pass")
