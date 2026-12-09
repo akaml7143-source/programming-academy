@@ -646,12 +646,16 @@ class AcademyPreview extends StatelessWidget {
                         Expanded(flex: 5, child: preview),
                       ],
                     )
-                  : Column(
-                      children: [
-                        Expanded(flex: 6, child: editor),
-                        const SizedBox(height: 12),
-                        Expanded(flex: 5, child: preview),
-                      ],
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          editor,
+                          const SizedBox(height: 18),
+                          SizedBox(height: 430, child: preview),
+                        ],
+                      ),
                     ),
             );
           },
