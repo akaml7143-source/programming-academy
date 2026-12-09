@@ -33,7 +33,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'A program receives input, processes it, and produces an output.',
     explanationAr: 'يستقبل البرنامج بيانات، ثم يعالجها، وبعدها يعرض النتيجة.',
     diagram: 'flow',
-    code: 'name = input("Your name: ")\\nprint("Hello, " + name)',
+    code: 'name = input("Your name: ")\nprint("Hello, " + name)',
     codeAr: 'اقرأ اسم المستخدم، ثم اطبع رسالة ترحيب باسمه.',
   ),
   VisualTopic(
@@ -44,7 +44,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'A variable is a named place that holds a value.',
     explanationAr: 'المتغير اسم نستخدمه للإشارة إلى قيمة محفوظة، مثل نص أو رقم أو قيمة منطقية.',
     diagram: 'variables',
-    code: 'name = "Sara"\\nage = 18\\nis_learning = True',
+    code: 'name = "Sara"\nage = 18\nis_learning = True',
     codeAr: 'ثلاثة متغيرات: نص للاسم، ورقم للعمر، وقيمة منطقية لحالة التعلم.',
   ),
   VisualTopic(
@@ -55,7 +55,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'A condition chooses which path the program follows.',
     explanationAr: 'يفحص البرنامج شرطاً، ثم يختار المسار المناسب حسب كون النتيجة صحيحة أو خاطئة.',
     diagram: 'condition',
-    code: 'if score >= 50:\\n    print("Passed")\\nelse:\\n    print("Try again")',
+    code: 'if score >= 50:\n    print("Passed")\nelse:\n    print("Try again")',
     codeAr: 'إذا كانت الدرجة 50 أو أكثر اطبع ناجح، وإلا اطبع حاول مرة أخرى.',
   ),
   VisualTopic(
@@ -66,7 +66,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'A loop repeats instructions while a rule allows it.',
     explanationAr: 'تكرر الحلقة مجموعة تعليمات، إما عدداً محدداً من المرات أو ما دام الشرط متحققاً.',
     diagram: 'loop',
-    code: 'for number in range(1, 4):\\n    print(number)',
+    code: 'for number in range(1, 4):\n    print(number)',
     codeAr: 'كرر الطباعة للأعداد من 1 إلى 3.',
   ),
   VisualTopic(
@@ -77,7 +77,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'A function groups instructions under a reusable name.',
     explanationAr: 'الدالة تجمع تعليمات في مكان واحد حتى نستدعيها عند الحاجة بدلاً من تكرار الكود.',
     diagram: 'function',
-    code: 'def add(a, b):\\n    return a + b\\n\\nprint(add(2, 3))',
+    code: 'def add(a, b):\n    return a + b\n\nprint(add(2, 3))',
     codeAr: 'أنشئ دالة تجمع عددين، ثم استدعها واعرض ناتجها.',
   ),
   VisualTopic(
@@ -88,7 +88,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'HTML structures content, CSS styles it, and JavaScript adds behavior.',
     explanationAr: 'تحدد HTML بنية الصفحة، وتنسق CSS شكلها، وتضيف JavaScript التفاعل والحركة.',
     diagram: 'web',
-    code: '<h1>Hello</h1>\\n<p>My first page</p>',
+    code: '<h1>Hello</h1>\n<p>My first page</p>',
     codeAr: 'أنشئ عنواناً وفقرة باستخدام HTML؛ ثم تتعلم تنسيقهما بـ CSS والتفاعل معهما بـ JavaScript.',
   ),
   VisualTopic(
@@ -99,7 +99,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'Flutter screens are built by nesting small widgets into a tree.',
     explanationAr: 'تُبنى واجهة Flutter من عناصر صغيرة متداخلة؛ عنصر رئيسي يحتوي عناصر فرعية.',
     diagram: 'flutter',
-    code: 'MaterialApp(\\n  home: Scaffold(\\n    body: Text("Hello"),\\n  ),\\n)',
+    code: 'MaterialApp(\n  home: Scaffold(\n    body: Text("Hello"),\n  ),\n)',
     codeAr: 'تطبيق يحتوي شاشة، والشاشة تحتوي في جسمها عنصراً يعرض نصاً.',
   ),
   VisualTopic(
@@ -121,7 +121,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'Edit files, review changes, commit a snapshot, and push it to a remote repository.',
     explanationAr: 'عدّل الملفات، وراجع التغييرات، ثم احفظها في Commit وارفعها إلى المستودع البعيد.',
     diagram: 'git',
-    code: 'git status\\ngit add .\\ngit commit -m "My change"\\ngit push',
+    code: 'git status\ngit add .\ngit commit -m "My change"\ngit push',
     codeAr: 'افحص التغييرات، جهّزها، احفظ لقطة منها، ثم ارفعها إلى GitHub.',
   ),
   VisualTopic(
@@ -132,7 +132,7 @@ const List<VisualTopic> _visualTopics = [
     explanationEn: 'Plan, design, code, test, build, and release a project in clear stages.',
     explanationAr: 'ابدأ بتحديد الفكرة، ثم صمّم الواجهات، واكتب الكود، واختبره، وابنِ ملف التطبيق، وبعدها جهّزه للنشر.',
     diagram: 'release',
-    code: 'flutter analyze\\nflutter test\\nflutter build apk --release',
+    code: 'flutter analyze\nflutter test\nflutter build apk --release',
     codeAr: 'افحص الكود، وشغّل الاختبارات، ثم أنشئ نسخة Android النهائية.',
   ),
 ];
@@ -406,9 +406,9 @@ class _DiagramPreview extends StatelessWidget {
         ]));
       case 'variables':
         return Center(child: Wrap(alignment: WrapAlignment.center, spacing: 10 * scale, runSpacing: 10, children: [
-          labelBox('name\\n"سارة"', const Color(0xFF2378A5)),
-          labelBox('age\\n18', const Color(0xFFB7791F)),
-          labelBox('isReady\\ntrue', const Color(0xFF087F5B)),
+          labelBox('name\n"سارة"', const Color(0xFF2378A5)),
+          labelBox('age\n18', const Color(0xFFB7791F)),
+          labelBox('isReady\ntrue', const Color(0xFF087F5B)),
         ]));
       case 'condition':
         return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -428,15 +428,15 @@ class _DiagramPreview extends StatelessWidget {
         ]));
       case 'function':
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8 * scale, children: [
-          labelBox('مدخلات\\n2 ، 3', const Color(0xFF2378A5)), arrow(),
+          labelBox('مدخلات\n2 ، 3', const Color(0xFF2378A5)), arrow(),
           node('الدالة', Icons.functions, const Color(0xFF8A55B5)), arrow(),
-          labelBox('الناتج\\n5', const Color(0xFF087F5B)),
+          labelBox('الناتج\n5', const Color(0xFF087F5B)),
         ]));
       case 'web':
         return Center(child: Wrap(alignment: WrapAlignment.center, spacing: 8 * scale, children: [
-          node('HTML\\nالبنية', Icons.account_tree, const Color(0xFFE08035)),
-          node('CSS\\nالتنسيق', Icons.palette, const Color(0xFF2378A5)),
-          node('JavaScript\\nالتفاعل', Icons.bolt, const Color(0xFFB18A19)),
+          node('HTML\nالبنية', Icons.account_tree, const Color(0xFFE08035)),
+          node('CSS\nالتنسيق', Icons.palette, const Color(0xFF2378A5)),
+          node('JavaScript\nالتفاعل', Icons.bolt, const Color(0xFFB18A19)),
         ]));
       case 'flutter':
         return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
