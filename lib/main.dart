@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/academy_data.dart';
 import 'screens/visual_library_screen.dart';
 import 'screens/developer_toolbox_screen.dart';
+import 'screens/live_web_preview.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,7 +13,9 @@ Future<void> main() async {
 }
 
 class AcademyApp extends StatelessWidget {
-  const AcademyApp({super.key});
+  const AcademyApp({super.key, this.useNativePreview = true});
+
+  final bool useNativePreview;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +49,9 @@ class AcademyApp extends StatelessWidget {
 }
 
 class AcademyShell extends StatefulWidget {
-  const AcademyShell({super.key});
+  const AcademyShell({super.key, this.useNativePreview = true});
+
+  final bool useNativePreview;
 
   @override
   State<AcademyShell> createState() => _AcademyShellState();
@@ -119,7 +124,7 @@ class _AcademyShellState extends State<AcademyShell> {
     final pages = <Widget>[
       HomeScreen(completed: completed, onOpenCourse: openCourse, onOpenLesson: openLesson, onOpenVisualLibrary: openVisualLibrary),
       CoursesScreen(completed: completed, onOpenCourse: openCourse),
-      const CodeLabScreen(),
+      CodeLabScreen(useNativePreview: widget.useNativePreview),
       ProgressScreen(completed: completed),
       const GlossaryScreen(),
       DeveloperToolboxScreen(onOpenLab: () => setState(() => selectedIndex = 2)),
@@ -731,7 +736,9 @@ class LessonSection extends StatelessWidget {
 }
 
 class CodeLabScreen extends StatefulWidget {
-  const CodeLabScreen({super.key});
+  const CodeLabScreen({super.key, this.useNativePreview = true});
+
+  final bool useNativePreview;
   @override
   State<CodeLabScreen> createState() => _CodeLabScreenState();
 }
@@ -804,7 +811,9 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: html
-                    ? LiveHtmlPreview(source: controller.text)
+                    ? (widget.useNativePreview
+                        ? LiveWebPreview(source: controller.text)
+                        : LiveHtmlPreview(source: controller.text))
                     : _codePreview(),
               ),
             ),
@@ -1169,7 +1178,7 @@ class LiveHtmlPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = RegExp(r'<(h1|h2|h3|p|div|button|br)\\b[^>]*>(.*?)</\\1\\s*>|<br\\s*/?>',
+    final tokens = RegExp(r'<(h1|h2|h3|p|div|button|br)\b[^>]*>(.*?)</\1\s*>|<br\s*/?>',
       caseSensitive: false, dotAll: true).allMatches(source);
     final children = <Widget>[];
     for (final match in tokens) {
