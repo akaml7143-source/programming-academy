@@ -159,6 +159,7 @@ class _Runner:
             values = self.expr(node.iter, env)
             if not isinstance(values, (list, tuple, str, range, dict, set)) or len(values) > 10000:
                 raise SafeExecutionError("حلقة for تقبل مجموعة صغيرة أو range حتى 10000 عنصر.")
+            broke = False
             try:
                 for value in values:
                     self.tick()
@@ -168,10 +169,12 @@ class _Runner:
                     except _Continue:
                         continue
             except _Break:
-                pass
-            self.block(node.orelse, env)
+                broke = True
+            if not broke:
+                self.block(node.orelse, env)
         elif isinstance(node, ast.While):
             count = 0
+            broke = False
             try:
                 while self.expr(node.test, env):
                     self.tick()
@@ -183,8 +186,9 @@ class _Runner:
                     except _Continue:
                         continue
             except _Break:
-                pass
-            self.block(node.orelse, env)
+                broke = True
+            if not broke:
+                self.block(node.orelse, env)
         elif isinstance(node, ast.FunctionDef):
             self.check_name(node.name)
             args = node.args
@@ -283,6 +287,9 @@ class _Runner:
                 raise SafeExecutionError("هذه العملية غير متاحة؛ الأسس غير مدعومة.")
             left, right = self.expr(node.left, env), self.expr(node.right, env)
             if isinstance(node.op, ast.Mult):
+                if isinstance(left, int) and isinstance(right, int):
+                    if left and right and left.bit_length() + right.bit_length() > 4097:
+                        raise SafeExecutionError("العدد الناتج كبير جداً.")
                 if isinstance(left, (str, list, tuple)) and isinstance(right, int) and len(left)*max(right, 0)>50000:
                     raise SafeExecutionError("حجم النص أو القائمة بعد الضرب كبير جداً.")
                 if isinstance(right, (str, list, tuple)) and isinstance(left, int) and len(right)*max(left, 0)>50000:
