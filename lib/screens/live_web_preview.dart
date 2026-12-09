@@ -103,12 +103,12 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
     const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\'">';
     if (isFullDocument) {
       if (RegExp(r'<head\b[^>]*>', caseSensitive: false).hasMatch(source)) {
-        return source.replaceFirst(
+        return source.replaceFirstMapped(
           RegExp(r'<head\b[^>]*>', caseSensitive: false),
           (match) => '${match.group(0)}$policy',
         );
       }
-      return source.replaceFirst(
+      return source.replaceFirstMapped(
         RegExp(r'<html\b[^>]*>', caseSensitive: false),
         (match) => '${match.group(0)}<head>$policy</head>',
       );
