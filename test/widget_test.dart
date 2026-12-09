@@ -18,7 +18,9 @@ void main() {
     await tester.pumpWidget(const AcademyApp());
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(ListView).first, const Offset(0, -520));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('المكتبة الصورية'));
     await tester.pumpAndSettle();
 
     expect(find.text('المكتبة الصورية'), findsOneWidget);
