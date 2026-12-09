@@ -13,6 +13,10 @@ An Arabic-first bilingual learning application for studying programming from beg
 - Local lesson progress saved on the device.
 - English-to-Arabic programming glossary.
 - Code-writing workspace with copy support.
+- Illustrated visual library with 10 diagrams covering programming basics, web, Flutter, app architecture, Git, and release workflow.
+- Code practice workspace with Python, Dart, and HTML starter templates plus locally saved drafts.
+- An eight-step visual roadmap from an app idea to an Android APK.
+- The current code workspace does not execute programs yet; a secure execution environment is a separately planned feature.
 - GitHub Actions workflow for Android APK checks and build.
 
 - تطبيق Flutter بواجهة زمردية.
