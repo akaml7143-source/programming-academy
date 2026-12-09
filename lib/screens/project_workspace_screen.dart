@@ -98,7 +98,17 @@ button {
       'html' || 'htm' => lang_xml.xml,
       _ => lang_xml.xml,
     };
-    return CodeController(text: text, language: language);
+    final controller = CodeController(text: text, language: language);
+    controller.autocompleter.setCustomWords(
+      switch (ext) {
+        'py' => const ['print', 'input', 'len', 'range', 'if', 'else', 'for', 'while', 'def', 'return', 'True', 'False', 'None'],
+        'dart' => const ['main', 'print', 'String', 'int', 'double', 'bool', 'List', 'Map', 'class', 'void', 'return', 'final', 'const', 'var', 'if', 'else', 'for'],
+        'css' => const ['display', 'flex', 'grid', 'margin', 'padding', 'background', 'color', 'font-size', 'border-radius'],
+        'js' || 'mjs' => const ['document', 'querySelector', 'addEventListener', 'textContent', 'console', 'function', 'const', 'let', 'return'],
+        _ => const ['html', 'head', 'body', 'main', 'section', 'div', 'button', 'title', 'meta', 'script', 'style'],
+      },
+    );
+    return controller;
   }
 
   Future<void> _loadProjects() async {
@@ -501,6 +511,7 @@ class AcademyPreview extends StatelessWidget {
               data: CodeThemeData(styles: monokaiSublimeTheme),
               child: CodeField(
                 controller: _controller,
+                gutterStyle: const GutterStyle(showLineNumbers: true),
                 textStyle: const TextStyle(fontFamily: 'monospace', fontSize: 13, height: 1.55),
               ),
             ),
