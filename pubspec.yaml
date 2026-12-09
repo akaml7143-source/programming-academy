@@ -16,7 +16,7 @@ dependencies:
   flutter_highlight: ^0.7.0
   highlight: ^0.7.0
   d4rt: ^0.2.6
-  flutter_eval: ^0.8.2
+  flutter_eval: ^1.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
