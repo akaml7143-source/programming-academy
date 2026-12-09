@@ -29,10 +29,12 @@ jobs:
         run: |
           mkdir -p /tmp/academy-source
           cp pubspec.yaml /tmp/academy-source/pubspec.yaml
+          cp analysis_options.yaml /tmp/academy-source/analysis_options.yaml
           cp -R lib /tmp/academy-source/lib
           cp -R test /tmp/academy-source/test
           flutter create --platforms=android --org com.programmingacademy --project-name programming_academy --overwrite .
           cp /tmp/academy-source/pubspec.yaml pubspec.yaml
+          cp /tmp/academy-source/analysis_options.yaml analysis_options.yaml
           rm -rf lib test
           cp -R /tmp/academy-source/lib lib
           cp -R /tmp/academy-source/test test
