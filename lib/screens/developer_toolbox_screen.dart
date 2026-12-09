@@ -318,6 +318,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
           Widget choice(String label, int value) {
             final selected = answer == value;
             return InkWell(
+              key: ValueKey<String>('challenge-option-' + value.toString()),
               borderRadius: BorderRadius.circular(12),
               onTap: checked ? null : () => refresh(() => answer = value),
               child: Padding(
