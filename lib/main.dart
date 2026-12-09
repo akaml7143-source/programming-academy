@@ -860,48 +860,91 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
   Widget _editor() {
     final count = '\n'.allMatches(controller.text).length + 1;
     return Container(
-      decoration: BoxDecoration(color: const Color(0xFF101B18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF101B18),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF29473D))),
-      child: Column(children: [
-        Container(padding: const EdgeInsets.all(10),
-          decoration: const BoxDecoration(color: Color(0xFF1B2B25),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
-          child: Row(children: [
-            const Icon(Icons.circle, size: 9, color: Color(0xFFFF6B6B)),
-            const SizedBox(width: 5),
-            const Icon(Icons.circle, size: 9, color: Color(0xFFFFD166)),
-            const SizedBox(width: 5),
-            const Icon(Icons.circle, size: 9, color: Color(0xFF55C98A)),
-            const Spacer(),
-            Text('$selectedLanguage  •  main',
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(color: Color(0xFFC3D7CE), fontSize: 11)),
-          ])),
-        SizedBox(height: 300, child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(width: 36, padding: const EdgeInsets.only(top: 12),
-              color: const Color(0xFF15231E),
-              child: Column(children: List.generate(count, (i) => SizedBox(
-                height: 22, child: Text('\${i + 1}', textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'monospace',
-                    fontSize: 11, color: Color(0xFF6E8A7D)))))),
-            Expanded(child: TextField(
-              controller: controller, minLines: null, maxLines: null, expands: true,
-              keyboardType: TextInputType.multiline,
-              textAlign: TextAlign.left, textDirection: TextDirection.ltr,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13,
-                height: 1.7, color: Color(0xFFE0F2E9)),
-              cursorColor: const Color(0xFF66D6A7),
-              decoration: const InputDecoration(
-                contentPadding: EdgeInsets.fromLTRB(10, 12, 10, 12),
-                border: InputBorder.none, hintText: 'Write your code here...',
-                hintStyle: TextStyle(color: Color(0xFF71877D))),
-            )),
-          ],
-        )),
-      ]),
+        border: Border.all(color: const Color(0xFF29473D)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: const BoxDecoration(
+              color: Color(0xFF1B2B25),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.circle, size: 9, color: Color(0xFFFF6B6B)),
+                const SizedBox(width: 5),
+                const Icon(Icons.circle, size: 9, color: Color(0xFFFFD166)),
+                const SizedBox(width: 5),
+                const Icon(Icons.circle, size: 9, color: Color(0xFF55C98A)),
+                const Spacer(),
+                Text(
+                  '$selectedLanguage  •  main',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(color: Color(0xFFC3D7CE), fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 300,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 36,
+                  padding: const EdgeInsets.only(top: 12),
+                  color: const Color(0xFF15231E),
+                  child: Column(
+                    children: List.generate(
+                      count,
+                      (i) => SizedBox(
+                        height: 22,
+                        child: Text(
+                          '${i + 1}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                            color: Color(0xFF6E8A7D),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    minLines: null,
+                    maxLines: null,
+                    expands: true,
+                    keyboardType: TextInputType.multiline,
+                    textAlign: TextAlign.left,
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 13,
+                      height: 1.7,
+                      color: Color(0xFFE0F2E9),
+                    ),
+                    cursorColor: const Color(0xFF66D6A7),
+                    decoration: const InputDecoration(
+                      contentPadding: EdgeInsets.fromLTRB(10, 12, 10, 12),
+                      border: InputBorder.none,
+                      hintText: 'Write your code here...',
+                      hintStyle: TextStyle(color: Color(0xFF71877D)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
