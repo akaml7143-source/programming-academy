@@ -841,7 +841,6 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
                             border: Border.all(
                               color: const Color(0xFF087F5B),
                             ),
-                            borderRadius: BorderRadius.circular(12),
                           ),
                         },
                       )
