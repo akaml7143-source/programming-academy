@@ -254,7 +254,7 @@ class _VisualTopicCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                height: 106,
+                height: 126,
                 decoration: BoxDecoration(color: const Color(0xFFF0F7F3), borderRadius: BorderRadius.circular(15)),
                 child: _DiagramPreview(type: topic.diagram),
               ),
@@ -373,7 +373,7 @@ class _DiagramPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = large ? 1.0 : 0.64;
+    final scale = large ? 1.0 : 0.56;
     Widget node(String label, IconData icon, Color color) => Container(
       padding: EdgeInsets.symmetric(horizontal: 9 * scale, vertical: 9 * scale),
       decoration: BoxDecoration(
