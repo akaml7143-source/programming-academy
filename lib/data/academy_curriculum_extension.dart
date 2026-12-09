@@ -124,7 +124,7 @@ final Map<String, List<AcademyLesson>> _additional = {
       'A clear prompt gives an AI tool context, a task, and an expected answer format.','تمنح التعليمة الواضحة أداة الذكاء الاصطناعي سياقاً ومهمة وشكلاً متوقعاً للإجابة.',
       [('State the goal and necessary context.','حدد الهدف والسياق الضروري.'),('Ask for examples when learning.','اطلب أمثلة عند التعلم.'),('Verify important claims and never share passwords.','تحقق من المعلومات المهمة ولا تشارك كلمات المرور.')],
       [('task = "Explain a Python loop"','حدد المهمة التي تريد شرحها.'),('format = "Arabic steps with an example"','حدد لغة الإجابة وطريقة عرضها.')],
-      'A focused request with a clear goal and answer format.','What should you do before relying on an AI answer?','ماذا تفعل قبل الاعتماد على إجابة الذكاء الاصطناعي؟',
+      'A focused request with a clear goal and answer format.','Rewrite a vague request so it includes a goal, audience, and output format.','أعد صياغة طلب عام ليحتوي على هدف وجمهور وشكل واضح للإجابة.','What should you do before relying on an AI answer?','ماذا تفعل قبل الاعتماد على إجابة الذكاء الاصطناعي؟',
       [('Assume it is always correct','تفترض أنها صحيحة دائماً'),('Verify important information','تتحقق من المعلومات المهمة'),('Share passwords','تشارك كلمات المرور')],1,
       'AI can make mistakes, so verify important outputs.','قد يخطئ الذكاء الاصطناعي، لذا تحقق من النتائج المهمة.'),
   ],
