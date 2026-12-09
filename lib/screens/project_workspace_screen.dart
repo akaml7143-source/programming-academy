@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+// flutter_code_editor uses Flutter's Material TextField and needs its matching surface.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as flutter;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
