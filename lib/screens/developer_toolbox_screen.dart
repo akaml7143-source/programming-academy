@@ -60,15 +60,16 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
   }
 
   Future<void> _addNote() async {
-    final controller = TextEditingController();
-    final value = await showDialog<String>(
+    String value = '';
+    final saved = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('ملاحظة جديدة'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: '',
           minLines: 2,
           maxLines: 5,
+          onChanged: (text) => value = text,
           decoration: const InputDecoration(hintText: 'اكتب ما تريد تذكره...'),
         ),
         actions: [
@@ -77,29 +78,29 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            onPressed: () => Navigator.pop(dialogContext, value.trim()),
             child: const Text('حفظ'),
           ),
         ],
       ),
     );
-    controller.dispose();
-    if (value == null || value.isEmpty || !mounted) return;
-    setState(() => _notes.insert(0, value));
+    if (saved == null || saved.isEmpty || !mounted) return;
+    setState(() => _notes.insert(0, saved));
     await _saveNotes();
   }
 
   Future<void> _editNote(int index) async {
-    final controller = TextEditingController(text: _notes[index]);
-    final value = await showDialog<String>(
+    String value = _notes[index];
+    final saved = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('تعديل الملاحظة'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: value,
           minLines: 2,
           maxLines: 5,
           autofocus: true,
+          onChanged: (text) => value = text,
         ),
         actions: [
           TextButton(
@@ -107,18 +108,17 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            onPressed: () => Navigator.pop(dialogContext, value.trim()),
             child: const Text('حفظ التعديل'),
           ),
         ],
       ),
     );
-    controller.dispose();
-    if (value == null || !mounted) return;
-    if (value.isEmpty) {
+    if (saved == null || !mounted) return;
+    if (saved.isEmpty) {
       setState(() => _notes.removeAt(index));
     } else {
-      setState(() => _notes[index] = value);
+      setState(() => _notes[index] = saved);
     }
     await _saveNotes();
   }
@@ -129,11 +129,9 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
 
   Future<void> _editProject(int? index) async {
     final existing = index == null ? null : _projects[index];
-    final name = TextEditingController(text: existing?['name'] ?? '');
-    final code = TextEditingController(
-      text: existing?['code'] ??
-          '<h1>مشروعي الأول</h1>\n<p>أنا أتعلم البرمجة.</p>',
-    );
+    String name = existing?['name'] ?? '';
+    String code = existing?['code'] ??
+        '<h1>مشروعي الأول</h1>\n<p>أنا أتعلم البرمجة.</p>';
     final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -144,13 +142,15 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
-                  controller: name,
+                TextFormField(
+                  initialValue: name,
+                  onChanged: (value) => name = value,
                   decoration: const InputDecoration(labelText: 'اسم المشروع'),
                 ),
                 const SizedBox(height: 10),
-                TextField(
-                  controller: code,
+                TextFormField(
+                  initialValue: code,
+                  onChanged: (value) => code = value,
                   minLines: 5,
                   maxLines: 9,
                   textDirection: TextDirection.ltr,
@@ -171,8 +171,8 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             onPressed: () => Navigator.pop(
               dialogContext,
               <String, String>{
-                'name': name.text.trim().isEmpty ? 'مشروع بدون اسم' : name.text.trim(),
-                'code': code.text,
+                'name': name.trim().isEmpty ? 'مشروع بدون اسم' : name.trim(),
+                'code': code,
               },
             ),
             child: const Text('حفظ المشروع'),
@@ -180,8 +180,6 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
         ],
       ),
     );
-    name.dispose();
-    code.dispose();
     if (result == null || !mounted) return;
     setState(() {
       if (index == null) {
@@ -235,7 +233,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
   }
 
   void _openDiagnostics() {
-    final code = TextEditingController();
+    String code = '';
     List<String>? results;
     showDialog<void>(
       context: context,
@@ -251,10 +249,11 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                 children: [
                   const Text('الصق الكود هنا، وسأبحث عن بعض الأخطاء الشائعة.'),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: code,
+                  TextFormField(
+                    initialValue: code,
                     minLines: 5,
                     maxLines: 10,
+                    onChanged: (value) => code = value,
                     textDirection: TextDirection.ltr,
                     textAlign: TextAlign.left,
                     style: const TextStyle(fontFamily: 'monospace'),
@@ -283,13 +282,13 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               child: const Text('إغلاق'),
             ),
             FilledButton(
-              onPressed: () => refresh(() => results = _diagnose(code.text)),
+              onPressed: () => refresh(() => results = _diagnose(code)),
               child: const Text('افحص الكود'),
             ),
           ],
         ),
       ),
-    ).whenComplete(code.dispose);
+    );
   }
 
   void _showInfo(String title, String body, IconData icon) {
