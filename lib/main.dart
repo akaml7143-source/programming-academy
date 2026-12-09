@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/academy_data.dart';
@@ -805,45 +804,7 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: html
-                    ? Html(
-                        data: controller.text,
-                        style: {
-                          'body': Style(
-                            margin: Margins.zero,
-                            padding: HtmlPaddings.all(8),
-                            color: const Color(0xFF173B30),
-                            fontSize: FontSize(14),
-                          ),
-                          'h1': Style(
-                            color: const Color(0xFF173B30),
-                            fontSize: FontSize(22),
-                            fontWeight: FontWeight.bold,
-                            textAlign: TextAlign.center,
-                          ),
-                          'h2': Style(
-                            color: const Color(0xFF087F5B),
-                            fontSize: FontSize(19),
-                            fontWeight: FontWeight.bold,
-                          ),
-                          'p': Style(
-                            color: const Color(0xFF52645C),
-                            fontSize: FontSize(14),
-                            lineHeight: const LineHeight(1.5),
-                          ),
-                          'button': Style(
-                            display: Display.inlineBlock,
-                            color: Colors.white,
-                            backgroundColor: const Color(0xFF087F5B),
-                            padding: HtmlPaddings.symmetric(
-                              horizontal: 18,
-                              vertical: 10,
-                            ),
-                            border: Border.all(
-                              color: const Color(0xFF087F5B),
-                            ),
-                          ),
-                        },
-                      )
+                    ? LiveHtmlPreview(source: controller.text)
                     : _codePreview(),
               ),
             ),
@@ -1196,6 +1157,56 @@ class GlossaryScreen extends StatelessWidget {
               )),
         ],
       ),
+    );
+  }
+}
+
+
+/// A dependency-free, safe live renderer for the small HTML subset taught first.
+class LiveHtmlPreview extends StatelessWidget {
+  const LiveHtmlPreview({super.key, required this.source});
+  final String source;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = RegExp(r'<(h1|h2|h3|p|div|button|br)\\b[^>]*>(.*?)</\\1\\s*>|<br\\s*/?>',
+      caseSensitive: false, dotAll: true).allMatches(source);
+    final children = <Widget>[];
+    for (final match in tokens) {
+      final tag = (match.group(1) ?? 'br').toLowerCase();
+      final raw = match.group(2) ?? '';
+      final value = raw.replaceAll(RegExp(r'<[^>]*>'), '')
+          .replaceAll('&amp;', '&').replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>').replaceAll('&quot;', '"')
+          .replaceAll('&#39;', "'");
+      if (tag == 'br') {
+        children.add(const SizedBox(height: 8));
+      } else if (tag == 'button') {
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: FilledButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('تم الضغط على: $value'))),
+            child: Text(value.isEmpty ? 'زر' : value),
+          ),
+        ));
+      } else {
+        final style = tag == 'h1'
+            ? const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF173B30))
+            : tag == 'h2' || tag == 'h3'
+                ? const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF087F5B))
+                : const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF52645C));
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(value, style: style),
+        ));
+      }
+    }
+    if (children.isEmpty && source.trim().isNotEmpty) {
+      children.add(Text(source, style: const TextStyle(fontSize: 12)));
+    }
+    return SingleChildScrollView(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
   }
 }
