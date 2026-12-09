@@ -126,10 +126,6 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     await _saveNotes();
   }
 
-  Future<void> _addProject() async {
-    await _editProject(null);
-  }
-
   Future<void> _editProject(int? index) async {
     final existing = index == null ? null : _projects[index];
     String name = existing?['name'] ?? '';
