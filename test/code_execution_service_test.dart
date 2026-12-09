@@ -14,6 +14,12 @@ void main() {
     expect(result.output, contains('اكتب كود Dart أولاً'));
   });
 
+  test('Dart print output is captured for the console', () {
+    final result = executeDartProgram('void main() { print("Hello Academy"); }');
+    expect(result.success, isTrue);
+    expect(result.output, contains('Hello Academy'));
+  });
+
   test('Dart filesystem imports are denied before execution', () {
     final result = executeDartProgram("import 'dart:io'; void main() {}");
     expect(result.success, isFalse);

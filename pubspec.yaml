@@ -17,6 +17,7 @@ dependencies:
   highlight: ^0.7.0
   d4rt: ^0.2.6
   flutter_eval: ^1.0.1
+  serious_python: ^6.1.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

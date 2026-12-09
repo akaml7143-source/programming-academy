@@ -101,7 +101,19 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
       r'<\s*(?:!doctype\s+html|html)(?:\s|>)',
       caseSensitive: false,
     ).hasMatch(trimmed);
-    if (isFullDocument) return source;
+    const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\'">';
+    if (isFullDocument) {
+      if (RegExp(r'<head\\b[^>]*>', caseSensitive: false).hasMatch(source)) {
+        return source.replaceFirst(
+          RegExp(r'<head\\b[^>]*>', caseSensitive: false),
+          (match) => '${match.group(0)}$policy',
+        );
+      }
+      return source.replaceFirst(
+        RegExp(r'<html\\b[^>]*>', caseSensitive: false),
+        (match) => '${match.group(0)}<head>$policy</head>',
+      );
+    }
 
     return '''
 <!doctype html>
@@ -109,6 +121,7 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  $policy
   <style>
     * { box-sizing: border-box; }
     html, body { min-height: 100%; }

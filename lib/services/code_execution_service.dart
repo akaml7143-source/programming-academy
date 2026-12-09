@@ -2,59 +2,59 @@ import 'package:d4rt/d4rt.dart';
 
 class CodeExecutionResult {
   const CodeExecutionResult({required this.success, required this.output});
-
   final bool success;
   final String output;
 }
 
-/// Dart interpreter configured without filesystem, network, process or isolate
-/// permissions. Execution is also limited by steps and wall-clock time.
+/// Runs a restricted Dart interpreter without filesystem or network permissions.
 CodeExecutionResult executeDartProgram(String source) {
   if (source.trim().isEmpty) {
+    return const CodeExecutionResult(success: false, output: 'اكتب كود Dart أولاً.');
+  }
+  if (source.length > 20000) {
+    return const CodeExecutionResult(success: false, output: 'الكود أطول من الحد المسموح (20000 حرف).');
+  }
+  final output = StringBuffer();
+  var outputLength = 0;
+  void capture(String line) {
+    if (outputLength >= 50000) return;
+    final remaining = 50000 - outputLength;
+    final value = line.length > remaining ? line.substring(0, remaining) : line;
+    output.write(value);
+    outputLength += value.length;
+  }
+  final forbidden = RegExp(
+    r'''^\s*(?:import|export)\s+['"](?:dart:(?:io|isolate|ffi|html|js|js_interop|mirrors|developer)|package:)''',
+    multiLine: true,
+  );
+  if (forbidden.hasMatch(source) ||
+      RegExp(r'^\s*(?:part|part\s+of)\b', multiLine: true).hasMatch(source)) {
     return const CodeExecutionResult(
       success: false,
-      output: 'اكتب كود Dart أولاً.',
+      output: 'هذه المكتبات وملفات المشروع الخارجية غير متاحة في مختبر Dart.',
     );
   }
-
-  final lowered = source.toLowerCase();
-  if (lowered.contains("import 'dart:io'") ||
-      lowered.contains('import "dart:io"') ||
-      lowered.contains("import 'dart:isolate'") ||
-      lowered.contains('import "dart:isolate"')) {
-    return const CodeExecutionResult(
-      success: false,
-      output: 'هذا المختبر لا يسمح باستيراد مكتبات الملفات أو العمليات أو العزل.',
-    );
-  }
-
   try {
-    final interpreter = D4rt();
+    final interpreter = D4rt(onPrint: capture);
     final result = interpreter.execute(
       source: source,
-      maxSteps: 20000,
-      timeout: const Duration(seconds: 2),
+      allowFileSystemImports: false,
+      maxSteps: 30000,
+      timeout: const Duration(seconds: 3),
+      onPrint: capture,
     );
+    final printed = output.toString().trimRight();
+    final returned = result == null ? '' : 'قيمة main(): $result';
+    final combined = [printed, returned].where((part) => part.isNotEmpty).join('\n');
     return CodeExecutionResult(
       success: true,
-      output: result == null
-          ? 'انتهى التنفيذ. أعد البرنامج بقيمة من main() حتى تظهر النتيجة هنا.'
-          : 'اكتمل التنفيذ.\nالناتج المرجع من البرنامج: $result',
+      output: combined.isEmpty ? 'اكتمل التنفيذ. لم يطبع البرنامج أي مخرجات.' : combined,
     );
   } on ExecutionLimitException {
-    return const CodeExecutionResult(
-      success: false,
-      output: 'أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.',
-    );
+    return const CodeExecutionResult(success: false, output: 'أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.');
   } on ExecutionTimeoutException {
-    return const CodeExecutionResult(
-      success: false,
-      output: 'انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.',
-    );
+    return const CodeExecutionResult(success: false, output: 'انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.');
   } catch (error) {
-    return CodeExecutionResult(
-      success: false,
-      output: 'تعذّر تشغيل الكود:\n$error',
-    );
+    return CodeExecutionResult(success: false, output: 'تعذّر تشغيل الكود:\n$error');
   }
 }
