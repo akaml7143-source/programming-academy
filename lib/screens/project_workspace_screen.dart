@@ -9,7 +9,7 @@ import 'package:flutter_eval/flutter_eval.dart';
 import 'package:flutter_highlight/themes/monokai-sublime.dart';
 import 'package:highlight/languages/css.dart' as lang_css;
 import 'package:highlight/languages/dart.dart' as lang_dart;
-import 'package:highlight/languages/html.dart' as lang_html;
+import 'package:highlight/languages/xml.dart' as lang_xml;
 import 'package:highlight/languages/javascript.dart' as lang_js;
 import 'package:highlight/languages/python.dart' as lang_python;
 
@@ -95,8 +95,8 @@ button {
       'dart' => lang_dart.dart,
       'css' => lang_css.css,
       'js' || 'mjs' => lang_js.javascript,
-      'html' || 'htm' => lang_html.html,
-      _ => lang_html.html,
+      'html' || 'htm' => lang_xml.xml,
+      _ => lang_xml.xml,
     };
     return CodeController(text: text, language: language);
   }
@@ -265,7 +265,7 @@ button {
             ..._projects.map((project) => ListTile(
                   leading: const Icon(Icons.folder_outlined, color: Color(0xFF087F5B)),
                   title: Text(project['name'] as String),
-                  subtitle: Text('\${(project['files'] as Map).length} ملف'),
+                  subtitle: Text('${(project['files'] as Map).length} ملف'),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _controller.removeListener(_onChanged);
@@ -468,7 +468,7 @@ class AcademyPreview extends StatelessWidget {
         packages: {'workspace': {'main.dart': source}},
         library: 'package:workspace/main.dart',
         function: 'AcademyPreview.',
-        args: const [],
+        args: const {},
       ),
     );
   }
