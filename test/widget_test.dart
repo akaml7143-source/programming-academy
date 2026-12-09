@@ -30,4 +30,31 @@ void main() {
     expect(find.text('افهم البرمجة بعينك'), findsOneWidget);
     expect(find.text('اختر المجال'), findsOneWidget);
   });
+
+  testWidgets('Code studio opens with editor and phone preview', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.view.setPhysicalSize(const Size(900, 1600));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('المختبر'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('استوديو صناعة التطبيقات'), findsOneWidget);
+    expect(find.text('معاينة الهاتف'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField),
+      '<h1>My live preview</h1><p>It updates as I type.</p>',
+    );
+    await tester.pump();
+
+    expect(find.text('My live preview'), findsOneWidget);
+    expect(find.text('It updates as I type.'), findsOneWidget);
+  });
 }
