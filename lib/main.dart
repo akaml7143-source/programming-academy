@@ -729,28 +729,33 @@ class LessonSection extends StatelessWidget {
 
 class CodeLabScreen extends StatefulWidget {
   const CodeLabScreen({super.key});
-
   @override
   State<CodeLabScreen> createState() => _CodeLabScreenState();
 }
 
 class _CodeLabScreenState extends State<CodeLabScreen> {
-  final TextEditingController controller = TextEditingController(text: 'print("I am learning programming")');
-  String selectedLanguage = 'Python';
+  final TextEditingController controller = TextEditingController(
+    text: '<h1>My first app</h1>\n<p>I am learning to build apps.</p>\n<button>Start</button>',
+  );
+  String selectedLanguage = 'HTML';
+  int device = 0;
 
   @override
   void initState() {
     super.initState();
+    controller.addListener(_refresh);
     loadDraft();
   }
+
+  void _refresh() { if (mounted) setState(() {}); }
 
   Future<void> loadDraft() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('code_lab_draft');
-    final language = prefs.getString('code_lab_language') ?? 'Python';
-    if (!mounted || saved == null) return;
+    final language = prefs.getString('code_lab_language') ?? 'HTML';
+    if (!mounted) return;
     setState(() {
-      controller.text = saved;
+      if (saved != null) controller.text = saved;
       selectedLanguage = language;
     });
   }
@@ -760,95 +765,236 @@ class _CodeLabScreenState extends State<CodeLabScreen> {
     await prefs.setString('code_lab_draft', controller.text);
     await prefs.setString('code_lab_language', selectedLanguage);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ مسودتك على هذا الجهاز.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تم حفظ المشروع على هذا الجهاز.')));
   }
 
   void useTemplate(String language, String code) {
     setState(() {
       selectedLanguage = language;
-      controller.text = code;
-      controller.selection = TextSelection.collapsed(offset: controller.text.length);
+      controller.value = TextEditingValue(
+        text: code, selection: TextSelection.collapsed(offset: code.length));
     });
+    saveDraft();
+  }
+
+  String _tag(String tag, String fallback) {
+    final match = RegExp('<$tag[^>]*>([\\s\\S]*?)</$tag>',
+      caseSensitive: false).firstMatch(controller.text);
+    return match?.group(1)?.replaceAll(RegExp('<[^>]+>'), '').trim() ?? fallback;
+  }
+
+  Widget _phone() {
+    final html = selectedLanguage == 'HTML';
+    return Center(
+      child: Container(
+        width: device == 0 ? 238 : 270,
+        padding: const EdgeInsets.all(9),
+        decoration: BoxDecoration(color: const Color(0xFF17231F),
+          borderRadius: BorderRadius.circular(34),
+          boxShadow: const [BoxShadow(color: Color(0x26000000),
+            blurRadius: 16, offset: Offset(0, 7))]),
+        child: Container(
+          height: 420, clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: const Color(0xFFF7FBF8),
+            borderRadius: BorderRadius.circular(27)),
+          child: Column(children: [
+            Container(height: 26, alignment: Alignment.center,
+              child: Container(width: 62, height: 13,
+                decoration: BoxDecoration(color: const Color(0xFF17231F),
+                  borderRadius: BorderRadius.circular(12)))),
+            Expanded(child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: html ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 34),
+                  Text(_tag('h1', 'تطبيقك يظهر هنا'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 21,
+                      fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+                  const SizedBox(height: 15),
+                  Text(_tag('p', 'عدّل كود HTML وشاهد النتيجة هنا.'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13, height: 1.6,
+                      color: Color(0xFF52645C))),
+                  const SizedBox(height: 22),
+                  Center(child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
+                    decoration: BoxDecoration(color: const Color(0xFF087F5B),
+                      borderRadius: BorderRadius.circular(14)),
+                    child: Text(_tag('button', 'ابدأ الآن'),
+                      style: const TextStyle(color: Colors.white,
+                        fontWeight: FontWeight.bold)))),
+                  const Spacer(),
+                  const Text('معاينة HTML مباشرة', textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 10, color: Colors.grey)),
+                ],
+              ) : Column(mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.phone_iphone_rounded, size: 52,
+                    color: Color(0xFF087F5B)),
+                  const SizedBox(height: 12),
+                  const Text('معاينة المشروع',
+                    style: TextStyle(fontWeight: FontWeight.bold,
+                      color: Color(0xFF173B30))),
+                  const SizedBox(height: 8),
+                  Text(selectedLanguage == 'Flutter'
+                    ? 'ستظهر واجهة Flutter بعد تشغيل المشروع في بيئة البناء.'
+                    : 'هذه شاشة معاينة شكلية. تشغيل $selectedLanguage الفعلي يحتاج بيئة تنفيذ.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 11, height: 1.5,
+                      color: Color(0xFF687A72))),
+                ],
+              ),
+            )),
+            Container(height: 5, width: 76, margin: const EdgeInsets.only(bottom: 7),
+              decoration: BoxDecoration(color: const Color(0xFF263A32),
+                borderRadius: BorderRadius.circular(8))),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _editor() {
+    final count = '\n'.allMatches(controller.text).length + 1;
+    return Container(
+      decoration: BoxDecoration(color: const Color(0xFF101B18),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF29473D))),
+      child: Column(children: [
+        Container(padding: const EdgeInsets.all(10),
+          decoration: const BoxDecoration(color: Color(0xFF1B2B25),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+          child: Row(children: [
+            const Icon(Icons.circle, size: 9, color: Color(0xFFFF6B6B)),
+            const SizedBox(width: 5),
+            const Icon(Icons.circle, size: 9, color: Color(0xFFFFD166)),
+            const SizedBox(width: 5),
+            const Icon(Icons.circle, size: 9, color: Color(0xFF55C98A)),
+            const Spacer(),
+            Text('$selectedLanguage  •  main',
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(color: Color(0xFFC3D7CE), fontSize: 11)),
+          ])),
+        SizedBox(height: 300, child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(width: 36, padding: const EdgeInsets.only(top: 12),
+              color: const Color(0xFF15231E),
+              child: Column(children: List.generate(count, (i) => SizedBox(
+                height: 22, child: Text('\${i + 1}', textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: 'monospace',
+                    fontSize: 11, color: Color(0xFF6E8A7D)))))),
+            Expanded(child: TextField(
+              controller: controller, minLines: null, maxLines: null, expands: true,
+              keyboardType: TextInputType.multiline,
+              textAlign: TextAlign.left, textDirection: TextDirection.ltr,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 13,
+                height: 1.7, color: Color(0xFFE0F2E9)),
+              cursorColor: const Color(0xFF66D6A7),
+              decoration: const InputDecoration(
+                contentPadding: EdgeInsets.fromLTRB(10, 12, 10, 12),
+                border: InputBorder.none, hintText: 'Write your code here...',
+                hintStyle: TextStyle(color: Color(0xFF71877D))),
+            )),
+          ],
+        )),
+      ]),
+    );
   }
 
   @override
   void dispose() {
+    controller.removeListener(_refresh);
     controller.dispose();
     super.dispose();
   }
 
-  Future<void> copyCode() async {
-    await Clipboard.setData(ClipboardData(text: controller.text));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ الكود.')));
-  }
-
   @override
   Widget build(BuildContext context) {
-    return PageFrame(
-      child: ListView(
-        padding: const EdgeInsets.all(18),
+    return PageFrame(child: LayoutBuilder(builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 760;
+      final editor = Column(crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('مختبر كتابة الأكواد', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
-          const SizedBox(height: 4),
-          const Text('Code writing workspace', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey)),
-          const SizedBox(height: 14),
-          const BilingualPair(value: BilingualText('Write, edit, and copy your practice code here.', 'اكتب أكواد التدريب وعدّلها وانسخها من هنا.')),
-          const SizedBox(height: 14),
-          const Text('اختر لغة ومثالاً للبدء', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ChoiceChip(
-                label: const Text('Python'),
-                selected: selectedLanguage == 'Python',
-                onSelected: (_) => useTemplate('Python', 'name = "Learner"\nprint("Hello, " + name)'),
-              ),
-              ChoiceChip(
-                label: const Text('Dart'),
-                selected: selectedLanguage == 'Dart',
-                onSelected: (_) => useTemplate('Dart', 'void main() {\n  print("Hello, world!");\n}'),
-              ),
-              ChoiceChip(
-                label: const Text('HTML'),
-                selected: selectedLanguage == 'HTML',
-                onSelected: (_) => useTemplate('HTML', '<h1>My first page</h1>\n<p>I am learning web development.</p>'),
-              ),
-            ],
-          ),
+          _editor(),
           const SizedBox(height: 10),
-          Text('اللغة المختارة: ' + selectedLanguage, style: const TextStyle(color: Color(0xFF087F5B), fontSize: 12, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          TextField(
-            controller: controller,
-            minLines: 9,
-            maxLines: 16,
-            textAlign: TextAlign.left,
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
-            decoration: const InputDecoration(hintText: 'Write your code here...', alignLabelWithHint: true),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              FilledButton.icon(onPressed: saveDraft, icon: const Icon(Icons.save_outlined), label: const Text('حفظ المسودة')),
-              OutlinedButton.icon(onPressed: copyCode, icon: const Icon(Icons.copy), label: const Text('نسخ الكود')),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton.icon(onPressed: saveDraft,
+              icon: const Icon(Icons.save_outlined), label: const Text('حفظ المشروع')),
+            OutlinedButton.icon(onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: controller.text));
+              if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('تم نسخ الكود.')));
+            }, icon: const Icon(Icons.copy), label: const Text('نسخ الكود')),
+            OutlinedButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text(
+                'التشغيل الفعلي للغات قيد التجهيز؛ المعاينة المباشرة الحالية لـ HTML.'))),
+              icon: const Icon(Icons.play_arrow), label: const Text('تشغيل')),
+          ]),
+        ]);
+      final preview = Column(children: [
+        Row(children: [
+          const Expanded(child: Text('معاينة الهاتف',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+          SegmentedButton<int>(
+            segments: const [
+              ButtonSegment(value: 0, icon: Icon(Icons.phone_android, size: 16)),
+              ButtonSegment(value: 1, icon: Icon(Icons.tablet_android, size: 16)),
             ],
-          ),
-          const SizedBox(height: 14),
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: BilingualPair(value: BilingualText('This workspace saves your draft on this device and copies code. Code execution will be added after a secure execution environment is prepared.', 'يحفظ هذا المختبر مسودتك على الجهاز ويسمح بنسخ الكود. تشغيل الأكواد فعلياً سيُضاف لاحقاً بعد تجهيز بيئة تنفيذ آمنة.')),
-            ),
-          ),
-        ],
-      ),
-    );
+            selected: {device},
+            onSelectionChanged: (v) => setState(() => device = v.first),
+            showSelectedIcon: false),
+        ]),
+        const SizedBox(height: 12),
+        _phone(),
+        const SizedBox(height: 8),
+        const Text('تتحدث معاينة HTML مع كل تعديل',
+          style: TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
+      ]);
+      return ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('استوديو صناعة التطبيقات',
+          style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold,
+            color: Color(0xFF173B30))),
+        const SizedBox(height: 4),
+        const Text('Code editor + live device preview',
+          textDirection: TextDirection.ltr,
+          style: TextStyle(color: Colors.grey, fontSize: 12)),
+        const SizedBox(height: 12),
+        const BilingualPair(value: BilingualText(
+          'Write code and see supported previews update as you type.',
+          'اكتب الكود وشاهد المعاينة المدعومة تتحدث أثناء الكتابة.')),
+        const SizedBox(height: 14),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          ChoiceChip(label: const Text('HTML'), selected: selectedLanguage == 'HTML',
+            onSelected: (_) => useTemplate('HTML',
+              '<h1>My first app</h1>\n<p>I am learning to build apps.</p>\n<button>Start</button>')),
+          ChoiceChip(label: const Text('Python'), selected: selectedLanguage == 'Python',
+            onSelected: (_) => useTemplate('Python',
+              'name = "Learner"\nprint("Hello, " + name)')),
+          ChoiceChip(label: const Text('Dart'), selected: selectedLanguage == 'Dart',
+            onSelected: (_) => useTemplate('Dart',
+              'void main() {\n  print("Hello, world!");\n}')),
+          ChoiceChip(label: const Text('Flutter'), selected: selectedLanguage == 'Flutter',
+            onSelected: (_) => useTemplate('Flutter',
+              'MaterialApp(\n  home: Scaffold(\n    body: Center(\n      child: Text("Hello app!"),\n    ),\n  ),\n)')),
+        ]),
+        const SizedBox(height: 12),
+        if (wide) Row(crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 6, child: editor),
+            const SizedBox(width: 18),
+            Expanded(flex: 5, child: preview),
+          ])
+        else ...[editor, const SizedBox(height: 22), preview],
+        const SizedBox(height: 18),
+        const Card(child: Padding(padding: EdgeInsets.all(14),
+          child: BilingualPair(value: BilingualText(
+            'The live preview currently renders a safe HTML subset. Running Python, Dart, and Flutter, diagnostics, project packaging, and APK builds need dedicated execution and build services.',
+            'المعاينة المباشرة الحالية تدعم جزءاً آمناً من HTML. تشغيل Python وDart وFlutter وتشخيص الأخطاء وتجميع المشاريع وبناء APK تحتاج بيئات تشغيل وبناء مخصصة ضمن مراحل التطوير.')))),
+      ]);
+    }));
   }
 }
 
