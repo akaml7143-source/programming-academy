@@ -267,7 +267,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الكود المباشر'), findsOneWidget);
-    expect(find.text('print("Hello from Python")'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is SelectableText &&
+            widget.data == 'print("Hello from Python")',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('التشغيل والمعاينة'), findsOneWidget);
 
     await tester.tap(find.text('التشغيل والمعاينة'));
