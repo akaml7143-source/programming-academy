@@ -277,12 +277,13 @@ void main() {
     );
     expect(find.text('التشغيل والمعاينة'), findsOneWidget);
 
-    await tester.tap(find.text('التشغيل والمعاينة'));
-    await tester.pumpAndSettle();
     final runModeChip = find.ancestor(
       of: find.text('التشغيل والمعاينة'),
       matching: find.byType(ChoiceChip),
     );
+    await tester.ensureVisible(runModeChip);
+    await tester.tap(runModeChip);
+    await tester.pumpAndSettle();
     expect(tester.widget<ChoiceChip>(runModeChip).selected, isTrue);
     expect(find.byType(FilledButton), findsOneWidget);
   });
