@@ -4,8 +4,8 @@ import 'package:programming_academy/screens/visual_library_screen.dart';
 
 void main() {
 
-  test('The searchable visual library contains 56 unique offline diagrams', () {
-    expect(visualLibraryTopics, hasLength(56));
+  test('The searchable visual library contains 59 unique offline diagrams', () {
+    expect(visualLibraryTopics, hasLength(59));
     expect(visualLibraryTopics.map((topic) => topic.id).toSet(), hasLength(56));
     for (final topic in visualLibraryTopics) {
       expect(topic.titleEn, isNotEmpty, reason: topic.id);
@@ -14,6 +14,9 @@ void main() {
       expect(topic.explanationAr, isNotEmpty, reason: topic.id);
       expect(topic.code, isNotEmpty, reason: topic.id);
       expect(topic.codeAr, isNotEmpty, reason: topic.id);
+      if (topic.diagram == 'custom') {
+        expect(topic.diagramSteps.length, greaterThanOrEqualTo(3), reason: topic.id);
+      }
     }
   });
 
