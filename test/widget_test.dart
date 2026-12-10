@@ -277,12 +277,21 @@ void main() {
     );
     expect(find.text('التشغيل والمعاينة'), findsOneWidget);
 
-    final runModeLabel = find.text('التشغيل والمعاينة');
-    await tester.ensureVisible(runModeLabel);
-    await tester.tap(runModeLabel);
+    final runModeControl = find.byKey(
+      const ValueKey<String>('preview-mode-التشغيل والمعاينة'),
+    );
+    await tester.ensureVisible(runModeControl);
+    await tester.tap(runModeControl);
     await tester.pumpAndSettle();
 
-    expect(find.text('ستظهر مخرجات البرنامج هنا.'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is SelectableText &&
+            widget.data == 'ستظهر مخرجات البرنامج هنا.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('تشغيل'), findsOneWidget);
   });
 
