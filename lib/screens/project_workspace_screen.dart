@@ -688,7 +688,7 @@ class AcademyPreview extends StatelessWidget {
       final scriptType = entry.key.toLowerCase().endsWith('.mjs')
           ? ' type="module"'
           : '';
-      final script = '<script$scriptType>\n\${entry.value}\n</script>';
+      final script = '<script$scriptType>\n${entry.value}\n</script>';
       if (RegExp(r'</body\s*>', caseSensitive: false).hasMatch(html)) {
         html = html.replaceFirst(
           RegExp(r'</body\s*>', caseSensitive: false),
