@@ -341,7 +341,7 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  FilledButton(onPressed: () => onOpenLesson(nextLesson), child: const Text(academyEnglish.value ? 'Start lesson' : 'ابدأ الدرس')),
+                  FilledButton(onPressed: () => onOpenLesson(nextLesson), child: Text(academyEnglish.value ? 'Start lesson' : 'ابدأ الدرس')),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -521,7 +521,7 @@ class CoursesScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const Text(academyEnglish.value ? 'Learning paths' : 'مسارات التعلم', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+          Text(academyEnglish.value ? 'Learning paths' : 'مسارات التعلم', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
           const SizedBox(height: 4),
           const Text('Courses • English title, then Arabic meaning.', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 12),
@@ -554,11 +554,11 @@ class CourseDetailsScreen extends StatelessWidget {
             children: [
               BilingualPair(value: BilingualText(course.titleEn, course.description.ar)),
               const SizedBox(height: 18),
-              const Text(academyEnglish.value ? 'What you will learn' : 'الموضوعات التي ستتعلمها', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              Text(academyEnglish.value ? 'What you will learn' : 'الموضوعات التي ستتعلمها', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
               ...course.topics.map((topic) => Padding(padding: const EdgeInsets.only(bottom: 10), child: BilingualPair(value: topic))),
               const SizedBox(height: 12),
-              const Text(academyEnglish.value ? 'Available lessons' : 'الدروس المتاحة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              Text(academyEnglish.value ? 'Available lessons' : 'الدروس المتاحة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               ...course.lessons.asMap().entries.map((entry) {
                 final index = entry.key;
