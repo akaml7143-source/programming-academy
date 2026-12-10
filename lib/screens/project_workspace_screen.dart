@@ -1110,15 +1110,38 @@ class AcademyPreview extends StatelessWidget {
       bool selected,
       VoidCallback onPressed,
     ) {
-      if (selected) {
-        return FilledButton(
-          onPressed: null,
-          child: Text(academyUi(label)),
-        );
-      }
-      return OutlinedButton(
-        onPressed: onPressed,
-        child: Text(academyUi(label)),
+      return flutter.GestureDetector(
+        behavior: flutter.HitTestBehavior.opaque,
+        onTap: selected ? null : onPressed,
+        child: flutter.Container(
+          padding: const flutter.EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 8,
+          ),
+          decoration: flutter.BoxDecoration(
+            color: selected
+                ? const flutter.Color(0xFF087F5B)
+                : const flutter.Color(0xFFF7FAF8),
+            borderRadius: flutter.BorderRadius.circular(18),
+            border: flutter.Border.all(
+              color: selected
+                  ? const flutter.Color(0xFF087F5B)
+                  : const flutter.Color(0xFFB7C7BE),
+            ),
+          ),
+          child: flutter.Text(
+            academyUi(label),
+            style: flutter.TextStyle(
+              fontSize: 11,
+              fontWeight: selected
+                  ? flutter.FontWeight.w600
+                  : flutter.FontWeight.normal,
+              color: selected
+                  ? const flutter.Color(0xFFFFFFFF)
+                  : const flutter.Color(0xFF40564D),
+            ),
+          ),
+        ),
       );
     }
 
