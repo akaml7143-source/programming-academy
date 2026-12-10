@@ -668,39 +668,38 @@ class AcademyPreview extends StatelessWidget {
     final css = _files.entries
         .where((entry) => entry.key.toLowerCase().endsWith('.css'))
         .map((entry) => entry.value)
-        .join('\\n');
+        .join('\n');
     final scripts = _files.entries.where((entry) {
       final name = entry.key.toLowerCase();
       return name.endsWith('.js') || name.endsWith('.mjs');
     }).toList();
     if (css.trim().isNotEmpty) {
-      final style = '<style>\\n$css\\n</style>';
-      if (RegExp(r'</head\\s*>', caseSensitive: false).hasMatch(html)) {
+      final style = '<style>\n$css\n</style>';
+      if (RegExp(r'</head\s*>', caseSensitive: false).hasMatch(html)) {
         html = html.replaceFirst(
-          RegExp(r'</head\\s*>', caseSensitive: false),
-          '$style\\n</head>',
+          RegExp(r'</head\s*>', caseSensitive: false),
+          '$style\n</head>',
         );
       } else {
-        html = '$style\\n$html';
+        html = '$style\n$html';
       }
     }
     for (final entry in scripts) {
       final scriptType = entry.key.toLowerCase().endsWith('.mjs')
           ? ' type="module"'
           : '';
-      final script = '<script$scriptType>\\n${entry.value}\\n</script>';
-      if (RegExp(r'</body\\s*>', caseSensitive: false).hasMatch(html)) {
+      final script = '<script$scriptType>\n\${entry.value}\n</script>';
+      if (RegExp(r'</body\s*>', caseSensitive: false).hasMatch(html)) {
         html = html.replaceFirst(
-          RegExp(r'</body\\s*>', caseSensitive: false),
-          '$script\\n</body>',
+          RegExp(r'</body\s*>', caseSensitive: false),
+          '$script\n</body>',
         );
       } else {
-        html = '$html\\n$script';
+        html = '$html\n$script';
       }
     }
     return html;
   }
-
   void _message(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(academyUi(text))));
   }

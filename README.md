@@ -14,8 +14,9 @@ An Arabic-first bilingual learning application for studying programming from beg
 - Searchable bilingual glossary with 68 English/Arabic terms.
 - Guided lesson code walkthroughs with previous/next/restart controls and progressive preview.
 - Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, and local project storage.
-- Phone-framed live HTML/CSS/JavaScript/ES-module preview; unsupported source files are shown in a live phone-shaped source mirror, clearly labeled as display-only.
-- Restricted educational Python and Dart runners, plus an experimental Flutter preview.
+- Phone-framed live HTML/CSS/JavaScript/ES-module rendering; HTML, CSS, and JS edits are composed into one rendered page.
+- Automatic Flutter widget preview for supported `StatelessWidget`/`StatefulWidget` examples through a restricted evaluator; this is not a full iOS/Android emulator.
+- Restricted educational Python and Dart runners; console programs show output, while languages without a renderer remain clearly labeled as source-only.
 - Searchable offline visual library with 59 locally rendered diagrams across algorithms, Python, Dart, Flutter, web, databases, AI, security, and engineering.
 - An eight-step visual roadmap from an app idea to an Android APK.
 - GitHub Actions workflow for Android APK checks and build.
@@ -26,8 +27,9 @@ An Arabic-first bilingual learning application for studying programming from beg
 - دروس تأسيسية مع شرح ثنائي اللغة وأمثلة وتمارين واختبارات.
 - حفظ التقدم محلياً على الجهاز.
 - قاموس مصطلحات إنجليزي وعربي.
-- مختبر كتابة أكواد متعدد الملفات مع معاينة ويب داخل إطار هاتف، وعرض حي لملفات اللغات الأخرى دون ادعاء تشغيلها.
-- تشغيل تعليمي محدود لـ Python وDart ومعاينة Flutter تجريبية.
+- مختبر كتابة أكواد متعدد الملفات مع معاينة HTML/CSS/JavaScript فعلية داخل إطار هاتف.
+- اكتشاف تلقائي لمكوّنات واجهة Flutter المدعومة في ملفات Dart وعرضها داخل الهاتف باستخدام محرك محدود، وليس محاكياً كاملاً.
+- تشغيل تعليمي محدود لـ Python وDart؛ البرامج النصية تعرض المخرجات، واللغات التي لا تملك عارضاً تبقى بعرض مصدر واضح.
 - مسار GitHub Actions لفحص وبناء APK.
 
 ## Complete curriculum | المنهج الكامل
