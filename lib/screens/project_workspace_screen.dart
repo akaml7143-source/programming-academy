@@ -709,11 +709,11 @@ class AcademyPreview extends StatelessWidget {
     if (!_selectedFile.toLowerCase().endsWith('.dart')) return null;
     final source = _controller.text;
     final widgetClass = RegExp(
-      r'\\bclass\\s+([A-Za-z_]\\w*)\\s+extends\\s+(?:[A-Za-z_]\\w*\\.)?(?:StatelessWidget|StatefulWidget)\\b',
+      r'\bclass\s+([A-Za-z_]\w*)\s+extends\s+(?:[A-Za-z_]\w*\.)?(?:StatelessWidget|StatefulWidget)\b',
     ).firstMatch(source);
     if (widgetClass == null) return null;
     final hasBuildMethod = RegExp(
-      r'\\bWidget\\s+build\\s*\\(\\s*BuildContext\\b',
+      r'\bWidget\s+build\s*\(\s*BuildContext\b',
     ).hasMatch(source);
     final hasFlutterUi = source.contains('Scaffold(') ||
         source.contains('MaterialApp(') ||
