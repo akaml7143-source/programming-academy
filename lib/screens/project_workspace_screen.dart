@@ -705,13 +705,36 @@ class AcademyPreview extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(academyUi(text))));
   }
 
+  String? get _flutterPreviewClassName {
+    if (!_selectedFile.toLowerCase().endsWith('.dart')) return null;
+    final source = _controller.text;
+    final widgetClass = RegExp(
+      r'\\bclass\\s+([A-Za-z_]\\w*)\\s+extends\\s+(?:[A-Za-z_]\\w*\\.)?(?:StatelessWidget|StatefulWidget)\\b',
+    ).firstMatch(source);
+    if (widgetClass == null) return null;
+    final hasBuildMethod = RegExp(
+      r'\\bWidget\\s+build\\s*\\(\\s*BuildContext\\b',
+    ).hasMatch(source);
+    final hasFlutterUi = source.contains('Scaffold(') ||
+        source.contains('MaterialApp(') ||
+        source.contains('CupertinoApp(') ||
+        source.contains('WidgetsApp(');
+    return hasBuildMethod && hasFlutterUi ? widgetClass.group(1) : null;
+  }
+
   Widget _flutterPreview() {
-    final source = _files['lib/main.dart'] ?? _controller.text;
-    if (!source.contains('class AcademyPreview')) {
+    final source = _selectedFile.toLowerCase().endsWith('.dart')
+        ? _controller.text
+        : (_files['lib/main.dart'] ?? _controller.text);
+    final widgetClass = _flutterPreviewClassName;
+    if (widgetClass == null) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(18),
-          child: AcademyUiText('أضف class AcademyPreview extends StatelessWidget حتى تعرض واجهتك هنا.', textAlign: TextAlign.center),
+          child: AcademyUiText(
+            'لم أتعرف على واجهة Flutter قابلة للمعاينة. استخدم Widget يرث StatelessWidget أو StatefulWidget ويحتوي build مع Scaffold أو MaterialApp.',
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }
@@ -720,7 +743,7 @@ class AcademyPreview extends StatelessWidget {
       child: CompilerWidget(
         packages: {'workspace': {'main.dart': source}},
         library: 'package:workspace/main.dart',
-        function: 'AcademyPreview.',
+        function: '$widgetClass.',
         args: const {},
       ),
     );
@@ -1018,10 +1041,12 @@ class AcademyPreview extends StatelessWidget {
   }
 
   Widget _previewPane() {
-    if (_showFlutter) {
+    if (_showFlutter || _flutterPreviewClassName != null) {
       return _deviceFrame(
-        fileLabel: 'lib/main.dart',
-        footer: academyUi('معاينة Flutter التجريبية'),
+        fileLabel: _selectedFile.toLowerCase().endsWith('.dart')
+            ? _selectedFile
+            : 'lib/main.dart',
+        footer: academyUi('معاينة Flutter المباشرة ضمن المكتبات المدعومة'),
         child: _flutterPreview(),
       );
     }

@@ -276,6 +276,47 @@ void main() {
     expect(find.text('تشغيل'), findsOneWidget);
   });
 
+
+  testWidgets('Flutter UI code is automatically rendered in the virtual phone', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    tester.view.physicalSize = const Size(1000, 1700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المختبر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة ملف'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'lib/main.dart');
+    await tester.tap(find.text('إضافة'));
+    await tester.pumpAndSettle();
+
+    const flutterUi = '''
+import 'package:flutter/material.dart';
+
+class DemoLoginScreen extends StatelessWidget {
+  const DemoLoginScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Center(child: Text('واجهة تسجيل الدخول')),
+      ),
+    );
+  }
+}
+''';
+    await tester.enterText(find.byType(TextField).last, flutterUi);
+    await tester.pumpAndSettle();
+
+    expect(find.text('معاينة Flutter المباشرة ضمن المكتبات المدعومة'), findsOneWidget);
+    expect(find.text('واجهة تسجيل الدخول'), findsOneWidget);
+  });
+
   testWidgets('Non-web files show a live source mirror without pretending to execute', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'academy_language_english': true,
