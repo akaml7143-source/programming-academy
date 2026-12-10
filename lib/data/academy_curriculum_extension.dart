@@ -146,5 +146,6 @@ final List<AcademyCourse> academyCurriculum = academyCourses.map((course) => Aca
   lessons: <AcademyLesson>[
     ...course.lessons,
     ...(_additional[course.id] ?? const <AcademyLesson>[]),
+    ...academyMasteryLessons[course.id] ?? const <AcademyLesson>[],
   ],
 )).toList(growable: false);
