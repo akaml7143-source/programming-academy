@@ -179,7 +179,7 @@ class Judge0RuntimeService {
       try {
         decoded = raw.isEmpty ? <String, dynamic>{} : jsonDecode(raw);
       } on FormatException {
-        throw Judge0RuntimeException('أرسل خادم التنفيذ استجابة غير مفهومة (HTTP \${response.statusCode}).');
+        throw Judge0RuntimeException('أرسل خادم التنفيذ استجابة غير مفهومة (HTTP ${response.statusCode}).');
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final detail = decoded is Map
@@ -191,7 +191,7 @@ class Judge0RuntimeService {
         if (response.statusCode == 429) {
           throw const Judge0RuntimeException('وصل خادم التنفيذ إلى حد الطلبات. جرّب لاحقاً أو اضبط خادماً آخر.');
         }
-        throw Judge0RuntimeException('خادم التنفيذ أعاد HTTP \${response.statusCode}: $detail');
+        throw Judge0RuntimeException('خادم التنفيذ أعاد HTTP ${response.statusCode}: $detail');
       }
       return decoded;
     } on TimeoutException {
@@ -200,6 +200,8 @@ class Judge0RuntimeService {
       throw const Judge0RuntimeException('تعذّر الاتصال بمحرك التنفيذ. تحقق من الإنترنت ورابط الخادم.');
     }
   }
+
+  Future<List<Judge0Language>> availableLanguages() => _languages();
 
   Future<List<Judge0Language>> _languages() {
     return _languageCache.putIfAbsent(baseUrl, () async {
@@ -231,7 +233,7 @@ class Judge0RuntimeService {
   Future<Judge0Language> _languageFor(String fileName) async {
     final family = runtimeFamilyFor(fileName);
     if (family == null) {
-      throw Judge0RuntimeException('لا يوجد ربط لمحرك امتداد الملف \${_extension(fileName)}.');
+      throw Judge0RuntimeException('لا يوجد ربط لمحرك امتداد الملف ${_extension(fileName)}.');
     }
     final languages = await _languages();
     final matches = languages.where((language) => language.name.startsWith(family)).toList();
@@ -285,8 +287,9 @@ class Judge0RuntimeService {
     required String fileName,
     required Map<String, String> projectFiles,
     String stdin = '',
+    int? languageId,
   }) async {
-    if (!supportsFile(fileName)) {
+    if (!supportsFile(fileName) && languageId == null) {
       throw const Judge0RuntimeException('امتداد الملف غير مدعوم بمحركات خادم التنفيذ.');
     }
     final source = projectFiles[fileName];
@@ -299,7 +302,7 @@ class Judge0RuntimeService {
     if (stdin.length > 20000) {
       throw const Judge0RuntimeException('مدخلات البرنامج أطول من الحد المسموح.');
     }
-    final language = await _languageFor(fileName);
+    final language = await _languageFor(fileName, languageId: languageId);
     final additionalFiles = await _additionalFilesArchive(projectFiles: projectFiles, mainFile: fileName);
     final payload = <String, dynamic>{
       'language_id': language.id,

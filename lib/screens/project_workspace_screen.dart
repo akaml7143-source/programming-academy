@@ -55,6 +55,8 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   bool _fullRuntimeRunning = false;
   String _fullRuntimeOutput = '';
   String _fullRuntimeLanguage = '';
+  Future<List<Judge0Language>>? _runtimeLanguagesFuture;
+  int? _selectedRuntimeLanguageId;
   bool _showSourceInPhone = true;
   bool _showPythonUiPreview = false;
   String? _pythonUiPreview;
@@ -241,6 +243,7 @@ button {
     _controller.dispose();
     setState(() {
       _selectedFile = path;
+      _selectedRuntimeLanguageId = null;
       _controller = _makeController(path, _files[path] ?? '')
         ..addListener(_onChanged);
       _showFlutter = false;
@@ -390,6 +393,7 @@ button {
     _controller.dispose();
     setState(() {
       _selectedFile = normalized;
+      _selectedRuntimeLanguageId = null;
       _controller = _makeController(normalized, '')..addListener(_onChanged);
       _showFlutter = false;
       _showSourceInPhone = true;
@@ -583,9 +587,19 @@ class AcademyPreview extends StatelessWidget {
     return Judge0RuntimeService(baseUrl: endpoint, authToken: token);
   }
 
+  Future<List<Judge0Language>> _loadRuntimeLanguageCatalog() async {
+    final runtime = await _configuredRuntime();
+    try {
+      return await runtime.availableLanguages();
+    } finally {
+      runtime.close();
+    }
+  }
+
   Future<void> _runFullRuntime() async {
     if (_fullRuntimeRunning) return;
-    if (!Judge0RuntimeService.supportsFile(_selectedFile)) {
+    if (!Judge0RuntimeService.supportsFile(_selectedFile) &&
+        _selectedRuntimeLanguageId == null) {
       _message('لا يوجد محرك متاح لهذا الامتداد في خادم التنفيذ المختار.');
       return;
     }
@@ -611,6 +625,7 @@ class AcademyPreview extends StatelessWidget {
         fileName: _selectedFile,
         projectFiles: Map<String, String>.from(_files)..[_selectedFile] = source,
         stdin: _runtimeStdinController.text,
+        languageId: _selectedRuntimeLanguageId,
       );
       if (!mounted) return;
       setState(() {
@@ -690,6 +705,10 @@ class AcademyPreview extends StatelessWidget {
       }
       await prefs.setString('academy_judge0_endpoint', endpoint);
       await prefs.setString('academy_judge0_token', tokenController.text.trim());
+      setState(() {
+        _selectedRuntimeLanguageId = null;
+        _runtimeLanguagesFuture = _loadRuntimeLanguageCatalog();
+      });
       _message('إعدادات محرك التنفيذ محفوظة.');
     } finally {
       endpointController.dispose();
@@ -724,6 +743,69 @@ class AcademyPreview extends StatelessWidget {
             const AcademyUiText(
               'يُشغّل البرنامج في بيئة معزولة مع حدود للوقت والذاكرة، وبدون وصول للشبكة.',
               style: TextStyle(fontSize: 12),
+            ),
+            FutureBuilder<List<Judge0Language>>(
+              future: _runtimeLanguagesFuture ??= _loadRuntimeLanguageCatalog(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: LinearProgressIndicator(),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: AcademyUiText(
+                          'تعذّر تحميل قائمة المحركات. تحقق من الاتصال أو إعدادات الخادم.',
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: academyUi('إعادة المحاولة'),
+                        onPressed: () => setState(
+                          () => _runtimeLanguagesFuture = _loadRuntimeLanguageCatalog(),
+                        ),
+                        icon: const Icon(Icons.refresh),
+                      ),
+                    ],
+                  );
+                }
+                final engines = (snapshot.data ?? <Judge0Language>[])
+                    .where((language) =>
+                        language.name != 'Multi-file program' &&
+                        language.name != 'Executable' &&
+                        language.name != 'Plain Text')
+                    .toList();
+                final selectedValue = _selectedRuntimeLanguageId ?? -1;
+                final available = engines.any((engine) => engine.id == selectedValue);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: flutter.DropdownButtonFormField<int>(
+                    value: available ? selectedValue : -1,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: academyUi('اختيار محرك اللغة'),
+                      border: const OutlineInputBorder(),
+                    ),
+                    items: [
+                      flutter.DropdownMenuItem<int>(
+                        value: -1,
+                        child: flutter.Text(academyUi('تلقائي حسب امتداد الملف')),
+                      ),
+                      ...engines.map((engine) => flutter.DropdownMenuItem<int>(
+                            value: engine.id,
+                            child: flutter.Text(engine.name),
+                          )),
+                    ],
+                    onChanged: (value) => setState(
+                      () => _selectedRuntimeLanguageId =
+                          value == null || value == -1 ? null : value,
+                    ),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 8),
             TextField(
