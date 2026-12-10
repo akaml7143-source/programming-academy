@@ -161,7 +161,7 @@ class _AcademyShellState extends State<AcademyShell> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: (index) => setState(() => selectedIndex = index),
-          destinations: const [
+          destinations: [
             NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: isEnglish ? 'Home' : 'الرئيسية'),
             NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: isEnglish ? 'Courses' : 'الدورات'),
             NavigationDestination(icon: Icon(Icons.code), label: isEnglish ? 'Lab' : 'المختبر'),
@@ -298,7 +298,7 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Icon(Icons.school_rounded, color: Colors.white, size: 30),
@@ -307,15 +307,15 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text('Your journey from zero to confident coding.', textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: TextStyle(color: Color(0xFFD6F3E7), fontSize: 13)),
+                Text(academyEnglish.value ? 'Your journey from zero to confident coding.' : 'رحلتك من الصفر إلى بناء مشاريعك البرمجية بثقة.', textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(color: Color(0xFFD6F3E7), fontSize: 13)), 
                 const SizedBox(height: 4),
-                const Text('رحلتك من الصفر إلى فهم البرمجة وبناء مشاريعك بنفسك.', style: TextStyle(color: Colors.white, fontSize: 15, height: 1.5), textAlign: TextAlign.right),
+
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    Expanded(child: HeaderStat(label: 'الدروس المكتملة', value: completed.length.toString())),
+                    Expanded(child: HeaderStat(label: academyEnglish.value ? 'Completed lessons' : 'الدروس المكتملة', value: completed.length.toString())), 
                     const SizedBox(width: 10),
-                    const Expanded(child: HeaderStat(label: 'الهدف اليومي', value: '60 دقيقة')),
+                    Expanded(child: HeaderStat(label: academyEnglish.value ? 'Daily goal' : 'الهدف اليومي', value: academyEnglish.value ? '60 minutes' : '60 دقيقة')), 
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -329,12 +329,12 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 7),
-                Text((progress * 100).round().toString() + '% من الدروس الموجودة حالياً', style: const TextStyle(color: Colors.white, fontSize: 12)),
+                Text(academyEnglish.value ? '${(progress * 100).round()}% of current lessons' : '${(progress * 100).round()}% من الدروس الموجودة حالياً', style: const TextStyle(color: Colors.white, fontSize: 12)), 
               ],
             ),
           ),
           const SizedBox(height: 24),
-          const SectionHeading(title: 'أكمل من حيث توقفت', subtitle: 'Continue learning'),
+          SectionHeading(title: academyEnglish.value ? 'Continue where you left off' : 'أكمل من حيث توقفت', subtitle: academyEnglish.value ? 'Continue learning' : 'أكمل التعلم'),
           const SizedBox(height: 10),
           Card(
             child: Padding(
@@ -363,7 +363,7 @@ class HomeScreen extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onOpenVisualLibrary,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.all(16),
                 child: Row(
                   children: [
