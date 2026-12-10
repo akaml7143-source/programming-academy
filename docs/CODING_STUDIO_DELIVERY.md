@@ -10,7 +10,7 @@ This document distinguishes implemented behavior from limited or unavailable cap
 - Guided lessons reveal code chunks one step at a time, retain the completed code above, and show a progressive preview. HTML/CSS/JavaScript lessons use the in-app WebView; non-web lessons show clearly labelled reference output, while Flutter lessons show an illustrative mock screen.\n- Web preview: Android WebView with a restrictive Content Security Policy blocking network connections, frames, and form submission. It is a preview surface only; it does not build APK files.
 - Python: embedded educational runtime with an AST allow-listed interpreter supporting a limited subset, interactive input(), print(), basic values, arithmetic, conditions, bounded loops, simple functions, and dictionary get().
 - Dart: D4rt interpreter with time/step limits and no user filesystem imports.
-- Challenges: 12 offline questions with explanations, progress, and saved best score.
+- Challenges: 30 offline questions with explanations, progress, and saved best score.
 - Local lesson progress, drafts, projects, and notes.
 - 64 bilingual lessons across eight paths after the current expansion batch.
 
@@ -34,7 +34,7 @@ This document distinguishes implemented behavior from limited or unavailable cap
 5. Live preview — WebView for web projects and experimental Flutter preview.
 6. APK build — GitHub Actions builds the Academy app only.
 7. Project library — local multi-project library.
-8. Tests and challenges — 12-question offline Challenge Centre.
+8. Tests and challenges — 30-question offline Challenge Centre.
 9. Notes — locally saved.
 10. Offline learning — bundled lessons and local progress.
 

@@ -241,8 +241,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Challenges and quizzes'), findsOneWidget);
     expect(find.text('Best score: 0/30'), findsOneWidget);
-    expect(find.text('What does a variable store?'), findsOneWidget);
-    expect(find.text('ماذا يخزن المتغير؟'), findsNothing);
+    expect(find.text('What is the purpose of a variable?'), findsOneWidget);
+    expect(find.text('ما وظيفة المتغير؟'), findsNothing);
   });
 
   testWidgets('Non-web files do not display as if they were running in a browser', (tester) async {
