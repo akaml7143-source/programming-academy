@@ -324,6 +324,29 @@ class DemoLoginScreen extends StatelessWidget {
     expect(find.text('واجهة تسجيل الدخول'), findsOneWidget);
   });
 
+  testWidgets('Universal app preview renders an interactive app.preview.json manifest', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    tester.view.physicalSize = const Size(1000, 1700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المختبر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('قالب واجهة موحد'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to Kivo'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
+    expect(find.text('Log In'), findsOneWidget);
+
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم الضغط على: Create Account'), findsOneWidget);
+  });
+
   testWidgets('Non-web files show a live source mirror without pretending to execute', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'academy_language_english': true,

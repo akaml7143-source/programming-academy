@@ -16,7 +16,9 @@ An Arabic-first bilingual learning application for studying programming from beg
 - Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, and local project storage.
 - Phone-framed live HTML/CSS/JavaScript/ES-module rendering; HTML, CSS, and JS edits are composed into one rendered page.
 - Automatic Flutter widget preview for supported `StatelessWidget`/`StatefulWidget` examples through a restricted evaluator; this is not a full iOS/Android emulator.
-- Restricted educational Python and Dart runners; console programs show output, while languages without a renderer remain clearly labeled as source-only.
+- A language-neutral `app.preview.json` UI contract that renders interactive mobile mockups independently of the implementation language.
+- A small safe Python UI toolkit (`ui_app`, `ui_column`, `ui_text`, `ui_button`, `ui_input`, `ui_card`) that sends a real preview tree to the phone.
+- Restricted educational Python and Dart console runners; console-only code shows a terminal, while unsupported source languages are explicitly marked as not executable in this build.
 - Searchable offline visual library with 59 locally rendered diagrams across algorithms, Python, Dart, Flutter, web, databases, AI, security, and engineering.
 - An eight-step visual roadmap from an app idea to an Android APK.
 - GitHub Actions workflow for Android APK checks and build.
@@ -29,7 +31,9 @@ An Arabic-first bilingual learning application for studying programming from beg
 - قاموس مصطلحات إنجليزي وعربي.
 - مختبر كتابة أكواد متعدد الملفات مع معاينة HTML/CSS/JavaScript فعلية داخل إطار هاتف.
 - اكتشاف تلقائي لمكوّنات واجهة Flutter المدعومة في ملفات Dart وعرضها داخل الهاتف باستخدام محرك محدود، وليس محاكياً كاملاً.
-- تشغيل تعليمي محدود لـ Python وDart؛ البرامج النصية تعرض المخرجات، واللغات التي لا تملك عارضاً تبقى بعرض مصدر واضح.
+- مخطط واجهة موحد باسم app.preview.json يمكن استخدامه مع أي لغة لرسم واجهة تطبيق تفاعلية داخل الهاتف، دون الادعاء بأنه يشغّل لغة المصدر.
+- أدوات واجهة آمنة في Python ترسل عناصر الواجهة إلى الهاتف بعد تشغيل الكود.
+- تشغيل تعليمي محدود لـ Python وDart؛ البرامج النصية تعرض المخرجات، واللغات التي لا تملك محركاً لا يُدّعى تشغيلها.
 - مسار GitHub Actions لفحص وبناء APK.
 
 ## Complete curriculum | المنهج الكامل
@@ -67,6 +71,6 @@ The GitHub Actions workflow generates the Android platform scaffold in its build
 
 ## Scope note | ملاحظة حول نطاق الإصدار
 
-The current branch contains eight learning paths, 64 bilingual lessons, 59 offline diagrams, 68 searchable bilingual terms, and guided step-by-step code previews; the complete professional curriculum remains a staged expansion, not a finished catalogue. HTML/CSS/JavaScript are rendered in an embedded WebView. Supported Flutter widget classes in Dart are detected and previewed through a restricted evaluator, not a full device emulator. Python and Dart console runners execute restricted educational subsets, not unrestricted language runtimes. Languages without a UI renderer remain source-only. The preview workspace does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
+The current branch contains eight learning paths, 64 bilingual lessons, 59 offline diagrams, 68 searchable bilingual terms, and guided step-by-step code previews; the complete professional curriculum remains a staged expansion, not a finished catalogue. HTML/CSS/JavaScript are rendered in an embedded WebView. Supported Flutter widget classes in Dart are detected and previewed through a restricted evaluator, not a full device emulator. Python and Dart console runners execute restricted educational subsets, not unrestricted language runtimes. Python can also construct supported UI trees through the Academy UI toolkit. Any source language can be paired with the language-neutral app.preview.json UI contract, but that contract previews a UI specification rather than compiling or executing the source language. Java, Kotlin, C/C++, C#, PHP, Ruby, Go, Rust, Swift, SQL, and shell do not have full language toolchains bundled in this mobile app. The preview workspace does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
 
-يحتوي فرع العمل الحالي على ثمانية مسارات و64 درساً ثنائي اللغة و59 مخططاً محلياً و68 مصطلحاً قابلاً للبحث ومعاينة تعليمية خطوة بخطوة، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل ولم يكتمل بعد. يعرض HTML/CSS/JavaScript داخل WebView، ويكتشف واجهات Flutter المدعومة في Dart ويعرضها بمحرك محدود وليس محاكياً كاملاً للجهاز. مشغّلا Python وDart محدودان للأغراض التعليمية، واللغات التي لا تملك عارض واجهات تبقى بعرض المصدر فقط. مساحة المعاينة لا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.
+يحتوي فرع العمل الحالي على ثمانية مسارات و64 درساً ثنائي اللغة و59 مخططاً محلياً و68 مصطلحاً قابلاً للبحث، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل. يعرض HTML/CSS/JavaScript داخل WebView، ويكتشف واجهات Flutter المدعومة في Dart ويعرضها بمحرك محدود وليس محاكياً كاملاً للجهاز. مشغّلا Python وDart محدودان للأغراض التعليمية، ويمكن لـ Python إنشاء واجهات عبر أدوات أكاديمية آمنة. كما يمكن لأي لغة استخدام app.preview.json لرسم واجهة موحدة؛ وهذا عرض لمخطط الواجهة وليس تشغيلاً أو ترجمة للغة المصدر. لا توجد حالياً toolchains كاملة لـ Java وKotlin وC/C++ وC# وPHP وRuby وGo وRust وSwift وSQL وShell داخل التطبيق. مساحة المعاينة لا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.

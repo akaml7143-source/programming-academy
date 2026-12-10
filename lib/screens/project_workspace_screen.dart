@@ -21,6 +21,7 @@ import 'package:highlight/languages/python.dart' as lang_python;
 
 import '../services/code_execution_service.dart';
 import '../services/python_runtime_service.dart';
+import '../widgets/universal_app_preview.dart';
 import 'live_web_preview.dart';
 
 class ProjectWorkspaceScreen extends StatefulWidget {
@@ -50,6 +51,8 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   String? _activePythonRun;
   bool _pythonRunning = false;
   bool _showSourceInPhone = true;
+  bool _showPythonUiPreview = false;
+  String? _pythonUiPreview;
 
   Map<String, String> get _starterFiles => {
         'index.html': '''<!doctype html>
@@ -197,6 +200,11 @@ button {
 
   void _onChanged() {
     _files[_selectedFile] = _controller.text;
+    if (_selectedFile.toLowerCase().endsWith('.py')) {
+      _pythonUiPreview = null;
+      _showPythonUiPreview = false;
+      _showSourceInPhone = true;
+    }
     setState(() {});
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(milliseconds: 350), _saveCurrent);
@@ -373,6 +381,36 @@ button {
     await _saveCurrent();
   }
 
+  Future<void> _addUniversalPreviewTemplate() async {
+    const path = 'app.preview.json';
+    const template = '''{
+  "title": "Kivo",
+  "direction": "ltr",
+  "background": "#F4F6F3",
+  "body": {
+    "type": "column",
+    "spacing": 16,
+    "children": [
+      { "type": "icon", "name": "person", "size": 54, "color": "#087F5B" },
+      { "type": "text", "text": "Welcome to Kivo", "size": 25, "bold": true, "color": "#17231D" },
+      { "type": "text", "text": "Create an account to get started.", "size": 14, "color": "#52645C" },
+      { "type": "input", "label": "Email address", "placeholder": "name@example.com" },
+      { "type": "input", "label": "Password", "placeholder": "Enter your password" },
+      { "type": "button", "text": "Create Account", "variant": "primary", "action": "Create Account" },
+      { "type": "button", "text": "Log In", "variant": "outlined", "action": "Log In" }
+    ]
+  }
+}''';
+    if (_files.containsKey(path)) {
+      _switchFile(path);
+      _message('قالب المعاينة موجود بالفعل؛ تم فتحه.');
+      return;
+    }
+    _files[path] = template;
+    _switchFile(path);
+    await _saveCurrent();
+  }
+
   Future<void> _addFlutterTemplate() async {
     const path = 'lib/main.dart';
     final existing = _files[path];
@@ -499,6 +537,15 @@ class AcademyPreview extends StatelessWidget {
           });
         }
         break;
+      case 'ui':
+        if (event['run_id'] == _activePythonRun && event['ui'] is Map) {
+          setState(() {
+            _pythonUiPreview = jsonEncode(event['ui']);
+            _showPythonUiPreview = true;
+            _showSourceInPhone = false;
+          });
+        }
+        break;
       case 'done':
         if (event['run_id'] == _activePythonRun) {
           final message = (event['message'] ?? '').toString();
@@ -524,6 +571,8 @@ class AcademyPreview extends StatelessWidget {
     setState(() {
       _console = '';
       _showSourceInPhone = false;
+      _showPythonUiPreview = false;
+      _pythonUiPreview = null;
       _activePythonRun = runId;
       _pythonRunning = true;
       _pythonInputRequest = null;
@@ -1005,13 +1054,28 @@ class AcademyPreview extends StatelessWidget {
           ChoiceChip(
             label: Text(academyUi('الكود المباشر')),
             selected: _showSourceInPhone,
-            onSelected: (_) => setState(() => _showSourceInPhone = true),
+            onSelected: (_) => setState(() {
+              _showSourceInPhone = true;
+              _showPythonUiPreview = false;
+            }),
           ),
           ChoiceChip(
             label: Text(academyUi('التشغيل والمعاينة')),
             selected: !_showSourceInPhone,
-            onSelected: (_) => setState(() => _showSourceInPhone = false),
+            onSelected: (_) => setState(() {
+              _showSourceInPhone = false;
+              _showPythonUiPreview = false;
+            }),
           ),
+          if (_pythonUiPreview != null)
+            ChoiceChip(
+              label: Text(academyUi('واجهة التطبيق')),
+              selected: !_showSourceInPhone && _showPythonUiPreview,
+              onSelected: (_) => setState(() {
+                _showSourceInPhone = false;
+                _showPythonUiPreview = true;
+              }),
+            ),
         ],
       ),
     );
@@ -1039,7 +1103,34 @@ class AcademyPreview extends StatelessWidget {
     );
   }
 
+  MapEntry<String, String>? get _universalPreviewFile {
+    for (final entry in _files.entries) {
+      final name = entry.key.split('/').last.toLowerCase();
+      if (name == 'app.preview.json' || name.endsWith('.academyui.json')) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
   Widget _previewPane() {
+    if (_selectedFile.toLowerCase().endsWith('.py') &&
+        _pythonUiPreview != null &&
+        _showPythonUiPreview) {
+      return _deviceFrame(
+        fileLabel: _selectedFile,
+        footer: academyUi('واجهة Python عبر أدوات الواجهة التعليمية'),
+        child: UniversalAppPreview(source: _pythonUiPreview!),
+      );
+    }
+    final universalFile = _universalPreviewFile;
+    if (universalFile != null) {
+      return _deviceFrame(
+        fileLabel: universalFile.key,
+        footer: academyUi('مخطط واجهة موحد؛ لا يشغّل ملفات اللغة الأخرى'),
+        child: UniversalAppPreview(source: universalFile.value),
+      );
+    }
     if (_showFlutter || _flutterPreviewClassName != null) {
       return _deviceFrame(
         fileLabel: _selectedFile.toLowerCase().endsWith('.dart')
@@ -1301,6 +1392,7 @@ class AcademyPreview extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     OutlinedButton.icon(onPressed: _addFlutterTemplate, icon: const Icon(Icons.phone_android), label: const AcademyUiText('قالب Flutter')),
+                    OutlinedButton.icon(onPressed: _addUniversalPreviewTemplate, icon: const Icon(Icons.dashboard_customize_outlined), label: const AcademyUiText('قالب واجهة موحد')),
                     OutlinedButton.icon(onPressed: _deleteFile, icon: const Icon(Icons.delete_outline), label: const AcademyUiText('حذف الملف')),
                   ],
                 ),
