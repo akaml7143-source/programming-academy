@@ -1073,9 +1073,11 @@ class AcademyPreview extends StatelessWidget {
                   ),
                 ),
               ],
+                        ],
                       ),
                     ),
                   ),
+                ),
           ],
         ),
       );
