@@ -136,7 +136,7 @@ class Judge0RuntimeService {
       _runtimeFamilies[_extension(fileName)];
 
   static String _extension(String fileName) {
-    final leaf = fileName.replaceAll('\\\\', '/').split('/').last;
+    final leaf = fileName.replaceAll('\\', '/').split('/').last;
     final index = leaf.lastIndexOf('.');
     return index < 0 ? '' : leaf.substring(index + 1).toLowerCase();
   }
@@ -243,12 +243,12 @@ class Judge0RuntimeService {
   }
 
   String _safeProjectPath(String path) {
-    final normalized = path.replaceAll('\\\\', '/');
+    final normalized = path.replaceAll('\\', '/');
     final parts = normalized.split('/');
     if (normalized.isEmpty ||
         normalized.startsWith('/') ||
         normalized.contains(':') ||
-        normalized.contains('\\u0000') ||
+        normalized.contains('\u0000') ||
         parts.any((part) => part.isEmpty || part == '.' || part == '..')) {
       throw const Judge0RuntimeException('يحتوي المشروع على اسم ملف أو مسار غير صالح.');
     }

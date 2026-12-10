@@ -9,6 +9,9 @@ void main() {
       expect(Judge0RuntimeService.supportsFile('Main.java'), isTrue);
       expect(Judge0RuntimeService.supportsFile('main.rs'), isTrue);
       expect(Judge0RuntimeService.supportsFile('app.ts'), isTrue);
+      expect(Judge0RuntimeService.supportsFile('client.tsx'), isTrue);
+      expect(Judge0RuntimeService.supportsFile('Program.cs'), isTrue);
+      expect(Judge0RuntimeService.supportsFile('script.lua'), isTrue);
       expect(Judge0RuntimeService.supportsFile('schema.sql'), isTrue);
     });
     test('does not pretend arbitrary files have an engine', () {
