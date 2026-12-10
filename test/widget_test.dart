@@ -99,7 +99,13 @@ void main() {
 
     expect(find.text('الخطوة 2 من 2'), findsOneWidget);
     expect(find.text('print("I will build useful apps")'), findsOneWidget);
-    expect(find.text('I am learning Python\\nI will build useful apps'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) =>
+        widget is SelectableText &&
+        widget.data == 'I am learning Python\\nI will build useful apps',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('اكتمل الكود'), findsOneWidget);
   });
 
