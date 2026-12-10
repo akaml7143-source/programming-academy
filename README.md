@@ -14,9 +14,7 @@ An Arabic-first bilingual learning application for studying programming from beg
 - English-to-Arabic programming glossary.
 - Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, local project storage, HTML/CSS/JavaScript WebView preview, restricted educational Python and Dart runners, and an experimental Flutter preview.
 - Illustrated visual library with 10 diagrams covering programming basics, web, Flutter, app architecture, Git, and release workflow.
-
 - An eight-step visual roadmap from an app idea to an Android APK.
-
 - GitHub Actions workflow for Android APK checks and build.
 
 - تطبيق Flutter بواجهة زمردية.
@@ -25,7 +23,7 @@ An Arabic-first bilingual learning application for studying programming from beg
 - دروس تأسيسية مع شرح ثنائي اللغة وأمثلة وتمارين واختبارات.
 - حفظ التقدم محلياً على الجهاز.
 - قاموس مصطلحات إنجليزي وعربي.
-- مختبر كتابة أكواد مع إمكانية النسخ.
+- مختبر كتابة أكواد متعدد الملفات مع معاينة ويب وتشغيل تعليمي محدود لـ Python وDart.
 - مسار GitHub Actions لفحص وبناء APK.
 
 ## Complete curriculum | المنهج الكامل
@@ -38,7 +36,7 @@ The planned beginner-to-professional sequence is documented in [docs/COMPLETE_CU
 
 Every English learning sentence is followed immediately by its Arabic meaning.
 
-تأتي كل جملة تعليمية باللغة الإنجليزية ويتبعها معناها باللغة العربية مباشرة.
+تأتي كل جملة تعليمية باللغة الإنجليزية ويتبعها معناها العربي مباشرة.
 
 Source code must remain valid. The Arabic explanation is displayed below each related code line instead of being inserted into executable code.
 
@@ -63,6 +61,6 @@ The GitHub Actions workflow generates the Android platform scaffold in its build
 
 ## Scope note | ملاحظة حول نطاق الإصدار
 
-The current release contains eight learning paths and 24 bilingual lessons; the complete professional curriculum remains a staged expansion, not a finished catalogue. Python and Dart execution are restricted educational subsets. Flutter preview is experimental. The GitHub workflow builds the Academy app itself; generating APKs for learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
+The current branch contains eight learning paths and 24 bilingual lessons; the complete professional curriculum remains a staged expansion, not a finished catalogue. Python and Dart execute restricted educational subsets, not unrestricted language runtimes. Flutter preview is experimental and is not a full device emulator. The WebView preview is for previewing code only and does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
 
-يؤسس هذا الإصدار التطبيق ويضيف مجموعة أولية من الدروس. المسارات الثمانية وخارطة المنهج موجودة، لكن مكتبة الدورات الاحترافية الكاملة لم تكتمل بعد. ما زالت هناك مهام لاحقة مثل إضافة دفعات دروس، ومحرك حقيقي لتشغيل الأكواد، والمزامنة السحابية، وأتمتة بناء iOS.
+يحتوي فرع العمل الحالي على ثمانية مسارات و24 درساً ثنائي اللغة، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل ولم يكتمل بعد. يشغّل Python وDart أجزاء تعليمية محدودة، وليس بيئات تشغيل كاملة. معاينة Flutter تجريبية وليست محاكي جهاز كاملاً. معاينة الويب مخصصة لمشاهدة نتيجة الكود ولا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.
