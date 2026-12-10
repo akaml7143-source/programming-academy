@@ -6,7 +6,7 @@ void main() {
 
   test('The searchable visual library contains 59 unique offline diagrams', () {
     expect(visualLibraryTopics, hasLength(59));
-    expect(visualLibraryTopics.map((topic) => topic.id).toSet(), hasLength(56));
+    expect(visualLibraryTopics.map((topic) => topic.id).toSet(), hasLength(59));
     for (final topic in visualLibraryTopics) {
       expect(topic.titleEn, isNotEmpty, reason: topic.id);
       expect(topic.titleAr, isNotEmpty, reason: topic.id);
