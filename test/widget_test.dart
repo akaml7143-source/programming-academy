@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -262,7 +263,7 @@ void main() {
     await tester.tap(find.text('إضافة'));
     await tester.pumpAndSettle();
 
-    final editor = find.byType(TextField).last;
+    final editor = find.byType(EditableText).last;
     await tester.enterText(editor, 'print("Hello from Python")');
     await tester.pumpAndSettle();
 
@@ -310,7 +311,7 @@ class DemoLoginScreen extends StatelessWidget {
   }
 }
 ''';
-    await tester.enterText(find.byType(TextField).last, flutterUi);
+    await tester.enterText(find.byType(EditableText).last, flutterUi);
     await tester.pumpAndSettle();
 
     expect(find.text('معاينة Flutter المباشرة ضمن المكتبات المدعومة'), findsOneWidget);
