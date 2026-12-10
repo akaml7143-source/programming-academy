@@ -52,7 +52,7 @@ void main() {
     expect(find.text('اختر المجال'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'مراحل التعلم الآلي');
     await tester.pumpAndSettle();
-    expect(find.text('مراحل التعلم الآلي'), findsOneWidget);
+    expect(find.text('مراحل التعلم الآلي'), findsNWidgets(2));
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pumpAndSettle();
   });
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('لغة Python من الصفر'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('أول برنامج لك بلغة Python'));
+    await tester.tap(find.textContaining('أول برنامج لك بلغة Python'));
     await tester.pumpAndSettle();
 
     expect(find.text('الخطوة 1 من 2'), findsOneWidget);

@@ -512,7 +512,7 @@ class _VisualTopicCard extends StatelessWidget {
               Container(
                 height: 126,
                 decoration: BoxDecoration(color: const Color(0xFFF0F7F3), borderRadius: BorderRadius.circular(15)),
-                child: _DiagramPreview(type: topic.diagram),
+                child: FittedBox(fit: BoxFit.scaleDown, child: _DiagramPreview(type: topic.diagram)),
               ),
               const SizedBox(height: 12),
               Text(topic.category, style: const TextStyle(color: Color(0xFF087F5B), fontSize: 11, fontWeight: FontWeight.bold)),
@@ -629,7 +629,7 @@ class _DiagramPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = large ? 1.0 : 0.56;
+    final scale = large ? 1.0 : 0.46;
     Widget node(String label, IconData icon, Color color) => Container(
       padding: EdgeInsets.symmetric(horizontal: 9 * scale, vertical: 9 * scale),
       decoration: BoxDecoration(
