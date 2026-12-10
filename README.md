@@ -9,11 +9,11 @@ An Arabic-first bilingual learning application for studying programming from beg
 - Flutter application with an emerald Material 3 interface.
 - Responsive layouts designed for phones and tablets.
 - Eight learning paths: foundations, Python, Dart, Flutter, web, databases/backend, AI, and software engineering.
-- 24 bilingual lessons across eight learning paths, with examples, expected output, exercises, and quizzes.
+- 64 bilingual lessons across eight learning paths, with examples, expected output, exercises, and quizzes.
 - Local lesson progress saved on the device.
 - English-to-Arabic programming glossary.
 - Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, local project storage, HTML/CSS/JavaScript WebView preview, restricted educational Python and Dart runners, and an experimental Flutter preview.
-- Illustrated visual library with 10 diagrams covering programming basics, web, Flutter, app architecture, Git, and release workflow.
+- Searchable offline visual library with 30 locally rendered diagrams across algorithms, Python, Dart, Flutter, web, databases, AI, security, and engineering.
 - An eight-step visual roadmap from an app idea to an Android APK.
 - GitHub Actions workflow for Android APK checks and build.
 
@@ -61,6 +61,6 @@ The GitHub Actions workflow generates the Android platform scaffold in its build
 
 ## Scope note | ملاحظة حول نطاق الإصدار
 
-The current branch contains eight learning paths and 24 bilingual lessons; the complete professional curriculum remains a staged expansion, not a finished catalogue. Python and Dart execute restricted educational subsets, not unrestricted language runtimes. Flutter preview is experimental and is not a full device emulator. The WebView preview is for previewing code only and does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
+The current branch contains eight learning paths and 64 bilingual lessons; the complete professional curriculum remains a staged expansion, not a finished catalogue. Python and Dart execute restricted educational subsets, not unrestricted language runtimes. Flutter preview is experimental and is not a full device emulator. The WebView preview is for previewing code only and does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
 
-يحتوي فرع العمل الحالي على ثمانية مسارات و24 درساً ثنائي اللغة، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل ولم يكتمل بعد. يشغّل Python وDart أجزاء تعليمية محدودة، وليس بيئات تشغيل كاملة. معاينة Flutter تجريبية وليست محاكي جهاز كاملاً. معاينة الويب مخصصة لمشاهدة نتيجة الكود ولا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.
+يحتوي فرع العمل الحالي على ثمانية مسارات و64 درساً ثنائي اللغة، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل ولم يكتمل بعد. يشغّل Python وDart أجزاء تعليمية محدودة، وليس بيئات تشغيل كاملة. معاينة Flutter تجريبية وليست محاكي جهاز كاملاً. معاينة الويب مخصصة لمشاهدة نتيجة الكود ولا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.

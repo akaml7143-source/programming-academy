@@ -631,7 +631,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 Text(lesson.titleAr, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Text('الخطوة $revealedCodeSteps من ${lesson.codeLines.length}', style: const TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
-                const Spacer(),
+                const SizedBox(height: 12),
                 Container(height: 38, width: double.infinity, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFE8F4EC), borderRadius: BorderRadius.circular(10)), child: const Text('عنصر واجهة تجريبي', style: TextStyle(fontSize: 11))),
                 const SizedBox(height: 8),
                 const Text('تصور مرئي تعليمي، وليس تشغيل Flutter كاملاً', textAlign: TextAlign.center, style: TextStyle(fontSize: 9, color: Colors.grey)),
@@ -940,34 +940,95 @@ class ProgressScreen extends StatelessWidget {
   }
 }
 
-class GlossaryScreen extends StatelessWidget {
+class GlossaryScreen extends StatefulWidget {
   const GlossaryScreen({super.key});
 
   static const List<BilingualText> terms = [
+    BilingualText('Abstraction', 'التجريد: إخفاء التفاصيل غير الضرورية وإظهار ما يحتاجه المستخدم.'),
     BilingualText('Algorithm', 'خوارزمية: خطوات مرتبة لحل مشكلة.'),
     BilingualText('Application (App)', 'تطبيق: برنامج يؤدي مهمة للمستخدم.'),
     BilingualText('API', 'واجهة برمجية: طريقة تواصل البرامج مع بعضها.'),
+    BilingualText('API Endpoint', 'نقطة نهاية API: عنوان محدد يستقبل طلباً أو يعيد بيانات.'),
+    BilingualText('Array', 'مصفوفة: مجموعة عناصر مرتبة يمكن الوصول إليها بالفهرس.'),
+    BilingualText('Async', 'غير متزامن: عمل قد يكتمل لاحقاً من دون إيقاف بقية التطبيق.'),
+    BilingualText('Authentication', 'المصادقة: التحقق من هوية المستخدم.'),
+    BilingualText('Authorization', 'تحديد الصلاحيات: تقرير ما يُسمح للمستخدم بالوصول إليه.'),
+    BilingualText('Await', 'انتظار النتيجة: انتظار اكتمال عملية غير متزامنة داخل دالة مناسبة.'),
     BilingualText('Backend', 'النظام الخلفي: الجزء الذي يعالج البيانات على الخادم.'),
+    BilingualText('Binary', 'ثنائي: نظام تمثيل يعتمد على الصفر والواحد.'),
     BilingualText('Boolean', 'قيمة منطقية: إما true أو false.'),
+    BilingualText('Branch', 'فرع Git: مسار مستقل لتطوير تغييرات دون تعديل الفرع الرئيسي مباشرة.'),
+    BilingualText('Build', 'بناء: تحويل المشروع إلى نسخة قابلة للتشغيل أو التوزيع.'),
+    BilingualText('Bug', 'خطأ برمجي: سلوك غير صحيح أو غير متوقع في البرنامج.'),
+    BilingualText('Cache', 'ذاكرة مؤقتة: تخزين مؤقت لتسريع الوصول إلى البيانات.'),
     BilingualText('Class', 'صنف: قالب لإنشاء كائنات برمجية.'),
+    BilingualText('Clean Code', 'كود منظم: كتابة واضحة يسهل فهمها واختبارها وصيانتها.'),
     BilingualText('Code', 'كود: تعليمات مكتوبة بلغة برمجية.'),
     BilingualText('Commit', 'حفظ تغييرات: لقطة من تغييرات المشروع في Git.'),
     BilingualText('Condition', 'شرط: تعبير يحدد أي مسار ينفذه البرنامج.'),
+    BilingualText('Constructor', 'بنّاء: دالة خاصة تهيئ الكائن عند إنشائه.'),
+    BilingualText('CSS', 'تنسيق صفحات الويب: لغة تحدد الألوان والأحجام والتخطيط.'),
     BilingualText('Database', 'قاعدة بيانات: نظام منظم لحفظ المعلومات.'),
     BilingualText('Debugging', 'تصحيح الأخطاء: العثور على الأخطاء البرمجية وإصلاحها.'),
-    BilingualText('Function', 'دالة: مجموعة تعليمات قابلة لإعادة الاستخدام.'),
+    BilingualText('DOM', 'نموذج عناصر المستند: تمثيل صفحة الويب كعناصر يمكن قراءتها وتعديلها.'),
+    BilingualText('Exception', 'استثناء: حدث غير اعتيادي يمكن للبرنامج التعامل معه.'),
+    BilingualText('Firebase', 'فايربيس: منصة خدمات تساعد في المصادقة وقواعد البيانات وخدمات التطبيقات.'),
+    BilingualText('Flexbox', 'تخطيط مرن: طريقة CSS لترتيب العناصر وتوزيع المساحة بينها.'),
+    BilingualText('Flutter', 'فلاتر: إطار عمل لبناء تطبيقات متعددة المنصات.'),
     BilingualText('Frontend', 'الواجهة الأمامية: الجزء الذي يتفاعل معه المستخدم.'),
+    BilingualText('Function', 'دالة: مجموعة تعليمات قابلة لإعادة الاستخدام.'),
+    BilingualText('Git', 'نظام إدارة الإصدارات: أداة لتتبع تغييرات ملفات المشروع.'),
+    BilingualText('GitHub', 'منصة لاستضافة المستودعات والتعاون على المشاريع البرمجية.'),
+    BilingualText('HTML', 'لغة بناء صفحات الويب: تحدد محتوى الصفحة وهيكلها.'),
+    BilingualText('HTTP', 'بروتوكول نقل النص التشعبي: قواعد تبادل الطلبات والاستجابات عبر الويب.'),
+    BilingualText('IDE', 'بيئة تطوير متكاملة: برنامج يجمع محرر الكود وأدوات التطوير.'),
+    BilingualText('Index', 'فهرس: رقم أو مفتاح يحدد موضع عنصر داخل مجموعة.'),
+    BilingualText('JSON', 'صيغة بيانات نصية: طريقة شائعة لتمثيل البيانات وتبادلها.'),
+    BilingualText('Key-Value', 'مفتاح وقيمة: طريقة لربط اسم أو مفتاح بقيمة مقابلة.'),
+    BilingualText('List', 'قائمة: مجموعة عناصر مرتبة.'),
     BilingualText('Loop', 'حلقة تكرار: إعادة تنفيذ تعليمات أكثر من مرة.'),
-    BilingualText('Variable', 'متغير: اسم يشير إلى قيمة في البرنامج.'),
-    BilingualText('Widget', 'عنصر واجهة: جزء من واجهة Flutter.'),
-    BilingualText('Framework', 'إطار عمل: أدوات وقواعد تساعد على بناء البرامج.'),
+    BilingualText('Machine Learning', 'التعلم الآلي: أساليب تتعلم الأنماط من البيانات.'),
+    BilingualText('Map', 'خريطة بيانات: بنية تربط المفاتيح بالقيم.'),
+    BilingualText('Method', 'دالة تابعة لكائن أو صنف وتصف سلوكاً مرتبطاً به.'),
+    BilingualText('Null Safety', 'سلامة القيم الفارغة: قواعد تقلل أخطاء التعامل مع القيم غير الموجودة.'),
+    BilingualText('Object', 'كائن: نسخة من صنف تحمل بيانات وسلوكاً.'),
+    BilingualText('Offline-first', 'التصميم المعتمد على العمل المحلي أولاً: استمرار الميزات الأساسية دون إنترنت.'),
+    BilingualText('Package', 'حزمة: مجموعة كود جاهزة يمكن إضافتها إلى المشروع.'),
+    BilingualText('Parameter', 'معامل: مدخل معلن تستقبله الدالة.'),
+    BilingualText('Query', 'استعلام: طلب محدد لقراءة البيانات أو تعديلها.'),
+    BilingualText('REST API', 'واجهة REST: أسلوب لتنظيم تبادل البيانات عبر طلبات HTTP.'),
     BilingualText('Repository', 'مستودع: مكان لحفظ ملفات المشروع وتاريخه.'),
     BilingualText('Responsive Design', 'تصميم متجاوب: واجهة تتكيف مع أحجام الشاشات.'),
+    BilingualText('SQL', 'لغة الاستعلامات المهيكلة: لغة للتعامل مع قواعد البيانات العلائقية.'),
+    BilingualText('State', 'حالة: بيانات تصف الوضع الحالي للواجهة أو التطبيق.'),
+    BilingualText('String', 'نص: سلسلة من الأحرف والرموز.'),
+    BilingualText('Syntax', 'قواعد الكتابة: القواعد التي يجب أن يلتزم بها الكود.'),
+    BilingualText('Test Case', 'حالة اختبار: مدخلات وخطوات ونتيجة متوقعة لفحص سلوك محدد.'),
     BilingualText('Testing', 'اختبار: فحص البرنامج للتأكد من سلوكه الصحيح.'),
+    BilingualText('UI', 'واجهة المستخدم: الأجزاء المرئية التي يتعامل معها المستخدم.'),
+    BilingualText('UX', 'تجربة المستخدم: جودة وسهولة رحلة المستخدم داخل التطبيق.'),
+    BilingualText('Variable', 'متغير: اسم يشير إلى قيمة في البرنامج.'),
+    BilingualText('Version Control', 'إدارة الإصدارات: تتبع التغييرات والعودة إلى نسخ سابقة عند الحاجة.'),
+    BilingualText('Widget', 'عنصر واجهة: جزء من واجهة Flutter.'),
+    BilingualText('Widget Tree', 'شجرة العناصر: بنية توضح تداخل عناصر Flutter وعلاقاتها.'),
+    BilingualText('Framework', 'إطار عمل: أدوات وقواعد تساعد على بناء البرامج.'),
   ];
 
   @override
+  State<GlossaryScreen> createState() => _GlossaryScreenState();
+}
+
+class _GlossaryScreenState extends State<GlossaryScreen> {
+  String query = '';
+
+  @override
   Widget build(BuildContext context) {
+    final normalized = query.trim().toLowerCase();
+    final matches = GlossaryScreen.terms.where((term) =>
+      normalized.isEmpty ||
+      term.en.toLowerCase().contains(normalized) ||
+      term.ar.toLowerCase().contains(normalized),
+    ).toList(growable: false);
     return PageFrame(
       child: ListView(
         padding: const EdgeInsets.all(18),
@@ -977,17 +1038,33 @@ class GlossaryScreen extends StatelessWidget {
           const Text('English programming terms • Arabic meanings', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 6),
           const Text('كل مصطلح إنجليزي وتحته معناه باللغة العربية.', style: TextStyle(color: Color(0xFF52645C))),
-          const SizedBox(height: 14),
-          ...terms.map((term) => Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: BilingualPair(
-                    value: term,
-                    englishStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF087F5B)),
-                    arabicStyle: const TextStyle(fontSize: 13, color: Color(0xFF29463B), height: 1.5),
-                  ),
+          const SizedBox(height: 12),
+          TextField(
+            onChanged: (value) => setState(() => query = value),
+            decoration: InputDecoration(
+              hintText: 'ابحث عن مصطلح بالعربي أو بالإنجليزي...',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text('عدد المصطلحات: ${matches.length}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          const SizedBox(height: 8),
+          if (matches.isEmpty)
+            const Padding(padding: EdgeInsets.all(22), child: Text('لم نعثر على مصطلح مطابق. جرّب كلمة أخرى.', textAlign: TextAlign.center))
+          else
+            ...matches.map((term) => Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: BilingualPair(
+                  value: term,
+                  englishStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF087F5B)),
+                  arabicStyle: const TextStyle(fontSize: 13, color: Color(0xFF29463B), height: 1.5),
                 ),
-              )),
+              ),
+            )),
         ],
       ),
     );

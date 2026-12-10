@@ -50,6 +50,11 @@ void main() {
 
     expect(find.text('افهم البرمجة بعينك'), findsOneWidget);
     expect(find.text('اختر المجال'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'مراحل التعلم الآلي');
+    await tester.pumpAndSettle();
+    expect(find.text('مراحل التعلم الآلي'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Main lab opens the multi-file workspace and preview-only screen', (tester) async {
@@ -68,6 +73,34 @@ void main() {
     expect(find.textContaining('ولا تنشئ ملفات APK'), findsOneWidget);
     expect(find.text('index.html'), findsWidgets);
     expect(find.text('إضافة ملف'), findsOneWidget);
+  });
+
+
+  testWidgets('Lesson code is revealed one step at a time', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الدورات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('لغة Python من الصفر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('أول برنامج لك بلغة Python'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الخطوة 1 من 2'), findsOneWidget);
+    expect(find.text('print("I will build useful apps")'), findsNothing);
+    await tester.tap(find.text('الخطوة التالية'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الخطوة 2 من 2'), findsOneWidget);
+    expect(find.text('print("I will build useful apps")'), findsOneWidget);
+    expect(find.text('I am learning Python\\nI will build useful apps'), findsOneWidget);
+    expect(find.text('اكتمل الكود'), findsOneWidget);
   });
 
   testWidgets('Notes can be created, edited, and persisted', (tester) async {

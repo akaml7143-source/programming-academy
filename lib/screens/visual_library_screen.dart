@@ -369,6 +369,8 @@ const List<VisualTopic> _visualTopics = [
 
 ];
 
+final List<VisualTopic> visualLibraryTopics = List<VisualTopic>.unmodifiable(_visualTopics);
+
 class VisualLibraryScreen extends StatefulWidget {
   const VisualLibraryScreen({super.key});
 
@@ -384,7 +386,7 @@ class _VisualLibraryScreenState extends State<VisualLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final allTopics = <VisualTopic>[..._visualTopics, ..._extraVisualTopics];
+    final allTopics = visualLibraryTopics;
     final normalizedQuery = searchQuery.trim().toLowerCase();
     final topics = allTopics.where((topic) {
       final categoryMatches = selectedCategory == 'الكل' || topic.category == selectedCategory;
