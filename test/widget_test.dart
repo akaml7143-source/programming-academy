@@ -245,6 +245,37 @@ void main() {
     expect(find.text('ما وظيفة المتغير؟'), findsNothing);
   });
 
+  testWidgets('Python source appears live inside the virtual phone and can switch to output', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    tester.view.physicalSize = const Size(1000, 1700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المختبر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة ملف'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'lesson.py');
+    await tester.tap(find.text('إضافة'));
+    await tester.pumpAndSettle();
+
+    final editor = find.byType(TextField).last;
+    await tester.enterText(editor, 'print("Hello from Python")');
+    await tester.pumpAndSettle();
+
+    expect(find.text('الكود المباشر'), findsOneWidget);
+    expect(find.text('print("Hello from Python")'), findsOneWidget);
+    expect(find.text('التشغيل والمعاينة'), findsOneWidget);
+
+    await tester.tap(find.text('التشغيل والمعاينة'));
+    await tester.pumpAndSettle();
+    expect(find.text('مشغّل Python التعليمي'), findsOneWidget);
+    expect(find.text('تشغيل'), findsOneWidget);
+  });
+
   testWidgets('Non-web files show a live source mirror without pretending to execute', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'academy_language_english': true,

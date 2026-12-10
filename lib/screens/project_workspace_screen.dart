@@ -49,6 +49,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   String _pythonPrompt = '';
   String? _activePythonRun;
   bool _pythonRunning = false;
+  bool _showSourceInPhone = true;
 
   Map<String, String> get _starterFiles => {
         'index.html': '''<!doctype html>
@@ -221,6 +222,7 @@ button {
       _controller = _makeController(path, _files[path] ?? '')
         ..addListener(_onChanged);
       _showFlutter = false;
+      _showSourceInPhone = true;
       _console = '';
     });
   }
@@ -422,6 +424,7 @@ class AcademyPreview extends StatelessWidget {
       _controller = _makeController(path, _files[path]!)
         ..addListener(_onChanged);
       _showFlutter = true;
+      _showSourceInPhone = false;
     });
     await _saveCurrent();
   }
@@ -455,7 +458,10 @@ class AcademyPreview extends StatelessWidget {
       _message('اختر ملف Dart أولاً.');
       return;
     }
-    setState(() => _console = 'جارٍ تشغيل Dart...');
+    setState(() {
+      _console = 'جارٍ تشغيل Dart...';
+      _showSourceInPhone = false;
+    });
     final source = _controller.text;
     Future<void>(() {
       final result = executeDartProgram(source);
@@ -516,6 +522,7 @@ class AcademyPreview extends StatelessWidget {
     final runId = DateTime.now().microsecondsSinceEpoch.toString();
     setState(() {
       _console = '';
+      _showSourceInPhone = false;
       _activePythonRun = runId;
       _pythonRunning = true;
       _pythonInputRequest = null;
@@ -965,6 +972,50 @@ class AcademyPreview extends StatelessWidget {
     );
   }
 
+  Widget _phonePreviewModeBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        children: [
+          ChoiceChip(
+            label: Text(academyUi('الكود المباشر')),
+            selected: _showSourceInPhone,
+            onSelected: (_) => setState(() => _showSourceInPhone = true),
+          ),
+          ChoiceChip(
+            label: Text(academyUi('التشغيل والمعاينة')),
+            selected: !_showSourceInPhone,
+            onSelected: (_) => setState(() => _showSourceInPhone = false),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _phoneSourceBody() {
+    final source = _controller.text;
+    return ColoredBox(
+      color: const Color(0xFFF8FBF9),
+      child: source.trim().isEmpty
+          ? Center(child: AcademyUiText('اكتب كوداً ليظهر هنا مباشرة.'))
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: SelectableText(
+                source,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                  height: 1.5,
+                  color: Color(0xFF173B30),
+                ),
+              ),
+            ),
+    );
+  }
+
   Widget _previewPane() {
     if (_showFlutter) {
       return _deviceFrame(
@@ -977,10 +1028,16 @@ class AcademyPreview extends StatelessWidget {
       return _deviceFrame(
         fileLabel: _selectedFile,
         footer: academyUi('مشغّل Dart محدود الصلاحيات'),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ListView(
-            children: [
+        child: Column(
+          children: [
+            _phonePreviewModeBar(),
+            Expanded(
+              child: _showSourceInPhone
+                  ? _phoneSourceBody()
+                  : Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: ListView(
+                        children: [
               const AcademyUiText(
                 'مشغّل Dart محدود الصلاحيات',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
@@ -1015,8 +1072,9 @@ class AcademyPreview extends StatelessWidget {
                   ),
                 ),
               ],
-            ],
-          ),
+                      ),
+                    ),
+          ],
         ),
       );
     }
@@ -1024,11 +1082,17 @@ class AcademyPreview extends StatelessWidget {
       return _deviceFrame(
         fileLabel: _selectedFile,
         footer: academyUi('مشغّل Python التعليمي'),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+        child: Column(
+          children: [
+            _phonePreviewModeBar(),
+            Expanded(
+              child: _showSourceInPhone
+                  ? _phoneSourceBody()
+                  : Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
               Row(
                 children: [
                   const Expanded(
@@ -1120,8 +1184,10 @@ class AcademyPreview extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
+                        ],
+                      ),
+                    ),
+          ],
         ),
       );
     }
