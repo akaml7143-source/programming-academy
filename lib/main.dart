@@ -608,7 +608,7 @@ class _LessonScreenState extends State<LessonScreen> {
         height: 230,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(14),
-          child: useNativePreview
+          child: widget.useNativePreview
               ? LiveWebPreview(source: document)
               : SafeHtmlPreview(source: document),
         ),

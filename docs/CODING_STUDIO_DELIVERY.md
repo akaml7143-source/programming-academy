@@ -42,4 +42,4 @@ This document distinguishes implemented behavior from limited or unavailable cap
 
 User code has no arbitrary system shell, user file, or network access. Time, step, source-size, and output limits apply to the restricted teaching interpreters. Never label text rendering as code execution, the experimental Flutter view as a full simulator, or the Academy APK as a learner-project APK.
 
-Build #77 passed the previous foundation. The expanded 64-lesson curriculum, progressive code walkthrough, searchable 30-diagram library, and glossary search are being validated together in the current finalization batch. Physical Android device installation and interaction remain unverified.
+Build #77 passed the previous foundation. The expanded 64-lesson curriculum, progressive code walkthrough, searchable 31-diagram library, and glossary search are being validated together in the current finalization batch. Physical Android device installation and interaction remain unverified.

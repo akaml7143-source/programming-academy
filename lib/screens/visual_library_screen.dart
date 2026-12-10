@@ -851,6 +851,14 @@ class _DiagramPreview extends StatelessWidget {
           node('عمل دون نت', Icons.wifi_off, const Color(0xFF2378A5)), arrow(),
           node('مزامنة لاحقاً', Icons.sync, const Color(0xFFB7791F)),
         ]));
+      case 'release':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6 * scale, runSpacing: 8, children: [
+          node('فكرة', Icons.lightbulb_outline, const Color(0xFFB7791F)), arrow(),
+          node('تصميم', Icons.design_services, const Color(0xFF2378A5)), arrow(),
+          node('كود', Icons.code, const Color(0xFF8A55B5)), arrow(),
+          node('اختبار', Icons.bug_report, const Color(0xFF087F5B)), arrow(),
+          node('تطبيق', Icons.rocket_launch, const Color(0xFFB7791F)),
+        ]));
       default:
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8 * scale, runSpacing: 8, children: [
           node('فكرة', Icons.lightbulb_outline, const Color(0xFFB7791F)), arrow(),

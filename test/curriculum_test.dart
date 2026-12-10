@@ -1,7 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:programming_academy/data/academy_curriculum_extension.dart';
+import 'package:programming_academy/screens/visual_library_screen.dart';
 
 void main() {
+
+  test('The searchable visual library contains 31 unique offline diagrams', () {
+    expect(visualLibraryTopics, hasLength(31));
+    expect(visualLibraryTopics.map((topic) => topic.id).toSet(), hasLength(31));
+    for (final topic in visualLibraryTopics) {
+      expect(topic.titleEn, isNotEmpty, reason: topic.id);
+      expect(topic.titleAr, isNotEmpty, reason: topic.id);
+      expect(topic.explanationEn, isNotEmpty, reason: topic.id);
+      expect(topic.explanationAr, isNotEmpty, reason: topic.id);
+      expect(topic.code, isNotEmpty, reason: topic.id);
+      expect(topic.codeAr, isNotEmpty, reason: topic.id);
+    }
+  });
+
   test('The eight learning paths expose 64 unique bilingual lessons', () {
     expect(academyCurriculum, hasLength(8));
     final lessons = academyCurriculum.expand((course) => course.lessons).toList();

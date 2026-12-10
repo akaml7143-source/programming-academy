@@ -1,4 +1,5 @@
 import 'academy_data.dart';
+import 'academy_mastery_lessons.dart';
 
 AcademyLesson _lesson(
   String id, String titleEn, String titleAr, int minutes,
