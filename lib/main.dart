@@ -6,6 +6,7 @@ import 'data/academy_curriculum_extension.dart';
 import 'screens/visual_library_screen.dart';
 import 'screens/developer_toolbox_screen.dart';
 import 'screens/project_workspace_screen.dart';
+import 'screens/live_web_preview.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -92,6 +93,7 @@ class _AcademyShellState extends State<AcademyShell> {
         builder: (_) => LessonScreen(
           lesson: lesson,
           alreadyCompleted: completed.contains(lesson.id),
+          useNativePreview: widget.useNativePreview,
           onCompleted: () => markCompleted(lesson.id),
         ),
       ),
@@ -542,11 +544,12 @@ class CourseDetailsScreen extends StatelessWidget {
 }
 
 class LessonScreen extends StatefulWidget {
-  const LessonScreen({super.key, required this.lesson, required this.alreadyCompleted, required this.onCompleted});
+  const LessonScreen({super.key, required this.lesson, required this.alreadyCompleted, required this.onCompleted, this.useNativePreview = true});
 
   final AcademyLesson lesson;
   final bool alreadyCompleted;
   final Future<void> Function() onCompleted;
+  final bool useNativePreview;
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();
@@ -556,6 +559,108 @@ class _LessonScreenState extends State<LessonScreen> {
   int? selectedAnswer;
   bool checked = false;
   bool saved = false;
+  int revealedCodeSteps = 1;
+
+  void _revealNextCodeStep() {
+    if (revealedCodeSteps >= widget.lesson.codeLines.length) return;
+    setState(() => revealedCodeSteps += 1);
+  }
+
+  void _revealPreviousCodeStep() {
+    if (revealedCodeSteps <= 1) return;
+    setState(() => revealedCodeSteps -= 1);
+  }
+
+  void _resetCodeSteps() {
+    setState(() => revealedCodeSteps = 1);
+  }
+
+  String _webPreviewDocument(AcademyLesson lesson) {
+    final source = lesson.codeLines.take(revealedCodeSteps).map((line) => line.code).join('\\n');
+    const baseStyle = '<meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;background:#eef6f0;color:#173b30}button{padding:10px 16px;border:0;border-radius:10px;background:#087f5b;color:white}.card{background:white;padding:20px;border-radius:18px;box-shadow:0 8px 24px #173b3020}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cards article{background:white;border-radius:12px;padding:16px}@media(max-width:480px){.cards{grid-template-columns:1fr}}</style>';
+    if (lesson.id == 'web-02') {
+      return '<html><head>$baseStyle<style>$source</style></head><body><article class="card"><h1>Responsive card</h1><p>غيّر عرض الشاشة لملاحظة التكيف.</p></article></body></html>';
+    }
+    if (lesson.id == 'web-05') {
+      return '<html><head>$baseStyle<style>$source</style></head><body><nav class="toolbar"><button>Home</button><button>Lessons</button><button>Profile</button></nav></body></html>';
+    }
+    if (lesson.id == 'web-06') {
+      return '<html><head>$baseStyle<style>$source</style></head><body><section class="cards"><article>Card 1</article><article>Card 2</article><article>Card 3</article></section></body></html>';
+    }
+    if (lesson.id == 'web-03') {
+      return '<html><head>$baseStyle</head><body><button id="save">Save</button><p id="message">Waiting...</p><script>$source</script></body></html>';
+    }
+    if (lesson.id == 'web-07') {
+      return '<html><head>$baseStyle</head><body><button id="hello">Click me</button><p id="message">Waiting...</p><script>$source</script></body></html>';
+    }
+    if (lesson.id.startsWith('web-')) {
+      return '<html><head>$baseStyle</head><body><main>$source</main></body></html>';
+    }
+    return '';
+  }
+
+  Widget _buildGuidedPreview(AcademyLesson lesson) {
+    final isWeb = lesson.id.startsWith('web-');
+    final complete = revealedCodeSteps >= lesson.codeLines.length;
+    if (isWeb) {
+      final document = _webPreviewDocument(lesson);
+      return SizedBox(
+        height: 230,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: useNativePreview
+              ? LiveWebPreview(source: document)
+              : SafeHtmlPreview(source: document),
+        ),
+      );
+    }
+    if (lesson.id.startsWith('flutter-')) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: const Color(0xFFF0F7F3), borderRadius: BorderRadius.circular(16)),
+        child: Center(
+          child: Container(
+            width: 190,
+            constraints: const BoxConstraints(minHeight: 220),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFB8CFC2)), boxShadow: const [BoxShadow(color: Color(0x18000000), blurRadius: 12)]),
+            child: Column(
+              children: [
+                Container(height: 24, decoration: BoxDecoration(color: const Color(0xFFE7F3EC), borderRadius: BorderRadius.circular(10)), child: const Center(child: Text('معاينة واجهة', style: TextStyle(fontSize: 10)))),
+                const SizedBox(height: 12),
+                Text(lesson.titleAr, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text('الخطوة $revealedCodeSteps من ${lesson.codeLines.length}', style: const TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
+                const Spacer(),
+                Container(height: 38, width: double.infinity, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFE8F4EC), borderRadius: BorderRadius.circular(10)), child: const Text('عنصر واجهة تجريبي', style: TextStyle(fontSize: 11))),
+                const SizedBox(height: 8),
+                const Text('تصور مرئي تعليمي، وليس تشغيل Flutter كاملاً', textAlign: TextAlign.center, style: TextStyle(fontSize: 9, color: Colors.grey)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: const Color(0xFF14251F), borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(children: [Icon(Icons.terminal, color: Color(0xFFB8F0D4), size: 18), SizedBox(width: 8), Text('نموذج المخرجات | Output preview', style: TextStyle(color: Color(0xFFB8F0D4), fontWeight: FontWeight.bold, fontSize: 12))]),
+          const SizedBox(height: 10),
+          Text(
+            complete ? lesson.output : 'تُضاف خطوات الكود بالتتابع. تظهر النتيجة النموذجية بعد إكمال المثال.',
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(color: Color(0xFFD9F5E4), fontFamily: 'monospace', height: 1.5),
+          ),
+          const SizedBox(height: 7),
+          const Text('هذه نتيجة تعليمية مرجعية؛ شغّل Python أو Dart من المختبر للتنفيذ الفعلي.', style: TextStyle(color: Color(0xFF9CBBAA), fontSize: 10, height: 1.4)),
+        ],
+      ),
+    );
+  }
 
   Future<void> checkAnswer() async {
     if (selectedAnswer == null) return;
@@ -617,7 +722,7 @@ class _LessonScreenState extends State<LessonScreen> {
                       decoration: BoxDecoration(color: const Color(0xFF14251F), borderRadius: BorderRadius.circular(14)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: lesson.codeLines.map((line) => Padding(
+                        children: lesson.codeLines.take(revealedCodeSteps).map((line) => Padding(
                               padding: const EdgeInsets.only(bottom: 13),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -630,15 +735,37 @@ class _LessonScreenState extends State<LessonScreen> {
                             )).toList(),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Text('Expected output • النتيجة المتوقعة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    const SizedBox(height: 5),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: const Color(0xFFEAF4EE), borderRadius: BorderRadius.circular(12)),
-                      child: SelectableText(lesson.output, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', color: Color(0xFF194B39))),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(child: Text('الخطوة $revealedCodeSteps من ${lesson.codeLines.length}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF087F5B)))),
+                        TextButton.icon(onPressed: _resetCodeSteps, icon: const Icon(Icons.restart_alt), label: const Text('من البداية')),
+                      ],
                     ),
+                    LinearProgressIndicator(value: revealedCodeSteps / lesson.codeLines.length, minHeight: 6, borderRadius: BorderRadius.circular(8)),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(child: OutlinedButton.icon(onPressed: revealedCodeSteps > 1 ? _revealPreviousCodeStep : null, icon: const Icon(Icons.arrow_forward), label: const Text('السابق'))),
+                        const SizedBox(width: 8),
+                        Expanded(child: FilledButton.icon(onPressed: revealedCodeSteps < lesson.codeLines.length ? _revealNextCodeStep : null, icon: const Icon(Icons.arrow_back), label: Text(revealedCodeSteps < lesson.codeLines.length ? 'الخطوة التالية' : 'اكتمل الكود'))),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    const Text('المعاينة خطوة بخطوة | Step-by-step preview', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    const SizedBox(height: 8),
+                    _buildGuidedPreview(lesson),
+                    const SizedBox(height: 10),
+                    if (revealedCodeSteps == lesson.codeLines.length) ...[
+                      const Text('Expected output • النتيجة المتوقعة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      const SizedBox(height: 5),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(color: const Color(0xFFEAF4EE), borderRadius: BorderRadius.circular(12)),
+                        child: SelectableText(lesson.output, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', color: Color(0xFF194B39))),
+                      ),
+                    ],
                   ],
                 ),
               ),
