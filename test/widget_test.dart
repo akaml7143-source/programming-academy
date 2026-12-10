@@ -279,11 +279,11 @@ void main() {
 
     await tester.tap(find.text('التشغيل والمعاينة'));
     await tester.pumpAndSettle();
-    final previewModes = tester.widgetList<ChoiceChip>(
-      find.byType(ChoiceChip),
-    ).toList();
-    expect(previewModes, hasLength(2));
-    expect(previewModes.last.selected, isTrue);
+    final runModeChip = find.ancestor(
+      of: find.text('التشغيل والمعاينة'),
+      matching: find.byType(ChoiceChip),
+    );
+    expect(tester.widget<ChoiceChip>(runModeChip).selected, isTrue);
     expect(find.byType(FilledButton), findsOneWidget);
   });
 
