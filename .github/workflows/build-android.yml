@@ -52,6 +52,9 @@ jobs:
           mirror_lines = (
               "    repositories {" + newline
               + "        // Prefer Google-hosted Maven Central mirrors to avoid transient HTTP 429 throttling." + newline
+              + "        // Use alternate Central and Plugin Portal mirrors when Maven Central throttles CI." + newline
+              + "        maven { url = uri(\"https://maven.aliyun.com/repository/gradle-plugin\") }" + newline
+              + "        maven { url = uri(\"https://maven.aliyun.com/repository/public\") }" + newline
               + "        maven { url = uri(\"https://maven-central-asia.storage-download.googleapis.com/maven2/\") }" + newline
               + "        maven { url = uri(\"https://maven-central.storage-download.googleapis.com/maven2/\") }" + newline
               + "        google()"
