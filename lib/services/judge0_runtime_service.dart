@@ -76,6 +76,7 @@ class Judge0RuntimeService {
     'mjs': 'JavaScript (',
     'cjs': 'JavaScript (',
     'ts': 'TypeScript (',
+    'tsx': 'TypeScript (',
     'c': 'C (',
     'cpp': 'C++ (',
     'cc': 'C++ (',
@@ -127,6 +128,7 @@ class Judge0RuntimeService {
     'lsp': 'Common Lisp (',
     'cl': 'Common Lisp (',
     'm': 'Objective-C (',
+    'mm': 'Objective-C (',
   };
 
   static bool supportsFile(String fileName) =>
@@ -230,13 +232,32 @@ class Judge0RuntimeService {
     return 0;
   }
 
-  Future<Judge0Language> _languageFor(String fileName) async {
+  Future<Judge0Language> _languageFor(
+    String fileName, {
+    int? languageId,
+  }) async {
+    final languages = await _languages();
+
+    // An explicit catalog selection always wins. This also lets learners run
+    // languages whose source extension is not in the automatic mapping.
+    if (languageId != null) {
+      for (final language in languages) {
+        if (language.id == languageId) return language;
+      }
+      throw const Judge0RuntimeException(
+        'محرك اللغة المحدد غير موجود في قائمة الخادم الحالية. حدّث قائمة المحركات ثم أعد الاختيار.',
+      );
+    }
+
     final family = runtimeFamilyFor(fileName);
     if (family == null) {
-      throw Judge0RuntimeException('لا يوجد ربط لمحرك امتداد الملف ${_extension(fileName)}.');
+      throw Judge0RuntimeException(
+        'لا يوجد ربط تلقائي لامتداد الملف ${_extension(fileName)}. اختر المحرك يدوياً من القائمة.',
+      );
     }
-    final languages = await _languages();
-    final matches = languages.where((language) => language.name.startsWith(family)).toList();
+    final matches = languages
+        .where((language) => language.name.startsWith(family))
+        .toList();
     if (matches.isEmpty) {
       throw Judge0RuntimeException('لا يوفّر الخادم محركاً مثبتاً للغة $family');
     }
