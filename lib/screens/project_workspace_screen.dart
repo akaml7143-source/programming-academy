@@ -233,7 +233,7 @@ button {
         content: TextField(
           autofocus: true,
           onChanged: (text) => name = text,
-          decoration: const InputDecoration(labelText: 'اسم المشروع'),
+          decoration: const InputDecoration(labelText: academyUi('اسم المشروع')),
         ),
         actions: [
           TextButton(
@@ -712,22 +712,22 @@ class AcademyPreview extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             child: Wrap(spacing: 4, runSpacing: 2, children: [
-              IconButton(tooltip: 'بحث واستبدال', visualDensity: VisualDensity.compact,
+              IconButton(tooltip: academyUi('بحث واستبدال'), visualDensity: VisualDensity.compact,
                 onPressed: _showFindReplace,
                 icon: const Icon(Icons.find_replace, color: Color(0xFFC3D7CE), size: 19)),
-              IconButton(tooltip: 'نسخ الكود', visualDensity: VisualDensity.compact,
+              IconButton(tooltip: academyUi('نسخ الكود'), visualDensity: VisualDensity.compact,
                 onPressed: _copyCode,
                 icon: const Icon(Icons.copy, color: Color(0xFFC3D7CE), size: 18)),
-              IconButton(tooltip: 'تنظيف الفراغات الزائدة', visualDensity: VisualDensity.compact,
+              IconButton(tooltip: academyUi('تنظيف الفراغات الزائدة'), visualDensity: VisualDensity.compact,
                 onPressed: _cleanTrailingSpaces,
                 icon: const Icon(Icons.cleaning_services_outlined, color: Color(0xFFC3D7CE), size: 18)),
-              IconButton(tooltip: 'زيادة المسافة البادئة', visualDensity: VisualDensity.compact,
+              IconButton(tooltip: academyUi('زيادة المسافة البادئة'), visualDensity: VisualDensity.compact,
                 onPressed: () => _adjustIndent(add: true),
                 icon: const Icon(Icons.format_indent_increase, color: Color(0xFFC3D7CE), size: 18)),
-              IconButton(tooltip: 'تقليل المسافة البادئة', visualDensity: VisualDensity.compact,
+              IconButton(tooltip: academyUi('تقليل المسافة البادئة'), visualDensity: VisualDensity.compact,
                 onPressed: () => _adjustIndent(add: false),
                 icon: const Icon(Icons.format_indent_decrease, color: Color(0xFFC3D7CE), size: 18)),
-              IconButton(tooltip: 'تكرار السطر الحالي', visualDensity: VisualDensity.compact,
+              IconButton(tooltip: academyUi('تكرار السطر الحالي'), visualDensity: VisualDensity.compact,
                 onPressed: _duplicateCurrentLine,
                 icon: const Icon(Icons.content_copy, color: Color(0xFFC3D7CE), size: 18)),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
@@ -890,10 +890,10 @@ class AcademyPreview extends StatelessWidget {
         appBar: AppBar(
           title: Text(_projectName, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
-            IconButton(tooltip: 'مكتبة المشاريع', onPressed: _openLibrary, icon: const Icon(Icons.folder_open)),
-            IconButton(tooltip: 'حفظ', onPressed: _saveCurrent, icon: const Icon(Icons.save_outlined)),
-            IconButton(tooltip: 'تصدير', onPressed: _exportProject, icon: const Icon(Icons.ios_share)),
-            IconButton(tooltip: 'مشروع جديد', onPressed: _newProject, icon: const Icon(Icons.add_box_outlined)),
+            IconButton(tooltip: academyUi('مكتبة المشاريع'), onPressed: _openLibrary, icon: const Icon(Icons.folder_open)),
+            IconButton(tooltip: academyUi('حفظ'), onPressed: _saveCurrent, icon: const Icon(Icons.save_outlined)),
+            IconButton(tooltip: academyUi('تصدير'), onPressed: _exportProject, icon: const Icon(Icons.ios_share)),
+            IconButton(tooltip: academyUi('مشروع جديد'), onPressed: _newProject, icon: const Icon(Icons.add_box_outlined)),
           ],
         ),
         body: LayoutBuilder(

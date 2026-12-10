@@ -10,7 +10,7 @@ This document distinguishes implemented behavior from limited or unavailable cap
 - Guided lessons reveal code chunks one step at a time, retain the completed code above, and show a progressive preview. HTML/CSS/JavaScript lessons use the in-app WebView; non-web lessons show clearly labelled reference output, while Flutter lessons show an illustrative mock screen.\n- Web preview: Android WebView with a restrictive Content Security Policy blocking network connections, frames, and form submission. It is a preview surface only; it does not build APK files.
 - Python: embedded educational runtime with an AST allow-listed interpreter supporting a limited subset, interactive input(), print(), basic values, arithmetic, conditions, bounded loops, simple functions, and dictionary get().
 - Dart: D4rt interpreter with time/step limits and no user filesystem imports.
-- Challenges: 30 offline questions with explanations, progress, and saved best score.
+- Challenges: 30 offline questions with explanations, progress, and saved best score. The tools screen reports the same count.
 - Local lesson progress, drafts, projects, and notes.
 - 64 bilingual lessons across eight paths after the current expansion batch.
 
@@ -42,7 +42,7 @@ This document distinguishes implemented behavior from limited or unavailable cap
 
 User code has no arbitrary system shell, user file, or network access. Time, step, source-size, and output limits apply to the restricted teaching interpreters. Never label text rendering as code execution, the experimental Flutter view as a full simulator, or the Academy APK as a learner-project APK.
 
-Build #77 passed the previous foundation. The expanded 64-lesson curriculum, progressive code walkthrough, searchable 31-diagram library, and glossary search are being validated together in the current finalization batch. Physical Android device installation and interaction remain unverified.
+Build #110 passed: the restricted Python interpreter tests, Flutter analysis, Flutter tests, Android release APK packaging, and artifact upload all completed successfully. Physical Android device installation and interaction remain unverified.
 
 
 ## Precise runtime and preview support matrix — current release candidate
@@ -67,3 +67,12 @@ GitHub Actions can verify source analysis, automated tests, and APK packaging. I
 
 The existing local preference keys and project data schema are retained: `completed_lessons`, `academy_workspace_projects`, and `academy_toolbox_notes`. Language selection uses `academy_language_english`; switching the interface language must not clear course progress, projects, or notes.
 
+
+
+## Release-candidate verification — build #110
+
+- Build #110 completed successfully for commit `26b626794090743b4de1ecf66a494b50450ae68c`.
+- Python teaching-interpreter tests, Flutter analysis, Flutter tests, Android release APK packaging, and artifact upload passed in GitHub Actions.
+- The workflow artifact is `programming-academy-android`; this is the Academy app APK, not a learner-project APK.
+- The current UI pass extends Arabic/English coverage across the developer toolbox, editor controls, Dart runner messages, lesson/progress views, and the visual library. User-authored code, filenames, notes, and saved project names remain unchanged when the interface language changes.
+- Build #110 does not prove installation or behavior on a physical Android device, and does not prove airplane-mode behavior. Those remain unverified until device testing.

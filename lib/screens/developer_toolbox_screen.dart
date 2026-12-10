@@ -440,7 +440,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             _toolCard(
               number: 8,
               title: 'الاختبارات والتحديات',
-              subtitle: '12 سؤالاً متدرجاً مع شرح فوري وحفظ أفضل نتيجة.',
+              subtitle: '30 سؤالاً متدرجاً مع شرح فوري وحفظ أفضل نتيجة.',
               icon: Icons.quiz_outlined,
               onTap: _openChallengeCenter,
             ),

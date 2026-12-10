@@ -780,7 +780,7 @@ class _VisualLibraryScreenState extends State<VisualLibraryScreen> {
                 TextField(
                   onChanged: (value) => setState(() => searchQuery = value),
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن مفهوم أو رسم أو مصطلح...',
+                    hintText: academyUi('ابحث عن مفهوم أو رسم أو مصطلح...'),
                     prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
@@ -950,7 +950,7 @@ class VisualTopicDetailsScreen extends StatelessWidget {
                           child: SelectableText(topic.code, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: Color(0xFFB8F0D4), height: 1.6)),
                         ),
                         const SizedBox(height: 8),
-                        if (!academyEnglish.value) if (!academyEnglish.value) Text(topic.codeAr, style: const TextStyle(height: 1.6)),
+                        if (!academyEnglish.value) Text(topic.codeAr, style: const TextStyle(height: 1.6)),
                       ],
                     ),
                   ),

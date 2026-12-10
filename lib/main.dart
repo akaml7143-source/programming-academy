@@ -482,20 +482,20 @@ class CourseCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(course.lessons.length.toString() + ' درس متاح حالياً', style: const TextStyle(color: Colors.grey, fontSize: 11))),
+                  Expanded(child: Text(academyEnglish.value ? '${course.lessons.length} lessons available' : course.lessons.length.toString() + ' درس متاح حالياً', style: const TextStyle(color: Colors.grey, fontSize: 11))),
                   CircleAvatar(backgroundColor: course.color.withValues(alpha: 0.12), child: Icon(course.icon, color: course.color)),
                 ],
               ),
               const SizedBox(height: 12),
               Text(academyEnglish.value ? course.titleEn : course.titleAr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text(course.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+              Text(academyEnglish.value ? course.titleAr : course.titleEn, textDirection: academyEnglish.value ? TextDirection.rtl : TextDirection.ltr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 8),
               Text(academyEnglish.value ? course.description.en : course.description.ar, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF52645C), height: 1.5, fontSize: 12)),
               const SizedBox(height: 12),
               ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: ratio, minHeight: 6, backgroundColor: const Color(0xFFEAF0EC))),
               const SizedBox(height: 6),
-              Text(done.toString() + ' من ' + course.lessons.length.toString() + ' مكتمل', style: const TextStyle(color: Colors.grey, fontSize: 11)),
+              Text(academyEnglish.value ? '$done of ${course.lessons.length} completed' : done.toString() + ' من ' + course.lessons.length.toString() + ' مكتمل', style: const TextStyle(color: Colors.grey, fontSize: 11)),
             ],
           ),
         ),
@@ -547,7 +547,9 @@ class CourseDetailsScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(18),
             children: [
-              BilingualPair(value: BilingualText(course.titleEn, course.description.ar)),
+              BilingualPair(value: BilingualText(course.titleEn, course.titleAr)),
+              const SizedBox(height: 8),
+              BilingualPair(value: course.description),
               const SizedBox(height: 18),
               Text(academyEnglish.value ? 'What you will learn' : 'الموضوعات التي ستتعلمها', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
@@ -570,7 +572,7 @@ class CourseDetailsScreen extends StatelessWidget {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(lesson.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right),
+                        Text(academyEnglish.value ? lesson.titleAr : lesson.titleEn, textDirection: academyEnglish.value ? TextDirection.rtl : TextDirection.ltr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right),
                         Text(academyEnglish.value ? '${lesson.minutes} min • ${isDone ? 'Completed' : 'Not completed'}' : lesson.minutes.toString() + ' دقيقة • ' + (isDone ? 'مكتمل' : 'غير مكتمل')),
                       ],
                     ),
@@ -716,7 +718,7 @@ class _LessonScreenState extends State<LessonScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(correct ? 'إجابة صحيحة! تم حفظ تقدمك.' : 'راجع الشرح وحاول مرة أخرى.'),
+        content: Text(academyEnglish.value ? (correct ? 'Correct answer! Your progress has been saved.' : 'Review the explanation and try again.') : (correct ? 'إجابة صحيحة! تم حفظ تقدمك.' : 'راجع الشرح وحاول مرة أخرى.')),
         backgroundColor: correct ? const Color(0xFF087F5B) : const Color(0xFF9B493D),
       ),
     );
@@ -739,11 +741,11 @@ class _LessonScreenState extends State<LessonScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
             children: [
-              Text(lesson.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+              Text(academyEnglish.value ? lesson.titleAr : lesson.titleEn, textDirection: academyEnglish.value ? TextDirection.rtl : TextDirection.ltr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 13)),
               const SizedBox(height: 5),
               Text(academyEnglish.value ? lesson.titleEn : lesson.titleAr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
               const SizedBox(height: 8),
-              Text(lesson.minutes.toString() + ' دقيقة', style: const TextStyle(color: Colors.grey)),
+              Text(academyEnglish.value ? '${lesson.minutes} min' : lesson.minutes.toString() + ' دقيقة', style: const TextStyle(color: Colors.grey)),
               const SizedBox(height: 14),
               LessonSection(title: academyEnglish.value ? 'Lesson summary' : 'ملخص الدرس', child: BilingualPair(value: lesson.summary)),
               const SizedBox(height: 12),
@@ -813,10 +815,10 @@ class _LessonScreenState extends State<LessonScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              LessonSection(title: 'تمرين عملي', child: BilingualPair(value: lesson.exercise)),
+              LessonSection(title: academyUi('تمرين عملي'), child: BilingualPair(value: lesson.exercise)),
               const SizedBox(height: 12),
               LessonSection(
-                title: 'اختبر فهمك',
+                title: academyUi('اختبر فهمك'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -895,7 +897,7 @@ class LessonSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+            Text(academyUi(title), textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
             const SizedBox(height: 13),
             child,
           ],
@@ -948,7 +950,7 @@ class ProgressScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(completed.length.toString() + ' من ' + totalLessons.toString() + ' درس مكتمل', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+                  Text(academyEnglish.value ? '${completed.length} of $totalLessons lessons completed' : completed.length.toString() + ' من ' + totalLessons.toString() + ' درس مكتمل', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
                   const SizedBox(height: 4),
                   const AcademyUiText('يُحفظ تقدمك على هذا الجهاز تلقائياً.', style: TextStyle(color: Colors.grey)),
                 ],
@@ -967,11 +969,11 @@ class ProgressScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(course.titleAr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(academyEnglish.value ? course.titleEn : course.titleAr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: courseRatio, minHeight: 7)),
                     const SizedBox(height: 5),
-                    Text(count.toString() + ' من ' + course.lessons.length.toString() + ' دروس', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    Text(academyEnglish.value ? '$count of ${course.lessons.length} lessons' : count.toString() + ' من ' + course.lessons.length.toString() + ' دروس', style: const TextStyle(color: Colors.grey, fontSize: 12)),
                   ],
                 ),
               ),
@@ -1085,7 +1087,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
           TextField(
             onChanged: (value) => setState(() => query = value),
             decoration: InputDecoration(
-              hintText: 'ابحث عن مصطلح بالعربي أو بالإنجليزي...',
+              hintText: academyUi('ابحث عن مصطلح بالعربي أو بالإنجليزي...'),
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: Colors.white,

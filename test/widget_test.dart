@@ -267,4 +267,31 @@ void main() {
     expect(find.textContaining('no local runtime or visual renderer'), findsOneWidget);
   });
 
+
+  testWidgets('English course and progress screens use the selected language correctly', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'academy_language_english': true,
+      'completed_lessons': <String>['foundations-01'],
+    });
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Courses'));
+    await tester.pumpAndSettle();
+    expect(find.text('Learning paths'), findsOneWidget);
+    expect(find.text('Programming Foundations'), findsWidgets);
+    expect(find.text('أساسيات البرمجة والتفكير المنطقي'), findsWidgets);
+
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+    expect(find.text('My progress'), findsOneWidget);
+    expect(find.text('Progress by learning path'), findsOneWidget);
+    expect(find.textContaining('lessons completed'), findsOneWidget);
+  });
+
 }

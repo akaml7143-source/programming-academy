@@ -173,7 +173,7 @@ $source
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  'تعذّر تحديث المعاينة: $_error',
+                  academyEnglish.value ? 'Preview update failed: $_error' : 'تعذّر تحديث المعاينة: $_error',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 11, color: Colors.redAccent),
                 ),

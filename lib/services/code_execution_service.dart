@@ -45,7 +45,7 @@ CodeExecutionResult executeDartProgram(String source) {
       onPrint: capture,
     );
     final printed = output.toString().trimRight();
-    final returned = result == null ? '' : 'قيمة main(): $result';
+    final returned = result == null ? '' : academyEnglish.value ? 'main() returned: $result' : 'قيمة main(): $result';
     final combined = [printed, returned].where((part) => part.isNotEmpty).join('\n');
     return CodeExecutionResult(
       success: true,
