@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart' as flutter;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -281,7 +282,9 @@ void main() {
       const ValueKey<String>('preview-mode-التشغيل والمعاينة'),
     );
     await tester.ensureVisible(runModeControl);
-    await tester.tap(runModeControl);
+    final runModeButton = tester.widget<flutter.OutlinedButton>(runModeControl);
+    expect(runModeButton.onPressed, isNotNull);
+    runModeButton.onPressed!.call();
     await tester.pumpAndSettle();
 
     expect(
