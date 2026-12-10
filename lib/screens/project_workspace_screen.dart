@@ -1110,39 +1110,38 @@ class AcademyPreview extends StatelessWidget {
       bool selected,
       VoidCallback onPressed,
     ) {
-      return flutter.GestureDetector(
-        key: ValueKey<String>('preview-mode-$label'),
-        behavior: flutter.HitTestBehavior.opaque,
-        onTap: selected ? null : onPressed,
-        child: flutter.Container(
+      final key = ValueKey<String>('preview-mode-$label');
+      final child = flutter.Text(
+        academyUi(label),
+        style: const flutter.TextStyle(fontSize: 11),
+      );
+      if (selected) {
+        return flutter.FilledButton(
+          key: key,
+          onPressed: null,
+          style: flutter.FilledButton.styleFrom(
+            backgroundColor: const flutter.Color(0xFF087F5B),
+            foregroundColor: const flutter.Color(0xFFFFFFFF),
+            padding: const flutter.EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 8,
+            ),
+          ),
+          child: child,
+        );
+      }
+      return flutter.OutlinedButton(
+        key: key,
+        onPressed: onPressed,
+        style: flutter.OutlinedButton.styleFrom(
+          foregroundColor: const flutter.Color(0xFF40564D),
           padding: const flutter.EdgeInsets.symmetric(
             horizontal: 12,
             vertical: 8,
           ),
-          decoration: flutter.BoxDecoration(
-            color: selected
-                ? const flutter.Color(0xFF087F5B)
-                : const flutter.Color(0xFFF7FAF8),
-            borderRadius: flutter.BorderRadius.circular(18),
-            border: flutter.Border.all(
-              color: selected
-                  ? const flutter.Color(0xFF087F5B)
-                  : const flutter.Color(0xFFB7C7BE),
-            ),
-          ),
-          child: flutter.Text(
-            academyUi(label),
-            style: flutter.TextStyle(
-              fontSize: 11,
-              fontWeight: selected
-                  ? flutter.FontWeight.w600
-                  : flutter.FontWeight.normal,
-              color: selected
-                  ? const flutter.Color(0xFFFFFFFF)
-                  : const flutter.Color(0xFF40564D),
-            ),
-          ),
+          side: const flutter.BorderSide(color: flutter.Color(0xFFB7C7BE)),
         ),
+        child: child,
       );
     }
 
