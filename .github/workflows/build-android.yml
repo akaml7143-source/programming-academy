@@ -44,6 +44,26 @@ jobs:
           rm -rf lib test
           cp -R /tmp/academy-source/lib lib
           cp -R /tmp/academy-source/test test
+          python3 - <<'PY'
+          from pathlib import Path
+
+          mirror_lines = (
+              '    repositories {\\n'
+              '        // Prefer Google-hosted Maven Central mirrors to avoid transient HTTP 429 throttling.\\n'
+              '        maven { url = uri("https://maven-central-asia.storage-download.googleapis.com/maven2/") }\\n'
+              '        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }\\n'
+              '        google()'
+          )
+          marker = "    repositories {\\n        google()"
+
+          for filename in ("android/settings.gradle.kts", "android/build.gradle.kts"):
+              path = Path(filename)
+              source = path.read_text(encoding="utf-8")
+              if marker not in source:
+                  raise SystemExit(f"Could not find expected Gradle repositories block in {filename}")
+              path.write_text(source.replace(marker, mirror_lines, 1), encoding="utf-8")
+              print(f"Configured Maven Central mirror priority in {filename}")
+          PY
 
       - name: Set Android minimum SDK for embedded Python
         shell: bash
