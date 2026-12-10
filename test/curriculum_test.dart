@@ -4,9 +4,9 @@ import 'package:programming_academy/screens/visual_library_screen.dart';
 
 void main() {
 
-  test('The searchable visual library contains 31 unique offline diagrams', () {
-    expect(visualLibraryTopics, hasLength(31));
-    expect(visualLibraryTopics.map((topic) => topic.id).toSet(), hasLength(31));
+  test('The searchable visual library contains 56 unique offline diagrams', () {
+    expect(visualLibraryTopics, hasLength(56));
+    expect(visualLibraryTopics.map((topic) => topic.id).toSet(), hasLength(56));
     for (final topic in visualLibraryTopics) {
       expect(topic.titleEn, isNotEmpty, reason: topic.id);
       expect(topic.titleAr, isNotEmpty, reason: topic.id);

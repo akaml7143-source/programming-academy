@@ -11,6 +11,7 @@ class VisualTopic {
     required this.diagram,
     required this.code,
     required this.codeAr,
+    this.diagramSteps = const <String>[],
   });
 
   final String id;
@@ -22,6 +23,7 @@ class VisualTopic {
   final String diagram;
   final String code;
   final String codeAr;
+  final List<String> diagramSteps;
 }
 
 const List<VisualTopic> _visualTopics = [
@@ -367,6 +369,343 @@ const List<VisualTopic> _visualTopics = [
     codeAr: 'اقرأ البيانات المحلية واعمل دون اتصال ثم زامن عند توفر الشبكة.',
   ),
 
+  VisualTopic(
+    id: 'stack-structure',
+    category: 'الأساسيات',
+    titleEn: 'Stack data structure',
+    titleAr: 'بنية المكدس Stack',
+    explanationEn: 'A stack follows Last In, First Out. The most recently added item is removed first.',
+    explanationAr: 'يتبع المكدس مبدأ آخر عنصر يدخل هو أول عنصر يخرج، مثل رصّ الكتب فوق بعضها.',
+    diagram: 'custom',
+    diagramSteps: ['إضافة عنصر | Push', 'العنصر الأعلى | Top', 'إزالة الأعلى | Pop'],
+    code: 'stack = []\nstack.append("A")\nstack.append("B")\nprint(stack.pop())',
+    codeAr: 'أضف عنصرين إلى القائمة ثم أزل آخر عنصر أضيف إليها.',
+  ),
+  VisualTopic(
+    id: 'queue-structure',
+    category: 'الأساسيات',
+    titleEn: 'Queue data structure',
+    titleAr: 'بنية الطابور Queue',
+    explanationEn: 'A queue follows First In, First Out. The earliest item waits at the front.',
+    explanationAr: 'يتبع الطابور مبدأ أول عنصر يدخل هو أول عنصر يخرج، مثل الدور في طابور الانتظار.',
+    diagram: 'custom',
+    diagramSteps: ['دخول أولاً | Enqueue', 'مقدمة الطابور | Front', 'خروج أولاً | Dequeue'],
+    code: 'from collections import deque\nqueue = deque(["A", "B"])\nqueue.append("C")\nprint(queue.popleft())',
+    codeAr: 'أنشئ طابوراً وأضف إليه عنصراً ثم أخرج أول عنصر.',
+  ),
+  VisualTopic(
+    id: 'sets',
+    category: 'Python',
+    titleEn: 'Sets and unique values',
+    titleAr: 'المجموعات والقيم غير المكررة',
+    explanationEn: 'A set stores unique values and is useful when duplicates should be removed.',
+    explanationAr: 'تحتفظ المجموعة بالقيم غير المكررة، وتفيد عند إزالة التكرار من البيانات.',
+    diagram: 'custom',
+    diagramSteps: ['بيانات مكررة', 'تحويل إلى Set', 'قيم فريدة'],
+    code: 'numbers = [1, 2, 2, 3, 3]\nunique_numbers = set(numbers)\nprint(sorted(unique_numbers))',
+    codeAr: 'حوّل القائمة إلى مجموعة لإزالة التكرار ثم رتّب القيم واعرضها.',
+  ),
+  VisualTopic(
+    id: 'dictionaries',
+    category: 'Python',
+    titleEn: 'Dictionary key and value',
+    titleAr: 'القواميس والمفتاح والقيمة',
+    explanationEn: 'A dictionary stores values under unique keys so data can be found by name.',
+    explanationAr: 'يخزن القاموس القيم تحت مفاتيح، فتصل إلى المعلومة باسم المفتاح بدلاً من رقم الفهرس.',
+    diagram: 'custom',
+    diagramSteps: ['المفتاح | Key', 'القيمة | Value', 'استرجاع البيانات'],
+    code: 'student = {"name": "Ali", "score": 95}\nprint(student["name"])',
+    codeAr: 'أنشئ قاموس طالب يحتوي اسمه ودرجته ثم اقرأ قيمة الاسم.',
+  ),
+  VisualTopic(
+    id: 'binary-search',
+    category: 'الخوارزميات',
+    titleEn: 'Binary search',
+    titleAr: 'البحث الثنائي',
+    explanationEn: 'Binary search repeatedly halves a sorted search range to locate a value efficiently.',
+    explanationAr: 'يقسم البحث الثنائي نطاقاً مرتباً إلى نصفين في كل خطوة حتى يعثر على القيمة أو يثبت عدم وجودها.',
+    diagram: 'custom',
+    diagramSteps: ['نطاق مرتب', 'اختيار المنتصف', 'استبعاد نصف', 'تكرار حتى العثور'],
+    code: 'values = [2, 4, 6, 8, 10]\ntarget = 8\nleft, right = 0, len(values) - 1\nwhile left <= right:\n    middle = (left + right) // 2\n    if values[middle] == target:\n        print(middle)\n        break\n    if values[middle] < target:\n        left = middle + 1\n    else:\n        right = middle - 1',
+    codeAr: 'ابحث عن عنصر في قائمة مرتبة، وقلّص مجال البحث إلى النصف عند كل مقارنة.',
+  ),
+  VisualTopic(
+    id: 'big-o',
+    category: 'الخوارزميات',
+    titleEn: 'Algorithm growth and Big O',
+    titleAr: 'معدل نمو الخوارزمية Big O',
+    explanationEn: 'Big O describes how work grows as input size increases. It helps compare approaches.',
+    explanationAr: 'يصف Big O كيف يزداد وقت أو حجم العمل مع زيادة المدخلات، ويساعد على مقارنة الحلول.',
+    diagram: 'custom',
+    diagramSteps: ['حجم المدخلات', 'عدد العمليات', 'مقارنة النمو', 'اختيار أنسب حل'],
+    code: 'for item in values:       # O(n)\n    print(item)\n\nfor left in values:       # O(n²)\n    for right in values:\n        print(left, right)',
+    codeAr: 'الحلقة الواحدة تمر على العناصر مرة، والحلقتان المتداخلتان قد تنفذان عدداً أكبر من العمليات.',
+  ),
+  VisualTopic(
+    id: 'recursion',
+    category: 'الخوارزميات',
+    titleEn: 'Recursion and the base case',
+    titleAr: 'الاستدعاء الذاتي والحالة الأساسية',
+    explanationEn: 'A recursive function calls itself with a smaller problem and must have a base case.',
+    explanationAr: 'تستدعي الدالة نفسها بمشكلة أصغر، وتحتاج إلى حالة أساسية توقف الاستدعاءات.',
+    diagram: 'custom',
+    diagramSteps: ['مشكلة أكبر', 'تصغير المشكلة', 'حالة أساسية', 'عودة النتائج'],
+    code: 'def factorial(number):\n    if number <= 1:\n        return 1\n    return number * factorial(number - 1)\n\nprint(factorial(5))',
+    codeAr: 'احسب المضروب بالاستدعاء الذاتي، وتوقف عندما يصل العدد إلى واحد أو أقل.',
+  ),
+  VisualTopic(
+    id: 'exceptions',
+    category: 'Python',
+    titleEn: 'Exceptions and error handling',
+    titleAr: 'الاستثناءات ومعالجة الأخطاء',
+    explanationEn: 'try and except handle expected runtime problems without hiding every failure.',
+    explanationAr: 'تتيح try وexcept معالجة أخطاء متوقعة مثل إدخال نص بدلاً من رقم، مع إبقاء البرنامج واضحاً.',
+    diagram: 'custom',
+    diagramSteps: ['تنفيذ آمن | Try', 'حدث خطأ', 'معالجة | Except', 'متابعة واضحة'],
+    code: 'try:\n    age = int(input("Age: "))\n    print(age)\nexcept ValueError:\n    print("Enter a whole number.")',
+    codeAr: 'حاول تحويل المدخل إلى عدد صحيح، واعرض رسالة مفهومة إذا كان الإدخال غير صالح.',
+  ),
+  VisualTopic(
+    id: 'inheritance',
+    category: 'Python',
+    titleEn: 'Object-oriented inheritance',
+    titleAr: 'الوراثة في البرمجة كائنية التوجه',
+    explanationEn: 'A child class can reuse and extend behavior from a parent class.',
+    explanationAr: 'يسمح الوراثة لصنف فرعي بإعادة استخدام خصائص وسلوك الصنف الأساسي وتوسيعها.',
+    diagram: 'custom',
+    diagramSteps: ['الصنف الأساسي', 'وراثة السلوك', 'الصنف الفرعي', 'تخصيص إضافي'],
+    code: 'class Animal:\n    def speak(self):\n        return "Sound"\n\nclass Dog(Animal):\n    def speak(self):\n        return "Woof"\n\nprint(Dog().speak())',
+    codeAr: 'أنشئ صنفاً عاماً ثم صنفاً فرعياً يعيد تعريف الدالة بسلوك مناسب.',
+  ),
+  VisualTopic(
+    id: 'encapsulation',
+    category: 'Python',
+    titleEn: 'Encapsulation and clear interfaces',
+    titleAr: 'التغليف والواجهات الواضحة',
+    explanationEn: 'Encapsulation keeps internal details behind a small, controlled public interface.',
+    explanationAr: 'يجمع التغليف تفاصيل الكائن الداخلية خلف واجهة محددة حتى لا تتغير البيانات عشوائياً.',
+    diagram: 'custom',
+    diagramSteps: ['بيانات داخلية', 'واجهة عامة', 'تحقق من القيمة', 'نتيجة مضبوطة'],
+    code: 'class Wallet:\n    def __init__(self):\n        self._balance = 0\n\n    def deposit(self, amount):\n        if amount > 0:\n            self._balance += amount\n\n    def balance(self):\n        return self._balance',
+    codeAr: 'اجعل الوصول إلى الرصيد عبر دوال واضحة تتحقق من صحة العملية قبل تعديل القيمة.',
+  ),
+  VisualTopic(
+    id: 'composition',
+    category: 'الاحتراف',
+    titleEn: 'Composition between objects',
+    titleAr: 'تركيب الكائنات Composition',
+    explanationEn: 'Composition builds a larger object by combining smaller objects with focused roles.',
+    explanationAr: 'يبني التركيب كائناً أكبر من أجزاء أصغر، لكل جزء مسؤولية واضحة يمكن إعادة استخدامها.',
+    diagram: 'custom',
+    diagramSteps: ['كائن رئيسي', 'جزء أول', 'جزء ثانٍ', 'نظام متكامل'],
+    code: 'class Battery:\n    def charge(self):\n        return "Ready"\n\nclass Phone:\n    def __init__(self):\n        self.battery = Battery()\n\nphone = Phone()\nprint(phone.battery.charge())',
+    codeAr: 'يحتوي الهاتف على كائن بطارية ويستفيد من سلوكه بدلاً من جمع المسؤوليات في صنف واحد.',
+  ),
+  VisualTopic(
+    id: 'async-await',
+    category: 'Dart',
+    titleEn: 'Async and await flow',
+    titleAr: 'تسلسل async و await',
+    explanationEn: 'await pauses the current async function until a Future completes, then continues.',
+    explanationAr: 'تنتظر await اكتمال Future داخل دالة async ثم تتابع تنفيذ الخطوات التالية.',
+    diagram: 'custom',
+    diagramSteps: ['بدء الطلب', 'انتظار Future', 'استلام النتيجة', 'تحديث الواجهة'],
+    code: 'Future<String> loadName() async {\n  await Future<void>.delayed(const Duration(seconds: 1));\n  return "Learner";\n}\n\nvoid main() async {\n  print(await loadName());\n}',
+    codeAr: 'أعد قيمة لاحقاً من دالة غير متزامنة ثم انتظرها قبل طباعة الناتج.',
+  ),
+  VisualTopic(
+    id: 'flutter-layout',
+    category: 'Flutter',
+    titleEn: 'Flutter layout building blocks',
+    titleAr: 'لبنات تخطيط الواجهة في Flutter',
+    explanationEn: 'Row, Column, Expanded, and Padding combine to arrange content across screen sizes.',
+    explanationAr: 'تتعاون Row وColumn وExpanded وPadding لترتيب عناصر الواجهة بحسب المساحة المتاحة.',
+    diagram: 'custom',
+    diagramSteps: ['صف أفقي | Row', 'عمود | Column', 'توزيع المساحة', 'حشوات مناسبة'],
+    code: 'Row(\n  children: [\n    Expanded(child: Text("Title")),\n    const Icon(Icons.star),\n  ],\n)',
+    codeAr: 'استخدم Expanded حتى يأخذ النص المساحة المتبقية بجانب الأيقونة دون تجاوز العرض.',
+  ),
+  VisualTopic(
+    id: 'flutter-state-management',
+    category: 'Flutter',
+    titleEn: 'State management cycle',
+    titleAr: 'دورة إدارة الحالة',
+    explanationEn: 'A user action updates state, the state holder notifies the UI, and dependent widgets rebuild.',
+    explanationAr: 'يحدّث تفاعل المستخدم الحالة، ثم يصل التغيير إلى الواجهة فتُعاد العناصر المعتمدة على القيمة.',
+    diagram: 'custom',
+    diagramSteps: ['تفاعل المستخدم', 'تحديث الحالة', 'إشعار الواجهة', 'إعادة البناء'],
+    code: 'setState(() {\n  counter += 1;\n});',
+    codeAr: 'حدّث الحالة داخل setState حتى يعيد Flutter بناء الواجهة بالقيمة الجديدة.',
+  ),
+  VisualTopic(
+    id: 'flutter-navigation',
+    category: 'Flutter',
+    titleEn: 'Navigation and routes',
+    titleAr: 'التنقل والمسارات بين الشاشات',
+    explanationEn: 'A route represents a screen. Push opens a new route and pop returns to the previous one.',
+    explanationAr: 'يمثل Route شاشة، ويفتح push شاشة جديدة، بينما يعيد pop المستخدم إلى الشاشة السابقة.',
+    diagram: 'custom',
+    diagramSteps: ['شاشة رئيسية', 'فتح التفاصيل', 'عرض المسار الجديد', 'الرجوع'],
+    code: 'Navigator.of(context).push(\n  MaterialPageRoute<void>(\n    builder: (_) => const DetailsScreen(),\n  ),\n);',
+    codeAr: 'افتح شاشة التفاصيل باستخدام MaterialPageRoute ثم استخدم pop للعودة.',
+  ),
+  VisualTopic(
+    id: 'http-lifecycle',
+    category: 'الويب',
+    titleEn: 'HTTP request lifecycle',
+    titleAr: 'دورة طلب HTTP',
+    explanationEn: 'A client sends a method and URL, a server processes the request, and a status with data returns.',
+    explanationAr: 'يرسل العميل طريقة الطلب والعنوان، ويعالج الخادم الطلب ثم يعيد حالة واستجابة.',
+    diagram: 'custom',
+    diagramSteps: ['Client', 'Request', 'Server', 'Status + Response'],
+    code: 'GET /api/courses\nAccept: application/json\n\nHTTP/1.1 200 OK',
+    codeAr: 'يوضح المثال طلب قراءة موارد ثم حالة نجاح الاستجابة.',
+  ),
+  VisualTopic(
+    id: 'rest-api',
+    category: 'قواعد البيانات',
+    titleEn: 'REST API resources',
+    titleAr: 'موارد واجهة REST API',
+    explanationEn: 'REST APIs expose resources through URLs and use HTTP methods for common operations.',
+    explanationAr: 'تعرض REST API الموارد عبر عناوين واضحة وتستخدم طرق HTTP لقراءة البيانات أو إنشائها أو تعديلها أو حذفها.',
+    diagram: 'custom',
+    diagramSteps: ['GET قراءة', 'POST إنشاء', 'PUT تعديل', 'DELETE حذف'],
+    code: 'GET    /api/lessons\nPOST   /api/lessons\nPUT    /api/lessons/7\nDELETE /api/lessons/7',
+    codeAr: 'تختلف طريقة الطلب بحسب العملية المطلوبة على المورد.',
+  ),
+  VisualTopic(
+    id: 'json-structure',
+    category: 'قواعد البيانات',
+    titleEn: 'JSON data structure',
+    titleAr: 'هيكل البيانات بصيغة JSON',
+    explanationEn: 'JSON represents structured data using objects, arrays, strings, numbers, booleans, and null.',
+    explanationAr: 'تمثل JSON البيانات المنظمة باستخدام الكائنات والمصفوفات والنصوص والأرقام والقيم المنطقية وnull.',
+    diagram: 'custom',
+    diagramSteps: ['Object', 'Key + Value', 'Array', 'Nested data'],
+    code: '{\n  "name": "Ali",\n  "scores": [90, 95],\n  "active": true\n}',
+    codeAr: 'يجمع الكائن اسماً وقائمة درجات وحالة منطقية ضمن بنية واحدة.',
+  ),
+  VisualTopic(
+    id: 'db-normalization',
+    category: 'قواعد البيانات',
+    titleEn: 'Database normalization',
+    titleAr: 'تطبيع قاعدة البيانات',
+    explanationEn: 'Normalization separates related facts into tables to reduce unnecessary duplication.',
+    explanationAr: 'يفصل التطبيع المعلومات المرتبطة إلى جداول مناسبة لتقليل تكرار البيانات وتسهيل تحديثها.',
+    diagram: 'custom',
+    diagramSteps: ['بيانات متداخلة', 'تحديد العلاقات', 'فصل الجداول', 'ربط بالمفاتيح'],
+    code: 'students(id, name)\ncourses(id, title)\nenrollments(student_id, course_id)',
+    codeAr: 'افصل الطالب والمقرر والتسجيل في جداول مرتبطة بمعرفات واضحة.',
+  ),
+  VisualTopic(
+    id: 'db-indexes',
+    category: 'قواعد البيانات',
+    titleEn: 'Database indexes',
+    titleAr: 'فهارس قواعد البيانات',
+    explanationEn: 'An index can speed up lookups on selected columns, with extra storage and update cost.',
+    explanationAr: 'قد يسرّع الفهرس البحث في أعمدة مختارة، لكنه يحتاج مساحة إضافية ويزيد كلفة التحديث.',
+    diagram: 'custom',
+    diagramSteps: ['جدول البيانات', 'إنشاء فهرس', 'بحث أسرع', 'كلفة تخزين وتحديث'],
+    code: 'CREATE INDEX idx_students_name\nON students(name);',
+    codeAr: 'أنشئ فهرساً على عمود الاسم لتحسين استعلامات البحث المناسبة.',
+  ),
+  VisualTopic(
+    id: 'db-transactions',
+    category: 'قواعد البيانات',
+    titleEn: 'Database transactions',
+    titleAr: 'المعاملات في قواعد البيانات',
+    explanationEn: 'A transaction groups related changes so they can complete together or roll back safely.',
+    explanationAr: 'تجمع المعاملة تغييرات مترابطة حتى تنجح معاً أو يتم التراجع عنها عند فشل العملية.',
+    diagram: 'custom',
+    diagramSteps: ['BEGIN', 'تغييرات مترابطة', 'COMMIT نجاح', 'ROLLBACK عند الفشل'],
+    code: 'BEGIN;\nUPDATE accounts SET balance = balance - 10 WHERE id = 1;\nUPDATE accounts SET balance = balance + 10 WHERE id = 2;\nCOMMIT;',
+    codeAr: 'اجمع التعديلين في معاملة واحدة حتى لا ينفصل أحدهما عن الآخر.',
+  ),
+  VisualTopic(
+    id: 'input-validation',
+    category: 'الأمان',
+    titleEn: 'Input validation',
+    titleAr: 'التحقق من مدخلات المستخدم',
+    explanationEn: 'Validate type, range, and format at the boundary before using submitted data.',
+    explanationAr: 'افحص نوع المدخل ومداه وصيغته عند استلامه قبل استخدامه أو حفظه.',
+    diagram: 'custom',
+    diagramSteps: ['استلام المدخل', 'فحص النوع', 'فحص الحدود', 'قبول أو رفض'],
+    code: 'def valid_age(value):\n    return isinstance(value, int) and 0 <= value <= 120\n\nprint(valid_age(25))',
+    codeAr: 'تحقق من أن العمر عدد صحيح ضمن مجال محدد قبل قبول القيمة.',
+  ),
+  VisualTopic(
+    id: 'password-storage',
+    category: 'الأمان',
+    titleEn: 'Safer password storage',
+    titleAr: 'تخزين كلمات المرور بصورة آمنة',
+    explanationEn: 'Applications should store password verifiers using purpose-built password hashing, not plain text.',
+    explanationAr: 'ينبغي تخزين مُتحقّق كلمة المرور باستخدام خوارزميات مخصصة ومكلفة، وليس حفظ كلمة المرور كنص مكشوف.',
+    diagram: 'custom',
+    diagramSteps: ['كلمة مرور', 'ملح فريد', 'تجزئة مخصصة', 'مقارنة آمنة'],
+    code: 'Never store: password = "plain text"\nUse a password-hashing function from a trusted security library.',
+    codeAr: 'لا تحفظ كلمة المرور كما هي؛ استخدم مكتبة موثوقة مخصصة لتجزئة كلمات المرور.',
+  ),
+  VisualTopic(
+    id: 'code-review',
+    category: 'الاحتراف',
+    titleEn: 'Code review workflow',
+    titleAr: 'مراحل مراجعة الكود',
+    explanationEn: 'Review checks correctness, readability, tests, security boundaries, and maintainability before merging.',
+    explanationAr: 'تفحص المراجعة صحة الحل ووضوحه واختباراته وحدوده الأمنية وسهولة صيانته قبل الدمج.',
+    diagram: 'custom',
+    diagramSteps: ['تغيير صغير', 'مراجعة الفكرة', 'فحص الاختبارات', 'ملاحظات', 'دمج'],
+    code: 'git diff\nflutter analyze\nflutter test\ngit status',
+    codeAr: 'راجع الفرق، وافحص التحليل، وشغّل الاختبارات، ثم تحقق من حالة الملفات.',
+  ),
+  VisualTopic(
+    id: 'release-checklist',
+    category: 'الاحتراف',
+    titleEn: 'Release readiness checklist',
+    titleAr: 'قائمة التحقق قبل إصدار التطبيق',
+    explanationEn: 'A release should pass analysis, tests, permission review, version checks, and installation testing.',
+    explanationAr: 'يحتاج الإصدار إلى اجتياز التحليل والاختبارات ومراجعة الصلاحيات ورقم النسخة وتجربة التثبيت.',
+    diagram: 'custom',
+    diagramSteps: ['تحليل الكود', 'تشغيل الاختبارات', 'مراجعة الصلاحيات', 'تجربة التثبيت', 'تسليم الإصدار'],
+    code: 'flutter analyze\nflutter test\nflutter build apk --release',
+    codeAr: 'افحص الكود وشغّل الاختبارات ثم ابنِ نسخة الإصدار بعد التأكد من إعداداتها.',
+  ),
+  VisualTopic(
+    id: 'cache-strategy',
+    category: 'التطبيقات',
+    titleEn: 'Local cache strategy',
+    titleAr: 'استراتيجية التخزين المؤقت المحلي',
+    explanationEn: 'A cache keeps frequently used data nearby and needs clear freshness and invalidation rules.',
+    explanationAr: 'يحتفظ التخزين المؤقت بالبيانات كثيرة الاستخدام بالقرب من التطبيق، ويحتاج قواعد واضحة لتحديثها وإبطال القديم منها.',
+    diagram: 'custom',
+    diagramSteps: ['طلب البيانات', 'فحص الذاكرة المحلية', 'استخدام المخزون', 'تحديث عند الحاجة'],
+    code: 'cached = cache.get("courses")\nif cached is not None:\n    show(cached)\nelse:\n    load_and_store_courses()',
+    codeAr: 'افحص وجود نسخة محلية قبل طلب البيانات من مصدر آخر.',
+  ),
+  VisualTopic(
+    id: 'offline-sync',
+    category: 'التطبيقات',
+    titleEn: 'Offline changes and synchronization',
+    titleAr: 'التغييرات دون إنترنت والمزامنة',
+    explanationEn: 'An offline-first app records local changes and reconciles them when connectivity returns.',
+    explanationAr: 'يسجل التطبيق تغييرات المستخدم محلياً ثم يزامنها عند عودة الاتصال مع معالجة التعارضات المحتملة.',
+    diagram: 'custom',
+    diagramSteps: ['تعديل محلي', 'قائمة انتظار', 'عودة الاتصال', 'مزامنة', 'حل التعارض'],
+    code: 'saveLocally(change)\nqueueForSync(change)\nif connectionAvailable:\n    syncPendingChanges()',
+    codeAr: 'احفظ التغيير على الجهاز وضعه في قائمة للمزامنة عند توفر الاتصال.',
+  ),
+  VisualTopic(
+    id: 'software-lifecycle',
+    category: 'الاحتراف',
+    titleEn: 'Software development lifecycle',
+    titleAr: 'دورة حياة تطوير البرمجيات',
+    explanationEn: 'Software evolves through discovery, planning, design, implementation, verification, release, and maintenance.',
+    explanationAr: 'يمر تطوير البرمجيات بفهم المشكلة والتخطيط والتصميم والتنفيذ والتحقق والإصدار والصيانة.',
+    diagram: 'custom',
+    diagramSteps: ['اكتشاف المشكلة', 'تخطيط', 'تصميم', 'تنفيذ', 'اختبار وصيانة'],
+    code: 'DISCOVER → PLAN → DESIGN → BUILD → VERIFY → IMPROVE',
+    codeAr: 'قسّم التطوير إلى مراحل يمكن مراجعتها وتحسينها باستمرار.',
+  ),
+
 ];
 
 final List<VisualTopic> visualLibraryTopics = List<VisualTopic>.unmodifiable(_visualTopics);
@@ -393,7 +732,10 @@ class _VisualLibraryScreenState extends State<VisualLibraryScreen> {
       final textMatches = normalizedQuery.isEmpty ||
           topic.titleAr.toLowerCase().contains(normalizedQuery) ||
           topic.titleEn.toLowerCase().contains(normalizedQuery) ||
-          topic.explanationAr.toLowerCase().contains(normalizedQuery);
+          topic.explanationAr.toLowerCase().contains(normalizedQuery) ||
+          topic.explanationEn.toLowerCase().contains(normalizedQuery) ||
+          topic.code.toLowerCase().contains(normalizedQuery) ||
+          topic.category.toLowerCase().contains(normalizedQuery);
       return categoryMatches && textMatches;
     }).toList(growable: false);
 
@@ -512,7 +854,7 @@ class _VisualTopicCard extends StatelessWidget {
               Container(
                 height: 126,
                 decoration: BoxDecoration(color: const Color(0xFFF0F7F3), borderRadius: BorderRadius.circular(15)),
-                child: FittedBox(fit: BoxFit.scaleDown, child: _DiagramPreview(type: topic.diagram)),
+                child: FittedBox(fit: BoxFit.scaleDown, child: _DiagramPreview(type: topic.diagram, labels: topic.diagramSteps)),
               ),
               const SizedBox(height: 12),
               Text(topic.category, style: const TextStyle(color: Color(0xFF087F5B), fontSize: 11, fontWeight: FontWeight.bold)),
@@ -570,7 +912,7 @@ class VisualTopicDetailsScreen extends StatelessWidget {
                           constraints: const BoxConstraints(minHeight: 190),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(color: const Color(0xFFF0F7F3), borderRadius: BorderRadius.circular(18)),
-                          child: _DiagramPreview(type: topic.diagram, large: true),
+                          child: _DiagramPreview(type: topic.diagram, large: true, labels: topic.diagramSteps),
                         ),
                       ],
                     ),
@@ -622,10 +964,11 @@ class VisualTopicDetailsScreen extends StatelessWidget {
 }
 
 class _DiagramPreview extends StatelessWidget {
-  const _DiagramPreview({required this.type, this.large = false});
+  const _DiagramPreview({required this.type, this.large = false, this.labels = const <String>[]});
 
   final String type;
   final bool large;
+  final List<String> labels;
 
   @override
   Widget build(BuildContext context) {
@@ -859,6 +1202,28 @@ class _DiagramPreview extends StatelessWidget {
           node('اختبار', Icons.bug_report, const Color(0xFF087F5B)), arrow(),
           node('تطبيق', Icons.rocket_launch, const Color(0xFFB7791F)),
         ]));
+      case 'custom':
+        const palette = <Color>[
+          Color(0xFF2378A5),
+          Color(0xFF087F5B),
+          Color(0xFF8A55B5),
+          Color(0xFFB7791F),
+          Color(0xFFB34E42),
+        ];
+        return Center(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6 * scale,
+            runSpacing: 8 * scale,
+            children: [
+              for (var index = 0; index < labels.length; index++) ...[
+                if (index > 0) arrow(),
+                labelBox(labels[index], palette[index % palette.length]),
+              ],
+            ],
+          ),
+        );
       default:
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8 * scale, runSpacing: 8, children: [
           node('فكرة', Icons.lightbulb_outline, const Color(0xFFB7791F)), arrow(),

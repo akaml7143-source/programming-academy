@@ -196,6 +196,6 @@ void main() {
     expect(find.textContaining('الإجابة الصحيحة: تخزين قيمة.'), findsOneWidget);
     await tester.tap(find.text('السؤال التالي'));
     await tester.pumpAndSettle();
-    expect(find.text('2/12'), findsOneWidget);
+    expect(find.text('2/30'), findsOneWidget);
   });
 }
