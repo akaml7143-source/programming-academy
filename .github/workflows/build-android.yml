@@ -47,14 +47,15 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
+          newline = chr(10)
+          marker = "    repositories {" + newline + "        google()"
           mirror_lines = (
-              '    repositories {\\n'
-              '        // Prefer Google-hosted Maven Central mirrors to avoid transient HTTP 429 throttling.\\n'
-              '        maven { url = uri("https://maven-central-asia.storage-download.googleapis.com/maven2/") }\\n'
-              '        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }\\n'
-              '        google()'
+              "    repositories {" + newline
+              + "        // Prefer Google-hosted Maven Central mirrors to avoid transient HTTP 429 throttling." + newline
+              + "        maven { url = uri(\"https://maven-central-asia.storage-download.googleapis.com/maven2/\") }" + newline
+              + "        maven { url = uri(\"https://maven-central.storage-download.googleapis.com/maven2/\") }" + newline
+              + "        google()"
           )
-          marker = "    repositories {\\n        google()"
 
           for filename in ("android/settings.gradle.kts", "android/build.gradle.kts"):
               path = Path(filename)
