@@ -188,6 +188,8 @@ button {
         : _files.keys.first;
     _console = '';
     _showFlutter = false;
+    _pythonUiPreview = null;
+    _showPythonUiPreview = false;
   }
 
   Future<void> _persist() async {
@@ -383,6 +385,56 @@ button {
     await _saveCurrent();
   }
 
+  Future<void> _insertPythonUiTemplate() async {
+    if (!_selectedFile.toLowerCase().endsWith('.py')) {
+      _message('اختر ملف Python أولاً.');
+      return;
+    }
+    if (_controller.text.trim().isNotEmpty) {
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const AcademyUiText('استبدال كود Python؟'),
+          content: const AcademyUiText('الملف يحتوي على كود. هل تريد استبداله بقالب واجهة Python؟'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const AcademyUiText('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const AcademyUiText('استبدال'),
+            ),
+          ],
+        ),
+      );
+      if (replace != true || !mounted) return;
+    }
+    const template = '''screen = ui_app(
+    "Kivo",
+    ui_column(
+        ui_text("Welcome to Kivo", size=26, bold=True),
+        ui_text("Sign in to continue"),
+        ui_input("Email address", "name@example.com"),
+        ui_input("Password", "Enter your password"),
+        ui_button("Create Account"),
+        ui_button("Log In", variant="outlined"),
+    ),
+    direction="ltr",
+)
+''';
+    _controller.value = TextEditingValue(
+      text: template,
+      selection: TextSelection.collapsed(offset: template.length),
+    );
+    setState(() {
+      _pythonUiPreview = null;
+      _showPythonUiPreview = false;
+      _showSourceInPhone = true;
+    });
+    await _saveCurrent();
+  }
+
   Future<void> _addUniversalPreviewTemplate() async {
     const path = 'app.preview.json';
     const template = '''{
@@ -536,6 +588,8 @@ class AcademyPreview extends StatelessWidget {
           setState(() {
             _pythonInputRequest = event['request_id'] as String?;
             _pythonPrompt = (event['prompt'] ?? '').toString();
+            _showPythonUiPreview = false;
+            _showSourceInPhone = false;
           });
         }
         break;
@@ -1063,7 +1117,7 @@ class AcademyPreview extends StatelessWidget {
           ),
           ChoiceChip(
             label: Text(academyUi('التشغيل والمعاينة')),
-            selected: !_showSourceInPhone,
+            selected: !_showSourceInPhone && !_showPythonUiPreview,
             onSelected: (_) => setState(() {
               _showSourceInPhone = false;
               _showPythonUiPreview = false;
@@ -1332,8 +1386,6 @@ class AcademyPreview extends StatelessWidget {
       );
     }
     return _sourcePreview();
-
-    final document = _webDocument();
   }
 
   @override
@@ -1400,6 +1452,8 @@ class AcademyPreview extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     OutlinedButton.icon(onPressed: _addFlutterTemplate, icon: const Icon(Icons.phone_android), label: const AcademyUiText('قالب Flutter')),
+                    if (_selectedFile.toLowerCase().endsWith('.py'))
+                      OutlinedButton.icon(onPressed: _insertPythonUiTemplate, icon: const Icon(Icons.phone_android_outlined), label: const AcademyUiText('قالب واجهة Python')),
                     OutlinedButton.icon(onPressed: _addUniversalPreviewTemplate, icon: const Icon(Icons.dashboard_customize_outlined), label: const AcademyUiText('قالب واجهة موحد')),
                     OutlinedButton.icon(onPressed: _deleteFile, icon: const Icon(Icons.delete_outline), label: const AcademyUiText('حذف الملف')),
                   ],
