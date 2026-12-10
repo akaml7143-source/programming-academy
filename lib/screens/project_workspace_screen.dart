@@ -1289,7 +1289,6 @@ class AcademyPreview extends StatelessWidget {
         footer: academyUi('مشغّل Python التعليمي'),
         child: Column(
           children: [
-            _phonePreviewModeBar(),
             Expanded(
               child: _showSourceInPhone
                   ? _phoneSourceBody()
