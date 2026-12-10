@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/academy_locale.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -49,8 +50,7 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
             final url = request.url;
             // Keep the preview inside the app; block top-level external navigation.
             if (url.startsWith('about:') ||
-                url.startsWith('data:') ||
-                url.startsWith('file:')) {
+                url.startsWith('data:')) {
               return NavigationDecision.navigate;
             }
             return NavigationDecision.prevent;
@@ -101,7 +101,19 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
       r'<\s*(?:!doctype\s+html|html)(?:\s|>)',
       caseSensitive: false,
     ).hasMatch(trimmed);
-    if (isFullDocument) return source;
+    const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\'">';
+    if (isFullDocument) {
+      if (RegExp(r'<head\b[^>]*>', caseSensitive: false).hasMatch(source)) {
+        return source.replaceFirstMapped(
+          RegExp(r'<head\b[^>]*>', caseSensitive: false),
+          (match) => '${match.group(0)}$policy',
+        );
+      }
+      return source.replaceFirstMapped(
+        RegExp(r'<html\b[^>]*>', caseSensitive: false),
+        (match) => '${match.group(0)}<head>$policy</head>',
+      );
+    }
 
     return '''
 <!doctype html>
@@ -109,6 +121,7 @@ class _LiveWebPreviewState extends State<LiveWebPreview> {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  $policy
   <style>
     * { box-sizing: border-box; }
     html, body { min-height: 100%; }
@@ -160,7 +173,7 @@ $source
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  'تعذّر تحديث المعاينة: $_error',
+                  academyEnglish.value ? 'Preview update failed: $_error' : 'تعذّر تحديث المعاينة: $_error',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 11, color: Colors.redAccent),
                 ),
@@ -168,6 +181,62 @@ $source
             ),
           ),
       ],
+    );
+  }
+}
+
+
+/// Lightweight markup renderer used by widget-test fallback previews.
+/// Production HTML/CSS/JavaScript preview remains backed by Android WebView.
+class SafeHtmlPreview extends StatelessWidget {
+  const SafeHtmlPreview({super.key, required this.source});
+  final String source;
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = RegExp(
+      r'<(h1|h2|h3|p|button|li)\b[^>]*>(.*?)</\1\s*>|<br\s*/?>',
+      caseSensitive: false,
+      dotAll: true,
+    ).allMatches(source);
+    final children = <Widget>[];
+    for (final match in matches) {
+      final tag = (match.group(1) ?? 'br').toLowerCase();
+      final value = (match.group(2) ?? '')
+          .replaceAll(RegExp(r'<[^>]*>'), '')
+          .replaceAll('&amp;', '&').replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>').replaceAll('&quot;', '"')
+          .replaceAll('&#39;', "'");
+      if (tag == 'br') {
+        children.add(const SizedBox(height: 8));
+      } else if (tag == 'button') {
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: FilledButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(academyEnglish.value ? 'Tapped: $value' : 'تم الضغط على: $value')),
+            ),
+            child: Text(value.isEmpty ? (academyEnglish.value ? 'Button' : 'زر') : value),
+          ),
+        ));
+      } else {
+        final style = tag == 'h1'
+            ? const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF173B30))
+            : tag == 'h2' || tag == 'h3'
+                ? const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF087F5B))
+                : const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF52645C));
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(value, style: style),
+        ));
+      }
+    }
+    if (children.isEmpty && source.trim().isNotEmpty) {
+      children.add(SelectableText(source, textDirection: TextDirection.ltr));
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
   }
 }

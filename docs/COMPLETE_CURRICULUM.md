@@ -1,6 +1,6 @@
 # Complete Learning Roadmap | خارطة المنهج الكامل
 
-> Status: curriculum blueprint. The installed app currently contains starter lessons and a first visual library; the full lesson catalogue below is planned for gradual implementation and verification.
+> Status: staged curriculum. The app currently includes 64 bilingual lessons across eight learning paths. The remaining topics and advanced projects below are still a roadmap and will be added in reviewed batches.
 
 > الحالة: هذه خارطة المنهج المعتمدة للتوسّع. يحتوي التطبيق حالياً على دروس تأسيسية ومكتبة مرئية أولية، وسيُضاف المحتوى الكامل على دفعات مع اختبار كل دفعة.
 
@@ -202,7 +202,7 @@ A stage is not complete merely because its pages were opened. It is complete whe
 
 ## Implementation status | حالة التنفيذ
 
-- Implemented now: eight starter learning paths, starter lessons, local lesson progress, glossary, code draft saving, Python/Dart/HTML templates, and the first ten visual diagrams.
-- Implemented now بالعربية: ثمانية مسارات تأسيسية، ودروس أولية، وحفظ تقدم الدروس محلياً، وقاموس مصطلحات، وحفظ مسودات الأكواد، وقوالب Python وDart وHTML، وأول عشرة مخططات مرئية.
-- Still planned: complete lesson catalogue, real isolated code execution, richer project workbench, review scheduler, bookmarks/notes, cloud sync, and complete release training.
-- ما زال مخططاً: استكمال مكتبة الدروس، وتشغيل الكود داخل بيئة معزولة حقيقية، وورشة مشاريع أوسع، وجدولة المراجعة، والعلامات المرجعية والملاحظات، والمزامنة السحابية، والتدريب الكامل على النشر.
+- Implemented now: eight learning paths, 64 bilingual lessons, saved local progress, searchable bilingual glossary, multi-file code workspace, progressive lesson-code walkthrough, restricted Python and Dart interpreters, live WebView preview for web code, an experimental Flutter preview, and 59 locally rendered offline diagrams.
+- المنفذ حالياً: ثمانية مسارات، و64 درساً ثنائي اللغة، وحفظ التقدم محلياً، وقاموس ثنائي اللغة قابل للبحث، ومساحة عمل متعددة الملفات، وشرح الكود خطوة بخطوة، ومفسرا Python وDart محدودان، ومعاينة WebView حية لكود الويب، ومعاينة Flutter تجريبية، و59 مخططاً مرئياً محلياً يعمل دون إنترنت.
+- Still planned: expanding the lesson catalogue beyond this substantial batch, full language SDK/emulator compatibility, deeper hands-on capstone projects, spaced-review scheduling, cloud backup/synchronization, and complete device-based release verification.
+- ما زال ضمن التطوير: إضافة دروس أكثر من هذه الدفعة الموسعة، ودعم أدوات التشغيل الكاملة للغات ومحاكي Flutter شامل، ومشاريع تخرج تطبيقية أعمق، وجدولة مراجعة متباعدة، ونسخ احتياطي ومزامنة سحابية، والتحقق النهائي على الأجهزة الفعلية.

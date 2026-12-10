@@ -9,14 +9,19 @@ An Arabic-first bilingual learning application for studying programming from beg
 - Flutter application with an emerald Material 3 interface.
 - Responsive layouts designed for phones and tablets.
 - Eight learning paths: foundations, Python, Dart, Flutter, web, databases/backend, AI, and software engineering.
-- Starter lessons with bilingual explanations, code examples, expected output, exercises, and quizzes.
+- 64 bilingual lessons across eight learning paths, with examples, expected output, exercises, and quizzes.
 - Local lesson progress saved on the device.
-- English-to-Arabic programming glossary.
-- Code-writing workspace with copy support.
-- Illustrated visual library with 10 diagrams covering programming basics, web, Flutter, app architecture, Git, and release workflow.
-- Code practice workspace with Python, Dart, and HTML starter templates plus locally saved drafts.
+- Searchable bilingual glossary with 68 English/Arabic terms.
+- Guided lesson code walkthroughs with previous/next/restart controls and progressive preview.
+- Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, and local project storage.
+- Phone-framed live HTML/CSS/JavaScript/ES-module rendering; HTML, CSS, and JS edits are composed into one rendered page.
+- Automatic Flutter widget preview for supported `StatelessWidget`/`StatefulWidget` examples through a restricted evaluator; this is not a full iOS/Android emulator.
+- A language-neutral `app.preview.json` UI contract that renders interactive mobile mockups independently of the implementation language.
+- A small safe Python UI toolkit (`ui_app`, `ui_column`, `ui_text`, `ui_button`, `ui_input`, `ui_card`) that sends a real preview tree to the phone.
+- Restricted educational Python and Dart console runners plus an embedded in-memory SQLite runner for .sql files; these run locally without contacting a compiler server.
+- C and C++ remain editable and can use the language-neutral app.preview.json UI preview, but this release does not include local C/C++ compilers.
+- Searchable offline visual library with 59 locally rendered diagrams across algorithms, Python, Dart, Flutter, web, databases, AI, security, and engineering.
 - An eight-step visual roadmap from an app idea to an Android APK.
-- The current code workspace does not execute programs yet; a secure execution environment is a separately planned feature.
 - GitHub Actions workflow for Android APK checks and build.
 
 - تطبيق Flutter بواجهة زمردية.
@@ -25,7 +30,11 @@ An Arabic-first bilingual learning application for studying programming from beg
 - دروس تأسيسية مع شرح ثنائي اللغة وأمثلة وتمارين واختبارات.
 - حفظ التقدم محلياً على الجهاز.
 - قاموس مصطلحات إنجليزي وعربي.
-- مختبر كتابة أكواد مع إمكانية النسخ.
+- مختبر كتابة أكواد متعدد الملفات مع معاينة HTML/CSS/JavaScript فعلية داخل إطار هاتف.
+- اكتشاف تلقائي لمكوّنات واجهة Flutter المدعومة في ملفات Dart وعرضها داخل الهاتف باستخدام محرك محدود، وليس محاكياً كاملاً.
+- مخطط واجهة موحد باسم app.preview.json يمكن استخدامه مع أي لغة لرسم واجهة تطبيق تفاعلية داخل الهاتف، دون الادعاء بأنه يشغّل لغة المصدر.
+- أدوات واجهة آمنة في Python ترسل عناصر الواجهة إلى الهاتف بعد تشغيل الكود.
+- تشغيل تعليمي محدود لـ Python وDart؛ البرامج النصية تعرض المخرجات، واللغات التي لا تملك محركاً لا يُدّعى تشغيلها.
 - مسار GitHub Actions لفحص وبناء APK.
 
 ## Complete curriculum | المنهج الكامل
@@ -38,7 +47,7 @@ The planned beginner-to-professional sequence is documented in [docs/COMPLETE_CU
 
 Every English learning sentence is followed immediately by its Arabic meaning.
 
-تأتي كل جملة تعليمية باللغة الإنجليزية ويتبعها معناها باللغة العربية مباشرة.
+تأتي كل جملة تعليمية باللغة الإنجليزية ويتبعها معناها العربي مباشرة.
 
 Source code must remain valid. The Arabic explanation is displayed below each related code line instead of being inserted into executable code.
 
@@ -63,6 +72,6 @@ The GitHub Actions workflow generates the Android platform scaffold in its build
 
 ## Scope note | ملاحظة حول نطاق الإصدار
 
-This commit creates the app foundation and a reviewed starter lesson set. The eight learning paths and full curriculum roadmap are present, but the complete professional course library is not finished yet. More lesson batches, a real code execution engine, cloud synchronization, and iOS build automation remain future development tasks.
+The current branch contains eight learning paths, 64 bilingual lessons, 59 offline diagrams, 68 searchable bilingual terms, and guided step-by-step code previews; the complete professional curriculum remains a staged expansion, not a finished catalogue. HTML/CSS/JavaScript are rendered in an embedded WebView. Supported Flutter widget classes in Dart are detected and previewed through a restricted evaluator, not a full device emulator. Python and Dart keep their existing offline educational runners and Python UI toolkit. The current workspace does not expose the former Judge0 network runner: the requested offline workflow stays on-device. SQL uses an in-memory SQLite database. C and C++ do not yet have bundled local compiler toolchains and are not executed by this release; their files can still be edited and their UI can be described separately with app.preview.json. Flutter UI projects still require a real Flutter SDK build/emulator service and are not compiled by the plain Dart console runner. The preview workspace does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
 
-يؤسس هذا الإصدار التطبيق ويضيف مجموعة أولية من الدروس. المسارات الثمانية وخارطة المنهج موجودة، لكن مكتبة الدورات الاحترافية الكاملة لم تكتمل بعد. ما زالت هناك مهام لاحقة مثل إضافة دفعات دروس، ومحرك حقيقي لتشغيل الأكواد، والمزامنة السحابية، وأتمتة بناء iOS.
+يحتوي فرع العمل الحالي على ثمانية مسارات و64 درساً ثنائي اللغة و59 مخططاً محلياً و68 مصطلحاً قابلاً للبحث، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل. يعرض HTML/CSS/JavaScript داخل WebView، ويكتشف واجهات Flutter المدعومة في Dart ويعرضها بمحرك محدود وليس محاكياً كاملاً للجهاز. مشغّلا Python وDart محدودان للأغراض التعليمية، ويمكن لـ Python إنشاء واجهات عبر أدوات أكاديمية آمنة. يتوفر مشغّل SQLite محلي لملفات SQL بقاعدة مؤقتة داخل الذاكرة. لا تحتوي النسخة الحالية على مترجم C أو C++ محلي؛ ويظل عرض واجهتهما متاحاً عبر app.preview.json. كما يمكن لأي لغة استخدام app.preview.json لرسم واجهة موحدة؛ وهذا عرض لمخطط الواجهة وليس تشغيلاً أو ترجمة للغة المصدر. لا توجد حالياً toolchains كاملة لـ Java وKotlin وC/C++ وC# وPHP وRuby وGo وRust وSwift وSQL وShell داخل التطبيق. مساحة المعاينة لا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.

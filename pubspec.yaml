@@ -1,17 +1,27 @@
 name: programming_academy
 description: An offline-first bilingual programming academy for Arabic learners.
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.0+4
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: ">=3.4.0 <4.0.0"
 
 dependencies:
+  archive: ^4.7.1
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
   material_ui: ^1.13.0
   shared_preferences: ^2.3.2
   webview_flutter: ^4.14.1
+  flutter_code_editor: ^0.3.5
+  flutter_highlight: ^0.7.0
+  highlight: ^0.7.0
+  d4rt: ^0.2.6
+  flutter_eval: ^1.0.1
+  serious_python: ^6.1.4
+  sqflite: ^2.4.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

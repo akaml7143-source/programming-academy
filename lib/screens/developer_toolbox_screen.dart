@@ -1,11 +1,16 @@
+import '../services/academy_locale.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'challenge_center_screen.dart';
+import 'project_workspace_screen.dart';
+
 /// أدوات تعمل محلياً. تشغيل اللغات وبناء مشاريع المستخدم يحتاجان خدمة تنفيذ آمنة.
 class DeveloperToolboxScreen extends StatefulWidget {
-  const DeveloperToolboxScreen({super.key, required this.onOpenLab});
+  const DeveloperToolboxScreen({super.key, required this.onOpenLab, this.useNativePreview = true});
 
   final VoidCallback onOpenLab;
+  final bool useNativePreview;
 
   @override
   State<DeveloperToolboxScreen> createState() => _DeveloperToolboxScreenState();
@@ -64,22 +69,22 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     final saved = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('ملاحظة جديدة'),
+        title: const AcademyUiText('ملاحظة جديدة'),
         content: TextFormField(
           initialValue: '',
           minLines: 2,
           maxLines: 5,
           onChanged: (text) => value = text,
-          decoration: const InputDecoration(hintText: 'اكتب ما تريد تذكره...'),
+          decoration: InputDecoration(hintText: academyUi('اكتب ما تريد تذكره...')),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const AcademyUiText('إلغاء'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, value.trim()),
-            child: const Text('حفظ'),
+            child: const AcademyUiText('حفظ'),
           ),
         ],
       ),
@@ -94,7 +99,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     final saved = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تعديل الملاحظة'),
+        title: const AcademyUiText('تعديل الملاحظة'),
         content: TextFormField(
           initialValue: value,
           minLines: 2,
@@ -105,11 +110,11 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const AcademyUiText('إلغاء'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, value.trim()),
-            child: const Text('حفظ التعديل'),
+            child: const AcademyUiText('حفظ التعديل'),
           ),
         ],
       ),
@@ -123,10 +128,6 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     await _saveNotes();
   }
 
-  Future<void> _addProject() async {
-    await _editProject(null);
-  }
-
   Future<void> _editProject(int? index) async {
     final existing = index == null ? null : _projects[index];
     String name = existing?['name'] ?? '';
@@ -135,7 +136,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(index == null ? 'مشروع تدريبي جديد' : 'تعديل المشروع'),
+        title: Text(academyUi(index == null ? 'مشروع تدريبي جديد' : 'تعديل المشروع')),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -145,7 +146,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                 TextFormField(
                   initialValue: name,
                   onChanged: (value) => name = value,
-                  decoration: const InputDecoration(labelText: 'اسم المشروع'),
+                  decoration: InputDecoration(labelText: academyUi('اسم المشروع')),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
@@ -156,7 +157,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.left,
                   style: const TextStyle(fontFamily: 'monospace'),
-                  decoration: const InputDecoration(labelText: 'الكود'),
+                  decoration: InputDecoration(labelText: academyUi('الكود')),
                 ),
               ],
             ),
@@ -165,7 +166,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const AcademyUiText('إلغاء'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(
@@ -175,7 +176,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                 'code': code,
               },
             ),
-            child: const Text('حفظ المشروع'),
+            child: const AcademyUiText('حفظ المشروع'),
           ),
         ],
       ),
@@ -239,7 +240,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: const Text('مدرس الأخطاء البرمجية'),
+          title: const AcademyUiText('مدرس الأخطاء البرمجية'),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -247,7 +248,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('الصق الكود هنا، وسأبحث عن بعض الأخطاء الشائعة.'),
+                  const AcademyUiText('الصق الكود هنا، وسأبحث عن بعض الأخطاء الشائعة.'),
                   const SizedBox(height: 10),
                   TextFormField(
                     initialValue: code,
@@ -257,9 +258,9 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                     textDirection: TextDirection.ltr,
                     textAlign: TextAlign.left,
                     style: const TextStyle(fontFamily: 'monospace'),
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'اكتب الكود هنا',
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: academyUi('اكتب الكود هنا'),
                     ),
                   ),
                   if (results != null) ...[
@@ -268,7 +269,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                       (item) => ListTile(
                         dense: true,
                         leading: const Icon(Icons.lightbulb_outline, color: _green),
-                        title: Text(item),
+                        title: Text(academyUi(item)),
                       ),
                     ),
                   ],
@@ -279,11 +280,11 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('إغلاق'),
+              child: const AcademyUiText('إغلاق'),
             ),
             FilledButton(
               onPressed: () => refresh(() => results = _diagnose(code)),
-              child: const Text('افحص الكود'),
+              child: const AcademyUiText('افحص الكود'),
             ),
           ],
         ),
@@ -291,105 +292,27 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     );
   }
 
+  void _openWorkspace() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProjectWorkspaceScreen(useNativePreview: widget.useNativePreview)));
+  }
+
+  void _openChallengeCenter() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChallengeCenterScreen()));
+  }
+
   void _showInfo(String title, String body, IconData icon) {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: Icon(icon, color: _green, size: 34),
-        title: Text(title),
-        content: Text(body, textAlign: TextAlign.right),
+        title: Text(academyUi(title)),
+        content: Text(academyUi(body), textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('حسناً'),
+            child: const AcademyUiText('حسناً'),
           ),
         ],
-      ),
-    );
-  }
-
-  void _openChallenge() {
-    int? answer;
-    bool checked = false;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, refresh) {
-          Widget choice(String label, int value) {
-            final selected = answer == value;
-            return InkWell(
-              key: ValueKey<String>('challenge-option-' + value.toString()),
-              borderRadius: BorderRadius.circular(12),
-              onTap: checked ? null : () => refresh(() => answer = value),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 5),
-                child: Row(
-                  children: [
-                    Icon(
-                      selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                      color: selected ? _green : Colors.blueGrey,
-                    ),
-                    const SizedBox(width: 9),
-                    Text(label),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return AlertDialog(
-            title: const Text('تحدي البرمجة'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'ما وظيفة المتغير (Variable)؟\n\n'
-                  'أ) تخزين قيمة يمكن استخدامها لاحقاً\n'
-                  'ب) إيقاف التطبيق\n'
-                  'ج) تغيير لون الشاشة',
-                ),
-                const SizedBox(height: 10),
-                choice('أ', 0),
-                choice('ب', 1),
-                choice('ج', 2),
-                if (checked) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    answer == 0
-                        ? 'أحسنت! المتغير يخزن قيمة.'
-                        : 'الإجابة الصحيحة هي أ. اقرأ الشرح ثم أعد المحاولة.',
-                    style: const TextStyle(
-                      color: _green,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('إغلاق'),
-              ),
-              if (checked && answer != 0)
-                FilledButton(
-                  onPressed: () => refresh(() {
-                    answer = null;
-                    checked = false;
-                  }),
-                  child: const Text('إعادة المحاولة'),
-                )
-              else
-                FilledButton(
-                  onPressed: answer == null || checked
-                      ? null
-                      : () => refresh(() => checked = true),
-                  child: const Text('تحقق'),
-                ),
-            ],
-          );
-        },
       ),
     );
   }
@@ -409,12 +332,12 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
           child: Icon(icon, color: _green),
         ),
         title: Text(
-          number.toString() + '. ' + title,
+          number.toString() + '. ' + academyUi(title),
           style: const TextStyle(fontWeight: FontWeight.bold, color: _ink),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(subtitle),
+          child: Text(academyUi(subtitle)),
         ),
         trailing: const Icon(Icons.chevron_left),
         onTap: onTap,
@@ -428,17 +351,16 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
           children: [
-            const Text(
-              'مركز أدوات المطوّر',
+            const AcademyUiText('مركز أدوات المطوّر',
               style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: _ink),
             ),
             const SizedBox(height: 5),
-            const Text('عشر أدوات تساعدك تتعلم وتبني مشاريعك خطوة بخطوة.'),
+            const AcademyUiText('عشر أدوات تعليمية وعملية مترابطة؛ حالة كل ميزة موضحة داخلها.'),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(16),
@@ -451,13 +373,11 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'مختبرك البرمجي',
+                  AcademyUiText('مختبرك البرمجي',
                     style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 5),
-                  Text(
-                    'المحرر ومعاينة HTML موجودان في تبويب المختبر. احفظ ملاحظاتك ومشاريعك هنا.',
+                  AcademyUiText('المحرر ومعاينة HTML موجودان في تبويب المختبر. احفظ ملاحظاتك ومشاريعك هنا.',
                     style: TextStyle(color: Colors.white, height: 1.5),
                   ),
                 ],
@@ -467,27 +387,21 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             _toolCard(
               number: 1,
               title: 'محرر الأكواد الاحترافي',
-              subtitle: 'افتح المحرر لكتابة الكود وحفظ المسودة واستخدام القوالب.',
+              subtitle: 'محرر متعدد الملفات مع أرقام الأسطر والتلوين والإكمال التلقائي والبحث.',
               icon: Icons.code,
-              onTap: widget.onOpenLab,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 2,
-              title: 'مشغّل الأكواد',
-              subtitle: 'يفتح المعاينة الحية المتاحة حالياً للغة HTML.',
+              title: 'مشغّل الأكواد الآمن',
+              subtitle: 'تشغيل تعليمي محدود لـ Python وDart، ومعاينة فعلية للويب.',
               icon: Icons.play_circle_outline,
-              onTap: () {
-                _showInfo(
-                  'حالة مشغّل الأكواد',
-                  'المعاينة الحية الحالية تدعم HTML فقط. تشغيل Python وDart وFlutter فعلياً يحتاج بيئة تنفيذ معزولة وخادماً آمناً، لذلك لا نعرضها كأنها تعمل الآن.',
-                  Icons.play_circle_outline,
-                );
-              },
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 3,
               title: 'مدرس الأخطاء',
-              subtitle: 'فحص أولي للكود مع تفسير الملاحظات بالعربية.',
+              subtitle: 'تشخيص أولي للأخطاء الشائعة؛ لا يستبدل فحوصات المحرك الفعلية.',
               icon: Icons.bug_report_outlined,
               onTap: _openDiagnostics,
             ),
@@ -496,19 +410,19 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
               title: 'ورشة صناعة التطبيقات',
               subtitle: 'أنشئ مشروعاً تدريبياً واحفظه وعدّله.',
               icon: Icons.construction,
-              onTap: _addProject,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 5,
               title: 'معاينة الهاتف المباشرة',
-              subtitle: 'شاهد تغييرات HTML في شاشة الهاتف الافتراضي.',
+              subtitle: 'WebView للويب، ومعاينة Flutter تجريبية؛ لا تنشئ APK.',
               icon: Icons.phone_android,
-              onTap: widget.onOpenLab,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 6,
-              title: 'بناء ملفات APK',
-              subtitle: 'بناء نسخة الأكاديمية ونشرها عبر GitHub Actions.',
+              title: 'بناء APK للأكاديمية',
+              subtitle: 'يبني تطبيق الأكاديمية فقط؛ بناء مشاريع المتعلم غير متاح بعد.',
               icon: Icons.android,
               onTap: () => _showInfo(
                 'بناء APK',
@@ -519,16 +433,16 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             _toolCard(
               number: 7,
               title: 'مكتبة المشاريع العملية',
-              subtitle: 'افتح مشاريعك المحفوظة أو أنشئ مشروعاً جديداً.',
+              subtitle: 'إدارة المشاريع متعددة الملفات المحفوظة محلياً على الجهاز.',
               icon: Icons.folder_open,
-              onTap: _addProject,
+              onTap: _openWorkspace,
             ),
             _toolCard(
               number: 8,
               title: 'الاختبارات والتحديات',
-              subtitle: 'اختبر فهمك مع تصحيح وإمكانية إعادة المحاولة.',
+              subtitle: '30 سؤالاً متدرجاً مع شرح فوري وحفظ أفضل نتيجة.',
               icon: Icons.quiz_outlined,
-              onTap: _openChallenge,
+              onTap: _openChallengeCenter,
             ),
             _toolCard(
               number: 9,
@@ -550,8 +464,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             ),
             if (_notes.isNotEmpty) ...[
               const SizedBox(height: 18),
-              const Text(
-                'ملاحظاتي المحفوظة',
+              const AcademyUiText('ملاحظاتي المحفوظة',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _ink),
               ),
               ..._notes.asMap().entries.map(
@@ -560,7 +473,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                     title: Text(entry.value),
                     onTap: () => _editNote(entry.key),
                     trailing: IconButton(
-                      tooltip: 'حذف الملاحظة',
+                      tooltip: academyUi('حذف الملاحظة'),
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () async {
                         setState(() => _notes.removeAt(entry.key));
@@ -573,15 +486,14 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
             ],
             if (_projects.isNotEmpty) ...[
               const SizedBox(height: 18),
-              const Text(
-                'مشاريعي المحفوظة',
+              const AcademyUiText('مشاريعي المحفوظة',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _ink),
               ),
               ..._projects.asMap().entries.map(
                 (entry) => Card(
                   child: ListTile(
                     leading: const Icon(Icons.folder, color: _green),
-                    title: Text(entry.value['name'] ?? 'مشروع'),
+                    title: Text(entry.value['name'] ?? academyUi('مشروع')),
                     subtitle: Text(
                       entry.value['code'] ?? '',
                       maxLines: 2,
@@ -589,7 +501,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                     ),
                     onTap: () => _editProject(entry.key),
                     trailing: IconButton(
-                      tooltip: 'حذف المشروع',
+                      tooltip: academyUi('حذف المشروع'),
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () async {
                         setState(() => _projects.removeAt(entry.key));
