@@ -26,7 +26,8 @@ class _Function:
 
 
 _BIN = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
-        ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}
+        ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod,
+        ast.Pow: operator.pow}
 _UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg, ast.Not: operator.not_}
 _CMP = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt,
         ast.LtE: operator.le, ast.Gt: operator.gt, ast.GtE: operator.ge,
@@ -286,6 +287,12 @@ class _Runner:
             if operation is None:
                 raise SafeExecutionError("هذه العملية غير متاحة؛ الأسس غير مدعومة.")
             left, right = self.expr(node.left, env), self.expr(node.right, env)
+            if isinstance(node.op, ast.Pow):
+                if not isinstance(right, (int, float)) or abs(right) > 10000:
+                    raise SafeExecutionError("الأس كبير جداً في المختبر التعليمي.")
+                if (isinstance(left, int) and isinstance(right, int) and right > 0
+                        and abs(left) > 1 and left.bit_length() * right > 4096):
+                    raise SafeExecutionError("العدد الناتج عن الأس كبير جداً.")
             if isinstance(node.op, ast.Mult):
                 if isinstance(left, int) and isinstance(right, int):
                     if left and right and left.bit_length() + right.bit_length() > 4097:

@@ -1,6 +1,7 @@
 import '../services/academy_locale.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 // flutter_code_editor uses Flutter's Material TextField and needs its matching surface.
@@ -371,20 +372,43 @@ button {
 
   Future<void> _addFlutterTemplate() async {
     const path = 'lib/main.dart';
+    final existing = _files[path];
+    if (existing != null && existing.trim().isNotEmpty) {
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const AcademyUiText('استبدال الملف؟'),
+          content: const AcademyUiText(
+            'هذا الملف يحتوي على كود محفوظ. هل تريد استبداله بقالب Flutter جديد؟',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const AcademyUiText('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const AcademyUiText('استبدال'),
+            ),
+          ],
+        ),
+      );
+      if (replace != true || !mounted) return;
+    }
     _files[path] = '''import 'package:flutter/material.dart';
 
 class AcademyPreview extends StatelessWidget {
-  AcademyPreview();
+  const AcademyPreview({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const AcademyUiText('تطبيقي الأول')),
+        appBar: AppBar(title: const Text('تطبيقي الأول')),
         body: Center(
           child: ElevatedButton(
             onPressed: () {},
-            child: const AcademyUiText('مرحباً بك'),
+            child: const Text('مرحباً بك'),
           ),
         ),
       ),
@@ -633,30 +657,37 @@ class AcademyPreview extends StatelessWidget {
             .map((entry) => entry.value)
             .firstOrNull ??
         '<!doctype html><html><body><h1>ابدأ مشروعك</h1></body></html>';
-    final css = _files['style.css'] ??
-        _files.entries
-            .where((entry) => entry.key.toLowerCase().endsWith('.css'))
-            .map((entry) => entry.value)
-            .join('\n');
-    final js = _files['app.js'] ??
-        _files.entries
-            .where((entry) => entry.key.toLowerCase().endsWith('.js'))
-            .map((entry) => entry.value)
-            .join('\n');
+    final css = _files.entries
+        .where((entry) => entry.key.toLowerCase().endsWith('.css'))
+        .map((entry) => entry.value)
+        .join('\\n');
+    final scripts = _files.entries.where((entry) {
+      final name = entry.key.toLowerCase();
+      return name.endsWith('.js') || name.endsWith('.mjs');
+    }).toList();
     if (css.trim().isNotEmpty) {
-      final style = '<style>\n$css\n</style>';
-      if (RegExp(r'</head\s*>', caseSensitive: false).hasMatch(html)) {
-        html = html.replaceFirst(RegExp(r'</head\s*>', caseSensitive: false), '$style\n</head>');
+      final style = '<style>\\n$css\\n</style>';
+      if (RegExp(r'</head\\s*>', caseSensitive: false).hasMatch(html)) {
+        html = html.replaceFirst(
+          RegExp(r'</head\\s*>', caseSensitive: false),
+          '$style\\n</head>',
+        );
       } else {
-        html = '$style\n$html';
+        html = '$style\\n$html';
       }
     }
-    if (js.trim().isNotEmpty) {
-      final script = '<script>\n$js\n</script>';
-      if (RegExp(r'</body\s*>', caseSensitive: false).hasMatch(html)) {
-        html = html.replaceFirst(RegExp(r'</body\s*>', caseSensitive: false), '$script\n</body>');
+    for (final entry in scripts) {
+      final scriptType = entry.key.toLowerCase().endsWith('.mjs')
+          ? ' type="module"'
+          : '';
+      final script = '<script$scriptType>\\n${entry.value}\\n</script>';
+      if (RegExp(r'</body\\s*>', caseSensitive: false).hasMatch(html)) {
+        html = html.replaceFirst(
+          RegExp(r'</body\\s*>', caseSensitive: false),
+          '$script\\n</body>',
+        );
       } else {
-        html = '$html\n$script';
+        html = '$html\\n$script';
       }
     }
     return html;
@@ -770,97 +801,346 @@ class AcademyPreview extends StatelessWidget {
     );
   }
 
-  Widget _previewPane() {
-    if (_showFlutter) return _flutterPreview();
-    if (_selectedFile.toLowerCase().endsWith('.dart')) {
-      return Padding(
-        padding: const EdgeInsets.all(16),
-        child: ListView(
-          children: [
-            const AcademyUiText('مشغّل Dart محدود الصلاحيات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-            const SizedBox(height: 7),
-            const AcademyUiText('يشغّل main() ويعرض print() والقيمة الراجعة، مع حد للوقت والخطوات ومن دون صلاحيات ملفات أو شبكة أو عمليات نظام.'),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: _runDart,
-              icon: const Icon(Icons.play_arrow),
-              label: const AcademyUiText('تشغيل Dart'),
-            ),
-            if (_console.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: const Color(0xFF14251F), borderRadius: BorderRadius.circular(12)),
-                child: SingleChildScrollView(child: SelectableText(_console, textDirection: TextDirection.ltr, style: const TextStyle(color: Color(0xFFB8F0D4), fontFamily: 'monospace'))),
+  Widget _deviceFrame({
+    required String fileLabel,
+    required Widget child,
+    String? footer,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 360.0;
+        final maxHeight = constraints.maxHeight.isFinite
+            ? constraints.maxHeight
+            : 620.0;
+        final height = math.min(
+          620.0,
+          math.max(180.0, maxHeight - 16),
+        ).toDouble();
+        final width = math.max(
+          80.0,
+          math.min(maxWidth - 16, math.min(340.0, height * 0.56)),
+        ).toDouble();
+        return Center(
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: const Color(0xFF17231D),
+                borderRadius: BorderRadius.circular(34),
+                border: Border.all(
+                  color: const Color(0xFF40564D),
+                  width: 2,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x22000000),
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
+                  ),
+                ],
               ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(27),
+                child: Column(
+                  children: [
+                    Container(
+                      height: 18,
+                      color: const Color(0xFF17231D),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 58,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF64766D),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      height: 32,
+                      color: const Color(0xFFF0F5F1),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.code,
+                            size: 15,
+                            color: Color(0xFF087F5B),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              fileLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Color(0xFF40564D),
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.circle,
+                            size: 7,
+                            color: Color(0xFF16A36A),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ColoredBox(
+                        color: Colors.white,
+                        child: child,
+                      ),
+                    ),
+                    if (footer != null)
+                      Container(
+                        width: double.infinity,
+                        color: const Color(0xFFF0F5F1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          footer,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 9,
+                            color: Color(0xFF52645C),
+                          ),
+                        ),
+                      ),
+                    Container(
+                      height: 18,
+                      color: const Color(0xFFF0F5F1),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 54,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF9AA9A0),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sourcePreview() {
+    final source = _controller.text;
+    return _deviceFrame(
+      fileLabel: _selectedFile,
+      footer: academyUi('عرض المصدر فقط، وليس تشغيل اللغة'),
+      child: source.trim().isEmpty
+          ? Center(
+              child: AcademyUiText('اكتب كوداً لعرضه داخل الهاتف.'),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: SelectableText(
+                source,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                  height: 1.5,
+                  color: Color(0xFF173B30),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _previewPane() {
+    if (_showFlutter) {
+      return _deviceFrame(
+        fileLabel: 'lib/main.dart',
+        footer: academyUi('معاينة Flutter التجريبية'),
+        child: _flutterPreview(),
+      );
+    }
+    if (_selectedFile.toLowerCase().endsWith('.dart')) {
+      return _deviceFrame(
+        fileLabel: _selectedFile,
+        footer: academyUi('مشغّل Dart محدود الصلاحيات'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ListView(
+            children: [
+              const AcademyUiText(
+                'مشغّل Dart محدود الصلاحيات',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+              ),
+              const SizedBox(height: 7),
+              const AcademyUiText(
+                'يشغّل main() ويعرض print() والقيمة الراجعة، مع حد للوقت والخطوات ومن دون صلاحيات ملفات أو شبكة أو عمليات نظام.',
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _runDart,
+                icon: const Icon(Icons.play_arrow),
+                label: const AcademyUiText('تشغيل Dart'),
+              ),
+              if (_console.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF14251F),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      _console,
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        color: Color(0xFFB8F0D4),
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       );
     }
     if (_selectedFile.toLowerCase().endsWith('.py')) {
-      return Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            const Expanded(child: AcademyUiText('مشغّل Python التعليمي', style: TextStyle(fontWeight: FontWeight.bold))),
-            IconButton(tooltip: academyUi('مسح المخرجات'), onPressed: () => setState(() => _console = ''),
-              icon: const Icon(Icons.delete_sweep_outlined)),
-          ]),
-          const AcademyUiText('يدعم المتغيرات والحسابات والشروط والحلقات والدوال وinput() وprint(). لا يسمح باستيراد المكتبات أو الوصول للملفات والشبكة.',
-            style: TextStyle(fontSize: 11, height: 1.45)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, children: [
-            FilledButton.icon(onPressed: _pythonRunning ? null : _runPython,
-              icon: const Icon(Icons.play_arrow), label: const AcademyUiText('تشغيل')),
-            OutlinedButton.icon(onPressed: _pythonRunning ? _cancelPython : null,
-              icon: const Icon(Icons.stop), label: const AcademyUiText('إيقاف')),
-          ]),
-          if (_pythonInputRequest != null) ...[
-            const SizedBox(height: 8),
-            Text(_pythonPrompt.isEmpty ? academyUi('أدخل قيمة:') : _pythonPrompt,
-              style: const TextStyle(fontWeight: FontWeight.w600)),
-            Row(children: [
-              Expanded(child: TextField(controller: _pythonInput,
-                textDirection: TextDirection.ltr,
-                onSubmitted: (_) => _submitPythonInput(),
-                decoration: InputDecoration(isDense: true, hintText: academyUi('اكتب الإدخال هنا'),
-                  border: OutlineInputBorder()))),
-              IconButton(onPressed: _submitPythonInput,
-                icon: const Icon(Icons.send, color: Color(0xFF087F5B))),
-            ]),
-          ],
-          const SizedBox(height: 8),
-          Expanded(child: Container(width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: const Color(0xFF14251F),
-              borderRadius: BorderRadius.circular(12)),
-            child: SingleChildScrollView(child: SelectableText(
-              _console.isEmpty ? 'ستظهر مخرجات البرنامج هنا.' : _console,
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(color: Color(0xFFB8F0D4),
-                fontFamily: 'monospace', fontSize: 12))),
-          )),
-        ]),
+      return _deviceFrame(
+        fileLabel: _selectedFile,
+        footer: academyUi('مشغّل Python التعليمي'),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: AcademyUiText(
+                      'مشغّل Python التعليمي',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: academyUi('مسح المخرجات'),
+                    onPressed: () => setState(() => _console = ''),
+                    icon: const Icon(Icons.delete_sweep_outlined),
+                  ),
+                ],
+              ),
+              const AcademyUiText(
+                'يدعم المتغيرات والحسابات والشروط والحلقات والدوال وinput() وprint(). لا يسمح باستيراد المكتبات أو الوصول للملفات والشبكة.',
+                style: TextStyle(fontSize: 11, height: 1.45),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _pythonRunning ? null : _runPython,
+                    icon: const Icon(Icons.play_arrow),
+                    label: const AcademyUiText('تشغيل'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _pythonRunning ? _cancelPython : null,
+                    icon: const Icon(Icons.stop),
+                    label: const AcademyUiText('إيقاف'),
+                  ),
+                ],
+              ),
+              if (_pythonInputRequest != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _pythonPrompt.isEmpty
+                      ? academyUi('أدخل قيمة:')
+                      : _pythonPrompt,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _pythonInput,
+                        textDirection: TextDirection.ltr,
+                        onSubmitted: (_) => _submitPythonInput(),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          hintText: academyUi('اكتب الإدخال هنا'),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _submitPythonInput,
+                      icon: const Icon(
+                        Icons.send,
+                        color: Color(0xFF087F5B),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 8),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF14251F),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      _console.isEmpty
+                          ? 'ستظهر مخرجات البرنامج هنا.'
+                          : _console,
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        color: Color(0xFFB8F0D4),
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
     final path = _selectedFile.toLowerCase();
-    final isWebSource = path.endsWith('.html') || path.endsWith('.htm') ||
-        path.endsWith('.css') || path.endsWith('.js') || path.endsWith('.mjs');
-    if (!isWebSource) {
-      return Center(child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Text(
-          academyEnglish.value
-              ? 'This file is editable and saved, but no local runtime or visual renderer is installed for this language or data format. No fake execution result is shown.'
-              : 'هذا الملف قابل للتحرير والحفظ، لكن لا يوجد محرك تشغيل أو عارض محلي لهذه اللغة أو صيغة البيانات. لن نعرض نتيجة تشغيل وهمية.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xFF64766D), height: 1.6),
-        ),
-      ));
-    }
+    final isWebSource = path.endsWith('.html') ||
+        path.endsWith('.htm') ||
+        path.endsWith('.css') ||
+        path.endsWith('.js') ||
+        path.endsWith('.mjs');
+    if (!isWebSource) return _sourcePreview();
+
     final document = _webDocument();
-    return widget.useNativePreview ? LiveWebPreview(source: document) : SafeHtmlPreview(source: document);
+    return _deviceFrame(
+      fileLabel: _selectedFile,
+      footer: academyUi('معاينة مباشرة'),
+      child: widget.useNativePreview
+          ? LiveWebPreview(source: document)
+          : SafeHtmlPreview(source: document),
+    );
   }
 
   @override

@@ -11,9 +11,12 @@ An Arabic-first bilingual learning application for studying programming from beg
 - Eight learning paths: foundations, Python, Dart, Flutter, web, databases/backend, AI, and software engineering.
 - 64 bilingual lessons across eight learning paths, with examples, expected output, exercises, and quizzes.
 - Local lesson progress saved on the device.
-- Searchable bilingual glossary with 68 English/Arabic terms.\n- Guided lesson code walkthroughs with previous/next/restart controls and progressive preview.
-- Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, local project storage, HTML/CSS/JavaScript WebView preview, restricted educational Python and Dart runners, and an experimental Flutter preview.
-- Searchable offline visual library with 31 locally rendered diagrams across algorithms, Python, Dart, Flutter, web, databases, AI, security, and engineering.
+- Searchable bilingual glossary with 68 English/Arabic terms.
+- Guided lesson code walkthroughs with previous/next/restart controls and progressive preview.
+- Multi-file workspace with syntax highlighting, line numbers, autocomplete, find/replace, indentation tools, and local project storage.
+- Phone-framed live HTML/CSS/JavaScript/ES-module preview; unsupported source files are shown in a live phone-shaped source mirror, clearly labeled as display-only.
+- Restricted educational Python and Dart runners, plus an experimental Flutter preview.
+- Searchable offline visual library with 59 locally rendered diagrams across algorithms, Python, Dart, Flutter, web, databases, AI, security, and engineering.
 - An eight-step visual roadmap from an app idea to an Android APK.
 - GitHub Actions workflow for Android APK checks and build.
 
@@ -23,7 +26,8 @@ An Arabic-first bilingual learning application for studying programming from beg
 - دروس تأسيسية مع شرح ثنائي اللغة وأمثلة وتمارين واختبارات.
 - حفظ التقدم محلياً على الجهاز.
 - قاموس مصطلحات إنجليزي وعربي.
-- مختبر كتابة أكواد متعدد الملفات مع معاينة ويب وتشغيل تعليمي محدود لـ Python وDart.
+- مختبر كتابة أكواد متعدد الملفات مع معاينة ويب داخل إطار هاتف، وعرض حي لملفات اللغات الأخرى دون ادعاء تشغيلها.
+- تشغيل تعليمي محدود لـ Python وDart ومعاينة Flutter تجريبية.
 - مسار GitHub Actions لفحص وبناء APK.
 
 ## Complete curriculum | المنهج الكامل
@@ -61,6 +65,6 @@ The GitHub Actions workflow generates the Android platform scaffold in its build
 
 ## Scope note | ملاحظة حول نطاق الإصدار
 
-The current branch contains eight learning paths, 64 bilingual lessons, 31 offline diagrams, 68 searchable bilingual terms, and guided step-by-step code previews; the complete professional curriculum remains a staged expansion, not a finished catalogue. Python and Dart execute restricted educational subsets, not unrestricted language runtimes. Flutter preview is experimental and is not a full device emulator. The WebView preview is for previewing code only and does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
+The current branch contains eight learning paths, 64 bilingual lessons, 59 offline diagrams, 68 searchable bilingual terms, and guided step-by-step code previews; the complete professional curriculum remains a staged expansion, not a finished catalogue. Python and Dart execute restricted educational subsets, not unrestricted language runtimes. Flutter preview is experimental and is not a full device emulator. The WebView preview is for previewing code only and does not create APKs. The GitHub workflow builds the Academy app itself; packaging learner-created projects, cloud synchronization, automated iOS builds, and real-device validation remain future work.
 
-يحتوي فرع العمل الحالي على ثمانية مسارات و64 درساً ثنائي اللغة و31 مخططاً محلياً و68 مصطلحاً قابلاً للبحث ومعاينة تعليمية خطوة بخطوة، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل ولم يكتمل بعد. يشغّل Python وDart أجزاء تعليمية محدودة، وليس بيئات تشغيل كاملة. معاينة Flutter تجريبية وليست محاكي جهاز كاملاً. معاينة الويب مخصصة لمشاهدة نتيجة الكود ولا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.
+يحتوي فرع العمل الحالي على ثمانية مسارات و64 درساً ثنائي اللغة و59 مخططاً محلياً و68 مصطلحاً قابلاً للبحث ومعاينة تعليمية خطوة بخطوة، لكن المنهج الاحترافي الكامل ما زال يتوسع على مراحل ولم يكتمل بعد. يشغّل Python وDart أجزاء تعليمية محدودة، وليس بيئات تشغيل كاملة. معاينة Flutter تجريبية وليست محاكي جهاز كاملاً. معاينة الويب مخصصة لمشاهدة نتيجة الكود ولا تنتج APK. مسار GitHub يبني تطبيق الأكاديمية نفسه؛ أما تحويل مشاريع المتعلم إلى APK، والمزامنة السحابية، وبناء iOS الآلي، والاختبار على الأجهزة الفعلية فما زالت أعمالاً لاحقة.

@@ -318,4 +318,11 @@ const Map<String, String> _academyEnglishUi = {
   "شاشة رئيسية": "Home screen",
   "فتح التفاصيل": "Open details",
   "عرض المسار الجديد": "Display new route",
+  "استبدال الملف؟": "Replace file?",
+  "هذا الملف يحتوي على كود محفوظ. هل تريد استبداله بقالب Flutter جديد؟": "This file contains saved code. Replace it with a new Flutter template?",
+  "استبدال": "Replace",
+  "عرض المصدر فقط، وليس تشغيل اللغة": "Source view only; this does not execute the language.",
+  "اكتب كوداً لعرضه داخل الهاتف.": "Type code to display it inside the phone.",
+  "معاينة Flutter التجريبية": "Experimental Flutter preview",
+  "معاينة مباشرة": "Live preview",
 };

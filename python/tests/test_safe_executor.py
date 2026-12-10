@@ -72,9 +72,18 @@ print("finished")
 ''')
         self.assertIn("completed", output)
 
-    def test_integer_multiplication_is_bounded(self):
+    def test_power_operator_is_supported(self):
+        _, output = self.execute('print("Power:", 2 ** 10)')
+        self.assertIn("Power: 1024", output)
+
+    def test_power_operator_is_bounded(self):
         with self.assertRaises(SafeExecutionError):
-            self.execute("value = (2 ** 2048) * (2 ** 2048)")
+            self.execute("value = 2 ** 4096")
+
+    def test_integer_multiplication_is_bounded(self):
+        source = "value = 2\\nfor counter in range(2048):\\n    value *= 2\\nvalue *= value"
+        with self.assertRaises(SafeExecutionError):
+            self.execute(source)
 
     def test_unbounded_loop_stops(self):
         with self.assertRaises(SafeExecutionError):

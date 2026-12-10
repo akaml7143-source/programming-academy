@@ -245,7 +245,7 @@ void main() {
     expect(find.text('ما وظيفة المتغير؟'), findsNothing);
   });
 
-  testWidgets('Non-web files do not display as if they were running in a browser', (tester) async {
+  testWidgets('Non-web files show a live source mirror without pretending to execute', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'academy_language_english': true,
     });
@@ -264,7 +264,8 @@ void main() {
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('no local runtime or visual renderer'), findsOneWidget);
+    expect(find.textContaining('Source view only; this does not execute the language.'), findsOneWidget);
+    expect(find.textContaining('settings.json'), findsAtLeastNWidgets(1));
   });
 
 
