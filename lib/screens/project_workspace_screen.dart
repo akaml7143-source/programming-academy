@@ -21,6 +21,7 @@ import 'package:highlight/languages/python.dart' as lang_python;
 
 import '../services/code_execution_service.dart';
 import '../services/python_runtime_service.dart';
+import '../services/judge0_runtime_service.dart';
 import '../widgets/universal_app_preview.dart';
 import 'live_web_preview.dart';
 
@@ -50,6 +51,10 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   String _pythonPrompt = '';
   String? _activePythonRun;
   bool _pythonRunning = false;
+  final TextEditingController _runtimeStdinController = TextEditingController();
+  bool _fullRuntimeRunning = false;
+  String _fullRuntimeOutput = '';
+  String _fullRuntimeLanguage = '';
   bool _showSourceInPhone = true;
   bool _showPythonUiPreview = false;
   String? _pythonUiPreview;
@@ -205,6 +210,10 @@ button {
     _files[_selectedFile] = _controller.text;
     // Moving the caret or changing the selection must not switch the preview
     // back to source mode. Reset the generated Python UI only after a real edit.
+    if (sourceChanged) {
+      _fullRuntimeOutput = '';
+      _fullRuntimeLanguage = '';
+    }
     if (sourceChanged && _selectedFile.toLowerCase().endsWith('.py')) {
       _pythonUiPreview = null;
       _showPythonUiPreview = false;
@@ -564,6 +573,221 @@ class AcademyPreview extends StatelessWidget {
       if (!mounted) return;
       setState(() => _console = result.output);
     });
+  }
+
+  Future<Judge0RuntimeService> _configuredRuntime() async {
+    final prefs = await SharedPreferences.getInstance();
+    final endpoint = prefs.getString('academy_judge0_endpoint') ??
+        Judge0RuntimeService.defaultEndpoint;
+    final token = prefs.getString('academy_judge0_token') ?? '';
+    return Judge0RuntimeService(baseUrl: endpoint, authToken: token);
+  }
+
+  Future<void> _runFullRuntime() async {
+    if (_fullRuntimeRunning) return;
+    if (!Judge0RuntimeService.supportsFile(_selectedFile)) {
+      _message('لا يوجد محرك متاح لهذا الامتداد في خادم التنفيذ المختار.');
+      return;
+    }
+    final source = _controller.text;
+    if (source.trim().isEmpty) {
+      _message('اكتب الكود أولاً.');
+      return;
+    }
+    if (_selectedFile.toLowerCase().endsWith('.dart') &&
+        RegExp(r'''package:flutter/''').hasMatch(source)) {
+      _message('مشروع Flutter يحتاج حزمة Flutter SDK وبناء تطبيق، وليس مشغّل Dart النصي. استخدم معاينة Flutter الحالية لهذا المثال.');
+      return;
+    }
+    setState(() {
+      _fullRuntimeRunning = true;
+      _fullRuntimeOutput = academyUi('جارٍ إرسال البرنامج إلى محرك التنفيذ...');
+      _fullRuntimeLanguage = '';
+    });
+    final runtime = await _configuredRuntime();
+    try {
+      final result = await runtime.run(
+        fileName: _selectedFile,
+        projectFiles: Map<String, String>.from(_files)..[_selectedFile] = source,
+        stdin: _runtimeStdinController.text,
+      );
+      if (!mounted) return;
+      setState(() {
+        _fullRuntimeRunning = false;
+        _fullRuntimeOutput = result.output;
+        _fullRuntimeLanguage = result.language + ' ' + result.version;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _fullRuntimeRunning = false;
+        _fullRuntimeOutput = academyUi('تعذّر تشغيل البرنامج:') + '\n' + error.toString();
+        _fullRuntimeLanguage = '';
+      });
+    } finally {
+      runtime.close();
+    }
+  }
+
+  Future<void> _openRuntimeSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    final endpointController = TextEditingController(
+      text: prefs.getString('academy_judge0_endpoint') ??
+          Judge0RuntimeService.defaultEndpoint,
+    );
+    final tokenController = TextEditingController(
+      text: prefs.getString('academy_judge0_token') ?? '',
+    );
+    try {
+      final save = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: AcademyUiText('إعداد محرك اللغات'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: endpointController,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: academyUi('رابط محرك التنفيذ (Judge0)'),
+                    hintText: Judge0RuntimeService.defaultEndpoint,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: tokenController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: academyUi('مفتاح المصادقة (اختياري)'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                AcademyUiText('يُرسل الكود وملفات المشروع المساندة إلى خادم التنفيذ الذي تختاره. لا تضع كلمات مرور أو مفاتيح خاصة داخل مشاريع التدريب.'),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: AcademyUiText('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: AcademyUiText('حفظ الإعدادات'),
+            ),
+          ],
+        ),
+      );
+      if (save != true || !mounted) return;
+      final endpoint = endpointController.text.trim();
+      final uri = Uri.tryParse(endpoint);
+      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+        _message('أدخل رابط HTTPS صحيحاً لمحرك التنفيذ.');
+        return;
+      }
+      await prefs.setString('academy_judge0_endpoint', endpoint);
+      await prefs.setString('academy_judge0_token', tokenController.text.trim());
+      _message('إعدادات محرك التنفيذ محفوظة.');
+    } finally {
+      endpointController.dispose();
+      tokenController.dispose();
+    }
+  }
+
+  Widget _fullRuntimePanel() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.memory, color: Color(0xFF087F5B)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AcademyUiText(
+                    'محرك تشغيل كامل عبر الإنترنت',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                IconButton(
+                  tooltip: academyUi('إعداد محرك اللغات'),
+                  onPressed: _openRuntimeSettings,
+                  icon: const Icon(Icons.settings_outlined),
+                ),
+              ],
+            ),
+            const AcademyUiText(
+              'يُشغّل البرنامج في بيئة معزولة مع حدود للوقت والذاكرة، وبدون وصول للشبكة.',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _runtimeStdinController,
+              minLines: 1,
+              maxLines: 3,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                labelText: academyUi('مدخلات البرنامج (stdin)'),
+                hintText: r'Example: 5\n+\n3',
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _fullRuntimeRunning ? null : _runFullRuntime,
+              icon: _fullRuntimeRunning
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.play_arrow),
+              label: AcademyUiText('تشغيل بالمحرك الكامل'),
+            ),
+            if (_fullRuntimeLanguage.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                _fullRuntimeLanguage,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(fontSize: 11, color: Color(0xFF64766D)),
+              ),
+            ],
+            if (_fullRuntimeOutput.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF14251F),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    _fullRuntimeOutput,
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      color: Color(0xFFB8F0D4),
+                      fontFamily: 'monospace',
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 4),
+            AcademyUiText(
+              'يحتاج تشغيل هذا الكود بمحرك كامل إلى اتصال بالإنترنت. يُرسل الكود وملفات المشروع المساندة إلى خادم التنفيذ الذي تختاره.',
+              style: const TextStyle(fontSize: 10, color: Color(0xFF64766D)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _appendConsole(String value) {
@@ -1441,6 +1665,7 @@ class AcademyPreview extends StatelessWidget {
       );
     }
     _pythonInput.dispose();
+    _runtimeStdinController.dispose();
     if (!_loading) {
       // Save the latest editor buffer before disposing the controller.
       // Existing project storage key and JSON schema remain unchanged.
@@ -1465,6 +1690,7 @@ class AcademyPreview extends StatelessWidget {
           actions: [
             IconButton(tooltip: academyUi('مكتبة المشاريع'), onPressed: _openLibrary, icon: const Icon(Icons.folder_open)),
             IconButton(tooltip: academyUi('حفظ'), onPressed: _saveCurrent, icon: const Icon(Icons.save_outlined)),
+            IconButton(tooltip: academyUi('إعداد محرك اللغات'), onPressed: _openRuntimeSettings, icon: const Icon(Icons.memory)),
             IconButton(tooltip: academyUi('تصدير'), onPressed: _exportProject, icon: const Icon(Icons.ios_share)),
             IconButton(tooltip: academyUi('مشروع جديد'), onPressed: _newProject, icon: const Icon(Icons.add_box_outlined)),
           ],
@@ -1500,6 +1726,10 @@ class AcademyPreview extends StatelessWidget {
                     OutlinedButton.icon(onPressed: _deleteFile, icon: const Icon(Icons.delete_outline), label: const AcademyUiText('حذف الملف')),
                   ],
                 ),
+                if (Judge0RuntimeService.supportsFile(_selectedFile)) ...[
+                  const SizedBox(height: 10),
+                  _fullRuntimePanel(),
+                ],
               ],
             );
             final preview = Column(

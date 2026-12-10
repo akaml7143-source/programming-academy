@@ -33,3 +33,17 @@ Python is an allow-listed educational interpreter, not unrestricted CPython. Dar
 ## Verification status | حالة التحقق
 
 CI analysis, tests, and APK packaging are required after the final batch. A successful CI run does not replace installing and testing the APK on an actual Android phone. Network independence of all bundled learning resources should also be checked by opening the installed app with connectivity disabled.
+
+
+## Full language engines | محركات اللغات الكاملة
+
+The workspace has a separate online execution route backed by a configurable Judge0-compatible service. It discovers the service's active language catalog, selects an installed runtime for supported source extensions, sends standard input, and displays compile output, standard output, and standard error. Supporting project files are sent as an archive alongside the selected entry file. Each remote job requests CPU, wall-time, memory, and no-network limits.
+
+يتضمن المختبر مسار تشغيل منفصلاً عبر الإنترنت يعتمد على خادم متوافق مع Judge0. يكتشف قائمة اللغات المتاحة على الخادم، ويختار المحرك المثبت للامتدادات المدعومة، ويرسل stdin ويعرض أخطاء الترجمة ومخرجات البرنامج. تُرسل الملفات المساندة بجانب الملف المحدد، مع طلب حدود للمعالج والوقت والذاكرة ومنع وصول برنامج المتعلم إلى الشبكة.
+
+- Default endpoint: `https://ce.judge0.com`; a different HTTPS-compatible endpoint and optional auth token can be saved in the editor settings.
+- Online runtime is not offline; lessons, notes, local project storage, diagrams, and the WebView preview remain local.
+- A remote runner is a real language compiler/runtime on the configured server, but its installed language versions and quota are controlled by that server.
+- Flutter framework apps need an actual Flutter SDK build and device/emulator pipeline; the Dart console runtime does not compile Flutter UI.
+- Code and supporting files are transmitted to the configured server. Never include passwords, API keys, or private personal data in practice projects.
+- A successful Android APK build verifies the Academy app package only. It does not prove that every remote language server is reachable or that a real device has been tested.
