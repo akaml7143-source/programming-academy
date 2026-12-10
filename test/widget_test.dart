@@ -218,4 +218,53 @@ void main() {
     expect(prefs.getStringList('academy_workspace_projects'), <String>[savedProject]);
     expect(prefs.getStringList('academy_toolbox_notes'), <String>['ملاحظة محفوظة']);
   });
+  testWidgets('English locale translates tools and the challenge flow', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'academy_language_english': true,
+    });
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    expect(find.text('Developer tools center'), findsOneWidget);
+    expect(find.text('1. Professional code editor'), findsOneWidget);
+    expect(find.text('2. Restricted code runner'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('8. Tests and challenges'));
+    await tester.tap(find.text('8. Tests and challenges'));
+    await tester.pumpAndSettle();
+    expect(find.text('Challenges and quizzes'), findsOneWidget);
+    expect(find.text('Best score: 0/30'), findsOneWidget);
+    expect(find.text('What does a variable store?'), findsOneWidget);
+    expect(find.text('ماذا يخزن المتغير؟'), findsNothing);
+  });
+
+  testWidgets('Non-web files do not display as if they were running in a browser', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'academy_language_english': true,
+    });
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lab'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add file'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'settings.json');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('no local runtime or visual renderer'), findsOneWidget);
+  });
+
 }

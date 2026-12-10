@@ -43,3 +43,27 @@ This document distinguishes implemented behavior from limited or unavailable cap
 User code has no arbitrary system shell, user file, or network access. Time, step, source-size, and output limits apply to the restricted teaching interpreters. Never label text rendering as code execution, the experimental Flutter view as a full simulator, or the Academy APK as a learner-project APK.
 
 Build #77 passed the previous foundation. The expanded 64-lesson curriculum, progressive code walkthrough, searchable 31-diagram library, and glossary search are being validated together in the current finalization batch. Physical Android device installation and interaction remain unverified.
+
+
+## Precise runtime and preview support matrix — current release candidate
+
+| Language or format | Current behavior | What it does not mean |
+|---|---|---|
+| HTML | Rendered in the local Android WebView or safe preview. | Not a native app build. |
+| CSS | Applied to the HTML preview when included in the project. | Not an independent executable program. |
+| JavaScript | Runs inside the constrained WebView page. | Not Node.js, npm, or unrestricted browser/network access. |
+| Python | Bundled SeriousPython bridge to the project's AST allow-list teaching interpreter. | Not full CPython; not every standard-library module or package. |
+| Dart | D4rt interpreter with time/step limits and restricted imports. | Not the complete Dart SDK, package ecosystem, analyzer, or compiler. |
+| Flutter | Experimental flutter_eval preview for a limited subset/template. | Not a complete Flutter compiler, Android/iOS emulator, or guarantee that arbitrary Flutter projects run. |
+| Java, Kotlin, C/C++, C#, PHP, Ruby, Go, Rust, Swift, SQL, JSON, XML, YAML, Markdown, shell, and other added file types | Can be stored/edited as project files where supported by the editor. | File extension support does not install a parser, compiler, interpreter, database server, or runtime. |
+
+Preview-only means exactly that: preview surfaces do not package APKs for learner projects. The Actions workflow packages this Academy app only.
+
+## Device validation
+
+GitHub Actions can verify source analysis, automated tests, and APK packaging. It cannot prove that this APK installs and behaves correctly on a physical phone, nor can it establish airplane-mode behavior on that phone. Those two checks remain **not verified** until the release candidate is installed and exercised on a real Android device with connectivity disabled. Do not report them as passed based on CI alone.
+
+## Data preservation
+
+The existing local preference keys and project data schema are retained: `completed_lessons`, `academy_workspace_projects`, and `academy_toolbox_notes`. Language selection uses `academy_language_english`; switching the interface language must not clear course progress, projects, or notes.
+

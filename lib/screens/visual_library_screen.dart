@@ -949,7 +949,7 @@ class VisualTopicDetailsScreen extends StatelessWidget {
                           child: SelectableText(topic.code, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: Color(0xFFB8F0D4), height: 1.6)),
                         ),
                         const SizedBox(height: 8),
-                        Text(topic.codeAr, style: const TextStyle(height: 1.6)),
+                        if (!academyEnglish.value) Text(topic.codeAr, style: const TextStyle(height: 1.6)),
                       ],
                     ),
                   ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/academy_locale.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -213,7 +214,7 @@ class SafeHtmlPreview extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: FilledButton(
             onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('تم الضغط على: $value')),
+              SnackBar(content: Text(academyEnglish.value ? 'Tapped: $value' : 'تم الضغط على: $value')),
             ),
             child: Text(value.isEmpty ? 'زر' : value),
           ),

@@ -1,4 +1,5 @@
 import 'package:d4rt/d4rt.dart';
+import 'academy_locale.dart';
 
 class CodeExecutionResult {
   const CodeExecutionResult({required this.success, required this.output});
@@ -9,10 +10,10 @@ class CodeExecutionResult {
 /// Runs a restricted Dart interpreter without filesystem or network permissions.
 CodeExecutionResult executeDartProgram(String source) {
   if (source.trim().isEmpty) {
-    return const CodeExecutionResult(success: false, output: 'اكتب كود Dart أولاً.');
+    return const CodeExecutionResult(success: false, output: academyUi('اكتب كود Dart أولاً.'));
   }
   if (source.length > 20000) {
-    return const CodeExecutionResult(success: false, output: 'الكود أطول من الحد المسموح (20000 حرف).');
+    return const CodeExecutionResult(success: false, output: academyUi('الكود أطول من الحد المسموح (20000 حرف).'));
   }
   final output = StringBuffer();
   var outputLength = 0;
@@ -31,7 +32,7 @@ CodeExecutionResult executeDartProgram(String source) {
       RegExp(r'^\s*(?:part|part\s+of)\b', multiLine: true).hasMatch(source)) {
     return const CodeExecutionResult(
       success: false,
-      output: 'لا يسمح باستيراد هذه المكتبات أو ملفات المشروع الخارجية في مختبر Dart.',
+      output: academyUi('لا يسمح باستيراد هذه المكتبات أو ملفات المشروع الخارجية في مختبر Dart.'),
     );
   }
   try {
@@ -48,12 +49,12 @@ CodeExecutionResult executeDartProgram(String source) {
     final combined = [printed, returned].where((part) => part.isNotEmpty).join('\n');
     return CodeExecutionResult(
       success: true,
-      output: combined.isEmpty ? 'اكتمل التنفيذ. لم يطبع البرنامج أي مخرجات.' : combined,
+      output: combined.isEmpty ? academyUi('اكتمل التنفيذ. لم يطبع البرنامج أي مخرجات.') : combined,
     );
   } on ExecutionLimitException {
-    return const CodeExecutionResult(success: false, output: 'أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.');
+    return const CodeExecutionResult(success: false, output: academyUi('أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.'));
   } on ExecutionTimeoutException {
-    return const CodeExecutionResult(success: false, output: 'انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.');
+    return const CodeExecutionResult(success: false, output: academyUi('انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.'));
   } catch (error) {
     return CodeExecutionResult(success: false, output: 'تعذّر تشغيل الكود:\n$error');
   }

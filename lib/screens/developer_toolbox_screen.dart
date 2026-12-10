@@ -135,7 +135,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
     final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(index == null ? 'مشروع تدريبي جديد' : 'تعديل المشروع'),
+        title: Text(academyUi(index == null ? 'مشروع تدريبي جديد' : 'تعديل المشروع')),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -145,7 +145,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                 TextFormField(
                   initialValue: name,
                   onChanged: (value) => name = value,
-                  decoration: const InputDecoration(labelText: 'اسم المشروع'),
+                  decoration: InputDecoration(labelText: academyUi('اسم المشروع')),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
@@ -156,7 +156,7 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.left,
                   style: const TextStyle(fontFamily: 'monospace'),
-                  decoration: const InputDecoration(labelText: 'الكود'),
+                  decoration: InputDecoration(labelText: academyUi('الكود')),
                 ),
               ],
             ),
@@ -257,9 +257,9 @@ class _DeveloperToolboxScreenState extends State<DeveloperToolboxScreen> {
                     textDirection: TextDirection.ltr,
                     textAlign: TextAlign.left,
                     style: const TextStyle(fontFamily: 'monospace'),
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'اكتب الكود هنا',
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: academyUi('اكتب الكود هنا'),
                     ),
                   ),
                   if (results != null) ...[

@@ -326,8 +326,8 @@ button {
           autofocus: true,
           onChanged: (text) => path = text.trim(),
           decoration: const InputDecoration(
-            labelText: 'اسم الملف ومساره',
-            hintText: 'مثال: scripts/app.js',
+            labelText: academyUi('اسم الملف ومساره'),
+            hintText: academyUi('مثال: scripts/app.js'),
           ),
         ),
         actions: [
@@ -825,7 +825,7 @@ class AcademyPreview extends StatelessWidget {
               Expanded(child: TextField(controller: _pythonInput,
                 textDirection: TextDirection.ltr,
                 onSubmitted: (_) => _submitPythonInput(),
-                decoration: const InputDecoration(isDense: true, hintText: 'اكتب الإدخال هنا',
+                decoration: const InputDecoration(isDense: true, hintText: academyUi('اكتب الإدخال هنا'),
                   border: OutlineInputBorder()))),
               IconButton(onPressed: _submitPythonInput,
                 icon: const Icon(Icons.send, color: Color(0xFF087F5B))),
