@@ -368,6 +368,7 @@ button {
       _selectedFile = normalized;
       _controller = _makeController(normalized, '')..addListener(_onChanged);
       _showFlutter = false;
+      _showSourceInPhone = true;
     });
     await _saveCurrent();
   }
@@ -1074,6 +1075,7 @@ class AcademyPreview extends StatelessWidget {
               ],
                       ),
                     ),
+                  ),
           ],
         ),
       );
@@ -1187,6 +1189,7 @@ class AcademyPreview extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
           ],
         ),
       );
