@@ -1101,37 +1101,53 @@ class AcademyPreview extends StatelessWidget {
   }
 
   Widget _phonePreviewModeBar() {
+    final showSource = _showSourceInPhone;
+    final showApp = !showSource && _showPythonUiPreview;
+    final showOutput = !showSource && !showApp;
+
+    Widget modeButton(
+      String label,
+      bool selected,
+      VoidCallback onPressed,
+    ) {
+      if (selected) {
+        return FilledButton(
+          onPressed: null,
+          child: Text(academyUi(label)),
+        );
+      }
+      return OutlinedButton(
+        onPressed: onPressed,
+        child: Text(academyUi(label)),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
       child: Wrap(
         alignment: WrapAlignment.center,
         spacing: 6,
+        runSpacing: 6,
         children: [
-          ChoiceChip(
-            label: Text(academyUi('الكود المباشر')),
-            selected: _showSourceInPhone,
-            onSelected: (_) => setState(() {
+          modeButton('الكود المباشر', showSource, () {
+            setState(() {
               _showSourceInPhone = true;
               _showPythonUiPreview = false;
-            }),
-          ),
-          ChoiceChip(
-            label: Text(academyUi('التشغيل والمعاينة')),
-            selected: !_showSourceInPhone && !_showPythonUiPreview,
-            onSelected: (_) => setState(() {
+            });
+          }),
+          modeButton('التشغيل والمعاينة', showOutput, () {
+            setState(() {
               _showSourceInPhone = false;
               _showPythonUiPreview = false;
-            }),
-          ),
+            });
+          }),
           if (_pythonUiPreview != null)
-            ChoiceChip(
-              label: Text(academyUi('واجهة التطبيق')),
-              selected: !_showSourceInPhone && _showPythonUiPreview,
-              onSelected: (_) => setState(() {
+            modeButton('واجهة التطبيق', showApp, () {
+              setState(() {
                 _showSourceInPhone = false;
                 _showPythonUiPreview = true;
-              }),
-            ),
+              });
+            }),
         ],
       ),
     );
