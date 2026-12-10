@@ -713,6 +713,142 @@ class _DiagramPreview extends StatelessWidget {
           labelBox('Commit', const Color(0xFF8A55B5)), arrow(),
           labelBox('Push', const Color(0xFF087F5B)),
         ]));
+      case 'algorithm':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 5 * scale, runSpacing: 8, children: [
+          labelBox('ابدأ', const Color(0xFF2378A5)), arrow(),
+          labelBox('مدخلات', const Color(0xFF087F5B)), arrow(),
+          labelBox('قرار', const Color(0xFF8A55B5)), arrow(),
+          labelBox('نتيجة', const Color(0xFFB7791F)),
+        ]));
+      case 'arrays':
+        return Center(child: Wrap(alignment: WrapAlignment.center, spacing: 4 * scale, children: [
+          for (final item in ['0\\nأحمر', '1\\nأخضر', '2\\nأزرق'])
+            Container(width: 66 * scale, padding: EdgeInsets.all(8 * scale), decoration: BoxDecoration(color: const Color(0xFFE1F1E8), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFF8CB9A0))), child: Text(item, textAlign: TextAlign.center, style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.bold))),
+        ]));
+      case 'oop':
+        return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          node('الصنف', Icons.schema, const Color(0xFF8A55B5)),
+          Icon(Icons.arrow_downward, size: 22 * scale, color: const Color(0xFF7B9A8B)),
+          Wrap(spacing: 8 * scale, children: [labelBox('كائن 1', const Color(0xFF2378A5)), labelBox('كائن 2', const Color(0xFF087F5B))]),
+        ]));
+      case 'dart-null':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6 * scale, children: [
+          labelBox('قيمة null', const Color(0xFFB34E42)), arrow(),
+          labelBox('??', const Color(0xFF8A55B5)), arrow(),
+          labelBox('قيمة بديلة', const Color(0xFF087F5B)),
+        ]));
+      case 'async':
+        return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          node('طلب المهمة', Icons.play_circle_outline, const Color(0xFF2378A5)),
+          Icon(Icons.arrow_downward, size: 20 * scale, color: const Color(0xFF7B9A8B)),
+          node('انتظار Future', Icons.hourglass_bottom, const Color(0xFFB7791F)),
+          Icon(Icons.arrow_downward, size: 20 * scale, color: const Color(0xFF7B9A8B)),
+          node('النتيجة', Icons.check_circle_outline, const Color(0xFF087F5B)),
+        ]));
+      case 'flutter-state':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 7 * scale, children: [
+          node('تفاعل', Icons.touch_app, const Color(0xFF2378A5)), arrow(),
+          node('تغيير State', Icons.tune, const Color(0xFF8A55B5)), arrow(),
+          node('تحديث الواجهة', Icons.refresh, const Color(0xFF087F5B)),
+        ]));
+      case 'navigation':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 7 * scale, children: [
+          node('الرئيسية', Icons.home, const Color(0xFF2378A5)), arrow(),
+          node('التفاصيل', Icons.article_outlined, const Color(0xFF087F5B)), arrow(),
+          node('رجوع', Icons.reply, const Color(0xFFB7791F)),
+        ]));
+      case 'responsive':
+        return Center(child: Wrap(alignment: WrapAlignment.center, spacing: 8 * scale, runSpacing: 8, children: [
+          node('هاتف', Icons.phone_android, const Color(0xFF2378A5)),
+          node('لوحي', Icons.tablet, const Color(0xFF087F5B)),
+          node('حاسوب', Icons.desktop_windows, const Color(0xFF8A55B5)),
+        ]));
+      case 'forms':
+        return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          node('تسمية الحقل', Icons.label_outline, const Color(0xFF2378A5)),
+          Icon(Icons.arrow_downward, size: 18 * scale, color: const Color(0xFF7B9A8B)),
+          node('إدخال البيانات', Icons.edit_note, const Color(0xFF087F5B)),
+          Icon(Icons.arrow_downward, size: 18 * scale, color: const Color(0xFF7B9A8B)),
+          node('التحقق والإرسال', Icons.verified_outlined, const Color(0xFFB7791F)),
+        ]));
+      case 'sql':
+        return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          node('جدول الطلاب', Icons.table_chart, const Color(0xFF2378A5)),
+          Wrap(spacing: 5 * scale, children: [labelBox('id', const Color(0xFF8A55B5)), labelBox('name', const Color(0xFF087F5B)), labelBox('score', const Color(0xFFB7791F))]),
+        ]));
+      case 'joins':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6 * scale, children: [
+          labelBox('المستخدمون', const Color(0xFF2378A5)), arrow(),
+          labelBox('مفتاح مشترك', const Color(0xFF8A55B5)), arrow(),
+          labelBox('الملاحظات', const Color(0xFF087F5B)),
+        ]));
+      case 'api':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 7 * scale, children: [
+          node('التطبيق', Icons.phone_android, const Color(0xFF2378A5)), arrow(),
+          node('API', Icons.swap_horiz, const Color(0xFF8A55B5)), arrow(),
+          node('استجابة', Icons.data_object, const Color(0xFF087F5B)),
+        ]));
+      case 'auth':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6 * scale, children: [
+          labelBox('هوية', const Color(0xFF2378A5)), arrow(),
+          labelBox('صلاحيات', const Color(0xFF8A55B5)), arrow(),
+          labelBox('وصول آمن', const Color(0xFF087F5B)),
+        ]));
+      case 'ml':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 5 * scale, runSpacing: 8, children: [
+          labelBox('تدريب', const Color(0xFF2378A5)), arrow(),
+          labelBox('تحقق', const Color(0xFF8A55B5)), arrow(),
+          labelBox('اختبار', const Color(0xFF087F5B)),
+        ]));
+      case 'prompt':
+        return Center(child: Wrap(alignment: WrapAlignment.center, spacing: 6 * scale, runSpacing: 8, children: [
+          labelBox('السياق', const Color(0xFF2378A5)),
+          labelBox('المهمة', const Color(0xFF087F5B)),
+          labelBox('القيود', const Color(0xFF8A55B5)),
+          labelBox('شكل الإجابة', const Color(0xFFB7791F)),
+        ]));
+      case 'git-branch':
+        return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          node('main', Icons.account_tree, const Color(0xFF2378A5)),
+          Icon(Icons.call_split, size: 24 * scale, color: const Color(0xFF7B9A8B)),
+          Wrap(spacing: 8 * scale, children: [labelBox('feature', const Color(0xFF8A55B5)), labelBox('مراجعة PR', const Color(0xFF087F5B))]),
+        ]));
+      case 'testing':
+        return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          labelBox('اختبار الوحدة', const Color(0xFF087F5B)),
+          Icon(Icons.arrow_downward, size: 18 * scale, color: const Color(0xFF7B9A8B)),
+          labelBox('اختبار الواجهة', const Color(0xFF2378A5)),
+          Icon(Icons.arrow_downward, size: 18 * scale, color: const Color(0xFF7B9A8B)),
+          labelBox('اختبار التكامل', const Color(0xFF8A55B5)),
+        ]));
+      case 'debugging':
+        return Center(child: Wrap(alignment: WrapAlignment.center, spacing: 5 * scale, runSpacing: 8, children: [
+          labelBox('إعادة المشكلة', const Color(0xFF2378A5)), arrow(),
+          labelBox('الفحص', const Color(0xFF8A55B5)), arrow(),
+          labelBox('الإصلاح', const Color(0xFF087F5B)), arrow(),
+          labelBox('التحقق', const Color(0xFFB7791F)),
+        ]));
+      case 'clean-architecture':
+        return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          labelBox('واجهة المستخدم', const Color(0xFF2378A5)),
+          Icon(Icons.arrow_downward, size: 18 * scale, color: const Color(0xFF7B9A8B)),
+          labelBox('منطق العمل', const Color(0xFF8A55B5)),
+          Icon(Icons.arrow_downward, size: 18 * scale, color: const Color(0xFF7B9A8B)),
+          labelBox('مستودع البيانات', const Color(0xFF087F5B)),
+        ]));
+      case 'ci-cd':
+        return Center(child: Wrap(alignment: WrapAlignment.center, spacing: 5 * scale, runSpacing: 8, children: [
+          labelBox('Commit', const Color(0xFF2378A5)), arrow(),
+          labelBox('فحص', const Color(0xFF8A55B5)), arrow(),
+          labelBox('اختبار', const Color(0xFF087F5B)), arrow(),
+          labelBox('Build', const Color(0xFFB7791F)),
+        ]));
+      case 'offline-first':
+        return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6 * scale, children: [
+          node('تخزين محلي', Icons.storage, const Color(0xFF087F5B)), arrow(),
+          node('عمل دون نت', Icons.wifi_off, const Color(0xFF2378A5)), arrow(),
+          node('مزامنة لاحقاً', Icons.sync, const Color(0xFFB7791F)),
+        ]));
       default:
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8 * scale, runSpacing: 8, children: [
           node('فكرة', Icons.lightbulb_outline, const Color(0xFFB7791F)), arrow(),
