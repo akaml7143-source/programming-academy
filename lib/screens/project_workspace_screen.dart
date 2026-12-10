@@ -201,8 +201,11 @@ button {
   }
 
   void _onChanged() {
+    final sourceChanged = _files[_selectedFile] != _controller.text;
     _files[_selectedFile] = _controller.text;
-    if (_selectedFile.toLowerCase().endsWith('.py')) {
+    // Moving the caret or changing the selection must not switch the preview
+    // back to source mode. Reset the generated Python UI only after a real edit.
+    if (sourceChanged && _selectedFile.toLowerCase().endsWith('.py')) {
       _pythonUiPreview = null;
       _showPythonUiPreview = false;
       _showSourceInPhone = true;
