@@ -85,6 +85,34 @@ print("finished")
         with self.assertRaises(SafeExecutionError):
             self.execute(source)
 
+    def test_python_ui_toolkit_emits_an_app_preview(self):
+        previews = []
+        source = '''
+screen = ui_app(
+    "Kivo",
+    ui_column(
+        ui_text("Welcome to Kivo", size=26, bold=True),
+        ui_text("Sign in to continue"),
+        ui_button("Create Account"),
+        ui_input("Email address", "name@example.com"),
+    ),
+)
+'''
+        execute_user_source(source, lambda prompt="": "", lambda value: None,
+                            ui_fn=previews.append)
+        self.assertEqual(len(previews), 1)
+        self.assertEqual(previews[0]["title"], "Kivo")
+        self.assertEqual(previews[0]["body"]["type"], "column")
+        self.assertEqual(previews[0]["body"]["children"][2]["type"], "button")
+        self.assertEqual(previews[0]["body"]["children"][3]["label"], "Email address")
+
+    def test_python_ui_toolkit_sanitizes_color_values(self):
+        previews = []
+        source = 'ui_app("Demo", ui_text("Hello", color="url(file://private)"))'
+        execute_user_source(source, lambda prompt="": "", lambda value: None,
+                            ui_fn=previews.append)
+        self.assertEqual(previews[0]["body"]["color"], "#26352E")
+
     def test_unbounded_loop_stops(self):
         with self.assertRaises(SafeExecutionError):
             self.execute("while True: pass")

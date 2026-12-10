@@ -80,7 +80,12 @@ def execute_command(run_id, source):
                 pending_inputs.pop(request_id, None)
 
     try:
-        result = execute_user_source(source, read_input, send_output, cancelled)
+        def send_ui(spec):
+            emit("ui", run_id=run_id, ui=spec)
+
+        result = execute_user_source(
+            source, read_input, send_output, cancelled, send_ui
+        )
         emit("done", run_id=run_id, success=True, message=result)
     except Exception as error:
         emit("done", run_id=run_id, success=False, message=str(error)[:1500])

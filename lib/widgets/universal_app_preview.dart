@@ -63,10 +63,12 @@ class _UniversalAppPreviewState extends State<UniversalAppPreview> {
     final children = _children(node);
     switch (type) {
       case 'text':
+        final rawText = (node['text'] ?? '').toString();
+        final displayText = rawText.length > 2000 ? rawText.substring(0, 2000) : rawText;
         return Padding(
           padding: EdgeInsets.symmetric(vertical: _number(node['margin'], 4, max: 32)),
           child: Text(
-            (node['text'] ?? '').toString().characters.take(2000).toString(),
+            displayText,
             textAlign: _textAlign(node['align']),
             style: TextStyle(
               fontSize: _number(node['size'], 16, min: 9, max: 42),

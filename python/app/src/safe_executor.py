@@ -35,8 +35,9 @@ _CMP = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt,
 
 
 class _Runner:
-    def __init__(self, input_fn, output_fn, cancelled=None):
+    def __init__(self, input_fn, output_fn, cancelled=None, ui_fn=None):
         self.input_fn, self.output_fn, self.cancelled = input_fn, output_fn, cancelled
+        self.ui_fn = ui_fn
         self.steps, self.depth, self.output_size = 0, 0, 0
         self.deadline = time.monotonic() + 4.0
         self.builtins = {
@@ -45,6 +46,10 @@ class _Runner:
             "list": list, "max": max, "min": min, "round": round, "set": set,
             "sorted": sorted, "str": str, "sum": sum, "tuple": tuple, "zip": zip,
             "range": self.safe_range, "print": self.safe_print, "input": self.safe_input,
+            "ui_app": self.ui_app, "ui_text": self.ui_text,
+            "ui_button": self.ui_button, "ui_input": self.ui_input,
+            "ui_column": self.ui_column, "ui_row": self.ui_row,
+            "ui_card": self.ui_card, "ui_spacer": self.ui_spacer,
         }
 
     def tick(self):
@@ -78,6 +83,98 @@ class _Runner:
         value = self.input_fn(str(prompt))
         self.deadline += time.monotonic() - started
         return value
+
+    @staticmethod
+    def _ui_text(value, limit=2000):
+        return str(value)[:limit]
+
+    @staticmethod
+    def _ui_color(value, default):
+        if not isinstance(value, str):
+            return default
+        raw = value.strip()
+        if len(raw) not in (7, 9) or not raw.startswith("#"):
+            return default
+        if any(char not in "0123456789abcdefABCDEF" for char in raw[1:]):
+            return default
+        return raw
+
+    def _ui_size(self, value, default, minimum=0, maximum=500):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return default
+        return max(minimum, min(maximum, value))
+
+    def _ui_children(self, children):
+        if len(children) > 40:
+            raise SafeExecutionError("واجهة التطبيق تحتوي على عناصر أكثر من الحد المسموح.")
+        for child in children:
+            if not isinstance(child, dict):
+                raise SafeExecutionError("كل عنصر داخل الواجهة يجب أن يكون ناتج دالة ui_*. ")
+        return list(children)
+
+    def ui_text(self, text, size=16, color="#26352E", bold=False, align="center"):
+        return {
+            "type": "text",
+            "text": self._ui_text(text),
+            "size": self._ui_size(size, 16, 9, 42),
+            "color": self._ui_color(color, "#26352E"),
+            "bold": bool(bold),
+            "align": align if align in ("left", "right", "center", "start", "end") else "center",
+        }
+
+    def ui_button(self, text, variant="primary", color="#087F5B"):
+        return {
+            "type": "button",
+            "text": self._ui_text(text, 120),
+            "variant": variant if variant in ("primary", "outlined") else "primary",
+            "color": self._ui_color(color, "#087F5B"),
+        }
+
+    def ui_input(self, label, placeholder=""):
+        return {
+            "type": "input",
+            "label": self._ui_text(label, 120),
+            "placeholder": self._ui_text(placeholder, 160),
+        }
+
+    def ui_column(self, *children, spacing=12):
+        return {
+            "type": "column",
+            "spacing": self._ui_size(spacing, 12, 0, 48),
+            "children": self._ui_children(children),
+        }
+
+    def ui_row(self, *children, spacing=8):
+        return {
+            "type": "row",
+            "spacing": self._ui_size(spacing, 8, 0, 40),
+            "children": self._ui_children(children),
+        }
+
+    def ui_card(self, *children, background="#FFFFFF", padding=14, radius=16):
+        return {
+            "type": "card",
+            "background": self._ui_color(background, "#FFFFFF"),
+            "padding": self._ui_size(padding, 14, 0, 40),
+            "radius": self._ui_size(radius, 16, 0, 40),
+            "children": self._ui_children(children),
+        }
+
+    def ui_spacer(self, height=16):
+        return {"type": "spacer", "height": self._ui_size(height, 16, 0, 120)}
+
+    def ui_app(self, title, body, background="#F5F7F6", direction="rtl"):
+        if not isinstance(body, dict):
+            raise SafeExecutionError("ui_app يحتاج عنصراً من دوال ui_column أو ui_card أو ui_row.")
+        spec = {
+            "title": self._ui_text(title, 120),
+            "background": self._ui_color(background, "#F5F7F6"),
+            "direction": direction if direction in ("rtl", "ltr") else "rtl",
+            "body": body,
+        }
+        if self.ui_fn is not None:
+            self.ui_fn(spec)
+        return spec
 
     def check(self, value):
         if isinstance(value, str) and len(value) > 50000:
@@ -354,5 +451,5 @@ class _Runner:
         raise SafeExecutionError("هذا التعبير غير متاح: " + type(node).__name__)
 
 
-def execute_user_source(source, input_fn, output_fn, cancelled=None):
-    return _Runner(input_fn, output_fn, cancelled).run(source)
+def execute_user_source(source, input_fn, output_fn, cancelled=None, ui_fn=None):
+    return _Runner(input_fn, output_fn, cancelled, ui_fn).run(source)
