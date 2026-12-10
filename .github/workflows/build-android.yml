@@ -12,7 +12,7 @@ permissions:
 
 # Keep only the newest build for this branch; later commits supersede earlier runs.
 concurrency:
-  group: programming-academy-android-v2-${{ github.ref }}
+  group: programming-academy-android-v3-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
