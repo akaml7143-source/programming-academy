@@ -7,7 +7,7 @@ This document distinguishes implemented behavior from limited or unavailable cap
 - The main lab tab opens the multi-file Project Workspace.
 - Editor: syntax highlighting, line numbers, folding gutter, language-aware completion words, find/replace, indentation increase/decrease, line duplication, trailing-space cleanup, copy, and local autosave.
 - Projects: multiple HTML, CSS, JavaScript, Dart, and Python files; create, add, delete, switch, reopen, and export JSON.
-- Web preview: Android WebView with a restrictive Content Security Policy blocking network connections, frames, and form submission.
+- Web preview: Android WebView with a restrictive Content Security Policy blocking network connections, frames, and form submission. It is a preview surface only; it does not build APK files.
 - Python: embedded educational runtime with an AST allow-listed interpreter supporting a limited subset, interactive input(), print(), basic values, arithmetic, conditions, bounded loops, simple functions, and dictionary get().
 - Dart: D4rt interpreter with time/step limits and no user filesystem imports.
 - Challenges: 12 offline questions with explanations, progress, and saved best score.
@@ -42,4 +42,4 @@ This document distinguishes implemented behavior from limited or unavailable cap
 
 User code has no arbitrary system shell, user file, or network access. Time, step, source-size, and output limits apply to the restricted teaching interpreters. Never label text rendering as code execution, the experimental Flutter view as a full simulator, or the Academy APK as a learner-project APK.
 
-Previous build #63 passed dependency setup, Python runtime packaging/tests, Flutter analysis/tests, APK generation, and artifact upload. A fresh CI run is required after this source update. Physical Android device installation and interaction remain unverified.
+Build #77 (commit `d616fb0adfedec3f38796ffb7a7eeec6092f43fc`) passed dependency setup, Python runtime packaging/tests, Flutter analysis/tests, APK generation, and artifact upload. Artifact ID: `16341099473`. Physical Android device installation and interaction remain unverified; a new CI run is required after subsequent source changes.
