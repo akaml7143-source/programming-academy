@@ -116,3 +116,19 @@ Important: `app.preview.json` renders a visual UI specification. It does not com
 | Other source files | Source view, or a separate `app.preview.json` UI manifest |
 
 The workspace remains preview-only. It does not build APKs from learner projects. GitHub Actions builds the Academy application itself.
+
+## 5. Offline SQL runner | مشغّل SQL دون إنترنت
+
+Open a .sql file and run it in the workspace. The app uses an embedded SQLite database in memory; statements in one run share that temporary database. The database is closed after the run, so it starts clean the next time. No SQL source is sent to a server.
+
+افتح ملفاً بامتداد .sql وشغّل أوامره من مساحة العمل. يستخدم التطبيق قاعدة SQLite مضمّنة في الذاكرة؛ تتشارك الأوامر داخل التشغيل الواحد القاعدة المؤقتة نفسها، ثم تُغلق بعد اكتمال التشغيل لتبدأ نظيفة في المرة التالية. لا يُرسل كود SQL إلى أي خادم.
+
+The runner limits source size, statement count, result rows, and output size. External database attachment, extension loading, file-backed databases, recursive CTEs, and selected high-risk SQLite operations are blocked.
+
+يحدّ المشغّل حجم الكود وعدد الأوامر والصفوف والمخرجات. تُمنع أوامر ربط قواعد خارجية وتحميل الإضافات والوصول إلى قواعد ملفات خارجية وبعض العمليات التي قد تؤثر في استقرار التشغيل.
+
+## C and C++ offline status | حالة C وC++ دون إنترنت
+
+C and C++ files remain editable and can use app.preview.json to render a separate UI design in the virtual phone. This is a visual preview contract only; this release does not bundle a native C/C++ compiler, so those source files are not executed locally.
+
+تبقى ملفات C وC++ قابلة للتحرير، ويمكنها استخدام app.preview.json لعرض تصميم واجهة مستقل داخل الهاتف الافتراضي. هذا عقد للمعاينة البصرية فقط؛ لا تتضمن هذه النسخة مترجماً محلياً مضمّناً للغتي C وC++، لذلك لا يتم تنفيذ كود المصدر الخاص بهما على الجهاز.
