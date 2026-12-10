@@ -325,7 +325,7 @@ button {
         content: TextField(
           autofocus: true,
           onChanged: (text) => path = text.trim(),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: academyUi('اسم الملف ومساره'),
             hintText: academyUi('مثال: scripts/app.js'),
           ),
@@ -584,10 +584,10 @@ class AcademyPreview extends StatelessWidget {
         title: const AcademyUiText('بحث واستبدال'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(autofocus: true, onChanged: (value) => find = value,
-            decoration: const InputDecoration(labelText: 'النص المطلوب البحث عنه')),
+            decoration: InputDecoration(labelText: academyUi('النص المطلوب البحث عنه'))),
           const SizedBox(height: 10),
           TextField(onChanged: (value) => replacement = value,
-            decoration: const InputDecoration(labelText: 'استبدال بـ')),
+            decoration: InputDecoration(labelText: academyUi('استبدال بـ'))),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const AcademyUiText('إلغاء')),
@@ -804,7 +804,7 @@ class AcademyPreview extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             const Expanded(child: AcademyUiText('مشغّل Python التعليمي', style: TextStyle(fontWeight: FontWeight.bold))),
-            IconButton(tooltip: 'مسح المخرجات', onPressed: () => setState(() => _console = ''),
+            IconButton(tooltip: academyUi('مسح المخرجات'), onPressed: () => setState(() => _console = ''),
               icon: const Icon(Icons.delete_sweep_outlined)),
           ]),
           const AcademyUiText('يدعم المتغيرات والحسابات والشروط والحلقات والدوال وinput() وprint(). لا يسمح باستيراد المكتبات أو الوصول للملفات والشبكة.',
@@ -818,13 +818,13 @@ class AcademyPreview extends StatelessWidget {
           ]),
           if (_pythonInputRequest != null) ...[
             const SizedBox(height: 8),
-            Text(_pythonPrompt.isEmpty ? 'أدخل قيمة:' : _pythonPrompt,
+            Text(_pythonPrompt.isEmpty ? academyUi('أدخل قيمة:') : _pythonPrompt,
               style: const TextStyle(fontWeight: FontWeight.w600)),
             Row(children: [
               Expanded(child: TextField(controller: _pythonInput,
                 textDirection: TextDirection.ltr,
                 onSubmitted: (_) => _submitPythonInput(),
-                decoration: const InputDecoration(isDense: true, hintText: academyUi('اكتب الإدخال هنا'),
+                decoration: InputDecoration(isDense: true, hintText: academyUi('اكتب الإدخال هنا'),
                   border: OutlineInputBorder()))),
               IconButton(onPressed: _submitPythonInput,
                 icon: const Icon(Icons.send, color: Color(0xFF087F5B))),

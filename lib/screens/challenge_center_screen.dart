@@ -361,7 +361,7 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
                                         style: const TextStyle(color: Color(0xFF087F5B), height: 1.6),
                                       ),
                                       const SizedBox(height: 5),
-                                      if (!academyEnglish.value) if (!academyEnglish.value) Text(
+                                      if (!academyEnglish.value) Text(
                                         _selected == question.answer
                                             ? 'Correct. ${question.explanationEn}'
                                             : 'Correct answer: ${question.optionsEn[question.answer]}. ${question.explanationEn}',
