@@ -1323,6 +1323,7 @@ class AcademyPreview extends StatelessWidget {
                 spacing: 8,
                 children: [
                   FilledButton.icon(
+                    key: const ValueKey<String>('python-run-button'),
                     onPressed: _pythonRunning ? null : _runPython,
                     icon: const Icon(Icons.play_arrow),
                     label: const AcademyUiText('تشغيل'),
