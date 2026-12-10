@@ -102,7 +102,7 @@ void main() {
     expect(
       find.byWidgetPredicate((widget) =>
         widget is SelectableText &&
-        widget.data == 'I am learning Python\\nI will build useful apps',
+        widget.data == 'I am learning Python\nI will build useful apps',
       ),
       findsOneWidget,
     );
