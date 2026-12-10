@@ -56,6 +56,6 @@ CodeExecutionResult executeDartProgram(String source) {
   } on ExecutionTimeoutException {
     return CodeExecutionResult(success: false, output: academyUi('انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.'));
   } catch (error) {
-    return CodeExecutionResult(success: false, output: 'تعذّر تشغيل الكود:\n$error');
+    return CodeExecutionResult(success: false, output: '${academyUi('تعذّر تشغيل الكود:')}\n$error');
   }
 }

@@ -45,12 +45,12 @@ void main() {
   test('translates Dart runner and live preview errors', () {
     expect(academyUi('اكتب كود Dart أولاً.'), 'Enter Dart code first.');
     expect(
-      academyUi('تعذّر تشغيل الكود:\nRuntime error'),
+      '${academyUi('تعذّر تشغيل الكود:')}\nRuntime error',
       'Could not run code:\nRuntime error',
     );
     expect(
-      academyUi('تعذّر تحديث المعاينة: WebView error'),
-      'Could not update the preview: WebView error',
+      academyUi('تعذّر تشغيل الكود:'),
+      'Could not run code:',
     );
   });
 

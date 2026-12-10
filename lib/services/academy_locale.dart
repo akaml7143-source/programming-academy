@@ -375,6 +375,7 @@ const Map<String, String> _academyEnglishUi = {
   "أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.": "The lab stopped the program because it exceeded the execution-step limit.",
   "انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.": "The time limit was reached. Check loops and lengthy operations.",
   "اكتمل التنفيذ. لم يطبع البرنامج أي مخرجات.": "Execution completed. The program produced no output.",
+  "تعذّر تشغيل الكود:": "Could not run code:",
   "زر": "Button",
 };
 
@@ -384,7 +385,6 @@ const Map<String, String> _academyEnglishPrefixes = {
   'الدالة غير معروفة أو غير مسموحة: ': 'Unknown or disallowed function: ',
   'المتغير غير معرّف: ': 'Undefined variable: ',
   'هذا التعبير غير متاح: ': 'This expression is not supported: ',
-  'تعذّر تشغيل الكود:\n': 'Could not run code:\\n',
   'تعذّر تحديث المعاينة: ': 'Could not update the preview: ',
   'تم الضغط على: ': 'Pressed: ',
 };

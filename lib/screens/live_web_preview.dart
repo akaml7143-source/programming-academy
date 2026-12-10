@@ -216,7 +216,7 @@ class SafeHtmlPreview extends StatelessWidget {
             onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(academyEnglish.value ? 'Tapped: $value' : 'تم الضغط على: $value')),
             ),
-            child: Text(value.isEmpty ? 'زر' : value),
+            child: Text(value.isEmpty ? (academyEnglish.value ? 'Button' : 'زر') : value),
           ),
         ));
       } else {
