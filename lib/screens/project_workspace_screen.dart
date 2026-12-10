@@ -902,7 +902,7 @@ class AcademyPreview extends StatelessWidget {
             ]),
           ),
           SizedBox(
-            height: 380,
+            height: 420,
             child: CodeTheme(
               data: CodeThemeData(styles: monokaiSublimeTheme),
               child: CodeField(
