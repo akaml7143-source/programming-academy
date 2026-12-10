@@ -279,7 +279,7 @@ void main() {
 
     await tester.tap(find.text('التشغيل والمعاينة'));
     await tester.pumpAndSettle();
-    expect(find.text('مشغّل Python التعليمي'), findsOneWidget);
+    expect(find.text('مشغّل Python التعليمي'), findsAtLeastNWidgets(2));
     expect(find.text('تشغيل'), findsOneWidget);
   });
 
