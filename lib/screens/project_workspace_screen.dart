@@ -1111,6 +1111,7 @@ class AcademyPreview extends StatelessWidget {
       VoidCallback onPressed,
     ) {
       return flutter.GestureDetector(
+        key: ValueKey<String>('preview-mode-$label'),
         behavior: flutter.HitTestBehavior.opaque,
         onTap: selected ? null : onPressed,
         child: flutter.Container(
