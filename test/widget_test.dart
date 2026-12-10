@@ -279,8 +279,12 @@ void main() {
 
     await tester.tap(find.text('التشغيل والمعاينة'));
     await tester.pumpAndSettle();
-    expect(find.text('تشغيل'), findsOneWidget);
-    expect(find.textContaining('يدعم المتغيرات والحسابات'), findsOneWidget);
+    final previewModes = tester.widgetList<ChoiceChip>(
+      find.byType(ChoiceChip),
+    ).toList();
+    expect(previewModes, hasLength(2));
+    expect(previewModes.last.selected, isTrue);
+    expect(find.byType(FilledButton), findsOneWidget);
   });
 
 
