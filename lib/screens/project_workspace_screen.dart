@@ -1233,7 +1233,7 @@ class AcademyPreview extends StatelessWidget {
         footer: academyUi('مشغّل Dart محدود الصلاحيات'),
         child: Column(
           children: [
-            _phonePreviewModeBar(),
+
             Expanded(
               child: _showSourceInPhone
                   ? _phoneSourceBody()
@@ -1512,6 +1512,11 @@ class AcademyPreview extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 const AcademyUiText('هذه الشاشة لعرض وتجربة الكود فقط، ولا تنشئ ملفات APK.', style: TextStyle(fontSize: 11, color: Color(0xFF64766D))),
+                if ((_selectedFile.toLowerCase().endsWith('.py') ||
+                        _selectedFile.toLowerCase().endsWith('.dart')) &&
+                    !_showFlutter &&
+                    _flutterPreviewClassName == null)
+                  _phonePreviewModeBar(),
                 const SizedBox(height: 8),
                 Expanded(
                   child: Card(
