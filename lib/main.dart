@@ -31,6 +31,7 @@ class AcademyApp extends StatelessWidget {
       builder: (context, isEnglish, _) => MaterialApp(
       locale: Locale(isEnglish ? 'en' : 'ar'),
       supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       title: 'Programming Academy',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
