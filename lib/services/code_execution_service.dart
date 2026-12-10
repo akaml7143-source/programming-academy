@@ -10,10 +10,10 @@ class CodeExecutionResult {
 /// Runs a restricted Dart interpreter without filesystem or network permissions.
 CodeExecutionResult executeDartProgram(String source) {
   if (source.trim().isEmpty) {
-    return const CodeExecutionResult(success: false, output: academyUi('اكتب كود Dart أولاً.'));
+    return CodeExecutionResult(success: false, output: academyUi('اكتب كود Dart أولاً.'));
   }
   if (source.length > 20000) {
-    return const CodeExecutionResult(success: false, output: academyUi('الكود أطول من الحد المسموح (20000 حرف).'));
+    return CodeExecutionResult(success: false, output: academyUi('الكود أطول من الحد المسموح (20000 حرف).'));
   }
   final output = StringBuffer();
   var outputLength = 0;
@@ -30,7 +30,7 @@ CodeExecutionResult executeDartProgram(String source) {
   );
   if (forbidden.hasMatch(source) ||
       RegExp(r'^\s*(?:part|part\s+of)\b', multiLine: true).hasMatch(source)) {
-    return const CodeExecutionResult(
+    return CodeExecutionResult(
       success: false,
       output: academyUi('لا يسمح باستيراد هذه المكتبات أو ملفات المشروع الخارجية في مختبر Dart.'),
     );
@@ -52,9 +52,9 @@ CodeExecutionResult executeDartProgram(String source) {
       output: combined.isEmpty ? academyUi('اكتمل التنفيذ. لم يطبع البرنامج أي مخرجات.') : combined,
     );
   } on ExecutionLimitException {
-    return const CodeExecutionResult(success: false, output: academyUi('أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.'));
+    return CodeExecutionResult(success: false, output: academyUi('أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.'));
   } on ExecutionTimeoutException {
-    return const CodeExecutionResult(success: false, output: academyUi('انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.'));
+    return CodeExecutionResult(success: false, output: academyUi('انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.'));
   } catch (error) {
     return CodeExecutionResult(success: false, output: 'تعذّر تشغيل الكود:\n$error');
   }

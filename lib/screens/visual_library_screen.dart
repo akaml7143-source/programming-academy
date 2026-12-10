@@ -1,3 +1,4 @@
+import '../services/academy_locale.dart';
 import 'package:material_ui/material_ui.dart';
 
 class VisualTopic {
@@ -740,10 +741,10 @@ class _VisualLibraryScreenState extends State<VisualLibraryScreen> {
     }).toList(growable: false);
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('المكتبة الصورية'),
+          title: const AcademyUiText('المكتبة الصورية'),
           actions: const [Padding(padding: EdgeInsetsDirectional.only(end: 16), child: Icon(Icons.auto_awesome, color: Color(0xFF087F5B)))],
         ),
         body: Center(
@@ -765,16 +766,16 @@ class _VisualLibraryScreenState extends State<VisualLibraryScreen> {
                   child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text('افهم البرمجة بعينك', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                      AcademyUiText('افهم البرمجة بعينك', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
                       SizedBox(height: 6),
                       Text('Visual learning library', textDirection: TextDirection.ltr, style: TextStyle(color: Color(0xFFD6F3E7), fontSize: 13)),
                       SizedBox(height: 4),
-                      Text('مخططات ورسومات مبسطة تشرح المفاهيم قبل أن تكتب الكود بنفسك.', style: TextStyle(color: Colors.white, height: 1.6)),
+                      AcademyUiText('مخططات ورسومات مبسطة تشرح المفاهيم قبل أن تكتب الكود بنفسك.', style: TextStyle(color: Colors.white, height: 1.6)),
                     ],
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Text('ابحث في المكتبة | Search the library', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const AcademyUiText('ابحث في المكتبة | Search the library', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 8),
                 TextField(
                   onChanged: (value) => setState(() => searchQuery = value),
@@ -788,7 +789,7 @@ class _VisualLibraryScreenState extends State<VisualLibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text('اختر المجال', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                const AcademyUiText('اختر المجال', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 10),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -796,7 +797,7 @@ class _VisualLibraryScreenState extends State<VisualLibraryScreen> {
                     children: categories.map((category) => Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
                       child: ChoiceChip(
-                        label: Text(category),
+                        label: Text(academyUi(category)),
                         selected: selectedCategory == category,
                         onSelected: (_) => setState(() => selectedCategory = category),
                       ),
@@ -857,16 +858,16 @@ class _VisualTopicCard extends StatelessWidget {
                 child: FittedBox(fit: BoxFit.scaleDown, child: _DiagramPreview(type: topic.diagram, labels: topic.diagramSteps)),
               ),
               const SizedBox(height: 12),
-              Text(topic.category, style: const TextStyle(color: Color(0xFF087F5B), fontSize: 11, fontWeight: FontWeight.bold)),
+              Text(academyUi(topic.category), style: const TextStyle(color: Color(0xFF087F5B), fontSize: 11, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text(topic.titleAr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(academyEnglish.value ? topic.titleEn : topic.titleAr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 3),
               Text(topic.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 11)),
               const SizedBox(height: 8),
               const Row(
                 children: [
                   Spacer(),
-                  Text('شاهد الشرح', style: TextStyle(color: Color(0xFF087F5B), fontWeight: FontWeight.w600, fontSize: 12)),
+                  AcademyUiText('شاهد الشرح', style: TextStyle(color: Color(0xFF087F5B), fontWeight: FontWeight.w600, fontSize: 12)),
                   SizedBox(width: 4),
                   Icon(Icons.arrow_back_rounded, color: Color(0xFF087F5B), size: 16),
                 ],
@@ -887,9 +888,9 @@ class VisualTopicDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: Text(topic.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: AppBar(title: Text(academyEnglish.value ? topic.titleEn : topic.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 850),
@@ -898,7 +899,7 @@ class VisualTopicDetailsScreen extends StatelessWidget {
               children: [
                 Text(topic.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 13)),
                 const SizedBox(height: 5),
-                Text(topic.titleAr, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+                Text(academyEnglish.value ? topic.titleEn : topic.titleAr, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
                 const SizedBox(height: 14),
                 Card(
                   child: Padding(
@@ -906,7 +907,7 @@ class VisualTopicDetailsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('الرسم التوضيحي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        const AcademyUiText('الرسم التوضيحي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 14),
                         Container(
                           constraints: const BoxConstraints(minHeight: 190),
@@ -925,11 +926,11 @@ class VisualTopicDetailsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('الفكرة ببساطة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        const AcademyUiText('الفكرة ببساطة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 8),
-                        Text(topic.explanationEn, textDirection: TextDirection.ltr, textAlign: TextAlign.left, style: const TextStyle(color: Colors.blueGrey, height: 1.5)),
+                        if (!academyEnglish.value) Text(topic.explanationEn, textDirection: TextDirection.ltr, textAlign: TextAlign.left, style: const TextStyle(color: Colors.blueGrey, height: 1.5)),
                         const SizedBox(height: 6),
-                        Text(topic.explanationAr, style: const TextStyle(height: 1.7, fontSize: 14)),
+                        Text(academyEnglish.value ? topic.explanationEn : topic.explanationAr, style: const TextStyle(height: 1.7, fontSize: 14)),
                       ],
                     ),
                   ),
@@ -941,7 +942,7 @@ class VisualTopicDetailsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('مثال برمجي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        const AcademyUiText('مثال برمجي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 10),
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -949,7 +950,7 @@ class VisualTopicDetailsScreen extends StatelessWidget {
                           child: SelectableText(topic.code, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: Color(0xFFB8F0D4), height: 1.6)),
                         ),
                         const SizedBox(height: 8),
-                        if (!academyEnglish.value) Text(topic.codeAr, style: const TextStyle(height: 1.6)),
+                        if (!academyEnglish.value) if (!academyEnglish.value) Text(topic.codeAr, style: const TextStyle(height: 1.6)),
                       ],
                     ),
                   ),
@@ -985,7 +986,7 @@ class _DiagramPreview extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 22 * scale),
           SizedBox(height: 4 * scale),
-          Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.bold, color: const Color(0xFF244438))),
+          Text(academyUi(label), textAlign: TextAlign.center, style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.bold, color: const Color(0xFF244438))),
         ],
       ),
     );
@@ -993,7 +994,7 @@ class _DiagramPreview extends StatelessWidget {
     Widget labelBox(String text, Color color) => Container(
       padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 10 * scale),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: 0.4))),
-      child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 12 * scale, fontWeight: FontWeight.bold, color: const Color(0xFF244438))),
+      child: Text(academyUi(text), textAlign: TextAlign.center, style: TextStyle(fontSize: 12 * scale, fontWeight: FontWeight.bold, color: const Color(0xFF244438))),
     );
 
     switch (type) {
@@ -1014,8 +1015,8 @@ class _DiagramPreview extends StatelessWidget {
           labelBox('هل الدرجة ≥ 50 ؟', const Color(0xFF8A55B5)),
           Icon(Icons.call_split, size: 28 * scale, color: const Color(0xFF7B9A8B)),
           Wrap(alignment: WrapAlignment.center, spacing: 18, children: [
-            Column(children: [const Text('نعم', style: TextStyle(color: Color(0xFF087F5B), fontWeight: FontWeight.bold)), labelBox('ناجح', const Color(0xFF087F5B))]),
-            Column(children: [const Text('لا', style: TextStyle(color: Color(0xFFB34E42), fontWeight: FontWeight.bold)), labelBox('حاول ثانية', const Color(0xFFB34E42))]),
+            Column(children: [const AcademyUiText('نعم', style: TextStyle(color: Color(0xFF087F5B), fontWeight: FontWeight.bold)), labelBox('ناجح', const Color(0xFF087F5B))]),
+            Column(children: [const AcademyUiText('لا', style: TextStyle(color: Color(0xFFB34E42), fontWeight: FontWeight.bold)), labelBox('حاول ثانية', const Color(0xFFB34E42))]),
           ]),
         ]));
       case 'loop':
@@ -1023,7 +1024,7 @@ class _DiagramPreview extends StatelessWidget {
           Icon(Icons.repeat_rounded, size: 48 * scale, color: const Color(0xFF087F5B)),
           labelBox('1  ←  2  ←  3', const Color(0xFF087F5B)),
           const SizedBox(height: 6),
-          Text('تتكرر التعليمات ثم تنتهي', style: TextStyle(fontSize: 11 * scale, color: const Color(0xFF52645C))),
+          AcademyUiText(academyUi('تتكرر التعليمات ثم تنتهي'), style: TextStyle(fontSize: 11 * scale, color: const Color(0xFF52645C))),
         ]));
       case 'function':
         return Center(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8 * scale, children: [
@@ -1258,7 +1259,7 @@ class _ProjectJourneyCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('رحلتك من الفكرة إلى التطبيق', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+            const AcademyUiText('رحلتك من الفكرة إلى التطبيق', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
             const Text('From idea to a real application', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey, fontSize: 11)),
             const SizedBox(height: 12),
             ...steps.asMap().entries.map((entry) => Padding(

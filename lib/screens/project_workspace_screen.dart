@@ -1,3 +1,4 @@
+import '../services/academy_locale.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -228,7 +229,7 @@ button {
     final value = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('مشروع جديد'),
+        title: const AcademyUiText('مشروع جديد'),
         content: TextField(
           autofocus: true,
           onChanged: (text) => name = text,
@@ -237,14 +238,14 @@ button {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const AcademyUiText('إلغاء'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(
               dialogContext,
               name.trim().isEmpty ? 'مشروع جديد' : name.trim(),
             ),
-            child: const Text('إنشاء'),
+            child: const AcademyUiText('إنشاء'),
           ),
         ],
       ),
@@ -280,15 +281,14 @@ button {
           children: [
             const Padding(
               padding: EdgeInsets.all(16),
-              child: Text(
-                'مكتبة مشاريعي',
+              child: AcademyUiText('مكتبة مشاريعي',
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
               ),
             ),
             ..._projects.map((project) => ListTile(
                   leading: const Icon(Icons.folder_outlined, color: Color(0xFF087F5B)),
                   title: Text(project['name'] as String),
-                  subtitle: Text('${(project['files'] as Map).length} ملف'),
+                  subtitle: Text(academyEnglish.value ? '${(project['files'] as Map).length} files' : '${(project['files'] as Map).length} ملف'),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _controller.removeListener(_onChanged);
@@ -304,7 +304,7 @@ button {
                 )),
             ListTile(
               leading: const Icon(Icons.add_circle_outline),
-              title: const Text('إنشاء مشروع جديد'),
+              title: const AcademyUiText('إنشاء مشروع جديد'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _newProject();
@@ -321,7 +321,7 @@ button {
     final value = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('إضافة ملف'),
+        title: const AcademyUiText('إضافة ملف'),
         content: TextField(
           autofocus: true,
           onChanged: (text) => path = text.trim(),
@@ -333,11 +333,11 @@ button {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const AcademyUiText('إلغاء'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, path),
-            child: const Text('إضافة'),
+            child: const AcademyUiText('إضافة'),
           ),
         ],
       ),
@@ -380,11 +380,11 @@ class AcademyPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('تطبيقي الأول')),
+        appBar: AppBar(title: const AcademyUiText('تطبيقي الأول')),
         body: Center(
           child: ElevatedButton(
             onPressed: () {},
-            child: const Text('مرحباً بك'),
+            child: const AcademyUiText('مرحباً بك'),
           ),
         ),
       ),
@@ -476,7 +476,7 @@ class AcademyPreview extends StatelessWidget {
             _pythonInputRequest = null;
             _pythonPrompt = '';
           });
-          if (message.isNotEmpty) _appendConsole('\n$message\n');
+          if (message.isNotEmpty) _appendConsole('\n${academyUi(message)}\n');
         }
         break;
     }
@@ -497,13 +497,13 @@ class AcademyPreview extends StatelessWidget {
       _pythonInputRequest = null;
       _pythonPrompt = '';
     });
-    _appendConsole('تشغيل Python...\n');
+    _appendConsole(academyEnglish.value ? 'Running Python...\n' : 'تشغيل Python...\n');
     try {
       await PythonRuntimeService.instance.runCode(source, runId: runId);
     } catch (error) {
       if (!mounted) return;
       setState(() => _pythonRunning = false);
-      _appendConsole('تعذّر تشغيل Python: $error\n');
+      _appendConsole(academyEnglish.value ? 'Could not run Python: $error\n' : 'تعذّر تشغيل Python: $error\n');
     }
   }
 
@@ -520,7 +520,7 @@ class AcademyPreview extends StatelessWidget {
     try {
       await PythonRuntimeService.instance.submitInput(requestId, value);
     } catch (error) {
-      _appendConsole('تعذّر إرسال الإدخال: $error\n');
+      _appendConsole(academyEnglish.value ? 'Could not send input: $error\n' : 'تعذّر إرسال الإدخال: $error\n');
     }
   }
 
@@ -581,7 +581,7 @@ class AcademyPreview extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('بحث واستبدال'),
+        title: const AcademyUiText('بحث واستبدال'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(autofocus: true, onChanged: (value) => find = value,
             decoration: const InputDecoration(labelText: 'النص المطلوب البحث عنه')),
@@ -590,7 +590,7 @@ class AcademyPreview extends StatelessWidget {
             decoration: const InputDecoration(labelText: 'استبدال بـ')),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const AcademyUiText('إلغاء')),
           FilledButton(
             onPressed: () {
               if (find.isNotEmpty) {
@@ -602,7 +602,7 @@ class AcademyPreview extends StatelessWidget {
               }
               Navigator.pop(dialogContext);
             },
-            child: const Text('استبدال الكل'),
+            child: const AcademyUiText('استبدال الكل'),
           ),
         ],
       ),
@@ -663,7 +663,7 @@ class AcademyPreview extends StatelessWidget {
   }
 
   void _message(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(academyUi(text))));
   }
 
   Widget _flutterPreview() {
@@ -672,7 +672,7 @@ class AcademyPreview extends StatelessWidget {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(18),
-          child: Text('أضف class AcademyPreview extends StatelessWidget حتى تعرض واجهتك هنا.', textAlign: TextAlign.center),
+          child: AcademyUiText('أضف class AcademyPreview extends StatelessWidget حتى تعرض واجهتك هنا.', textAlign: TextAlign.center),
         ),
       );
     }
@@ -731,7 +731,7 @@ class AcademyPreview extends StatelessWidget {
                 onPressed: _duplicateCurrentLine,
                 icon: const Icon(Icons.content_copy, color: Color(0xFFC3D7CE), size: 18)),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                child: Text('${_controller.text.split('\n').length} سطر • ${_controller.text.length} حرف',
+                child: Text(academyEnglish.value ? '${_controller.text.split('\n').length} lines • ${_controller.text.length} characters' : '${_controller.text.split('\n').length} سطر • ${_controller.text.length} حرف',
                   style: const TextStyle(color: Color(0xFF9DB7AA), fontSize: 10))),
             ]),
           ),
@@ -763,7 +763,7 @@ class AcademyPreview extends StatelessWidget {
             )),
         ActionChip(
           avatar: const Icon(Icons.add, size: 16),
-          label: const Text('إضافة ملف'),
+          label: const AcademyUiText('إضافة ملف'),
           onPressed: _addFile,
         ),
       ],
@@ -777,14 +777,14 @@ class AcademyPreview extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
-            const Text('مشغّل Dart محدود الصلاحيات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+            const AcademyUiText('مشغّل Dart محدود الصلاحيات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
             const SizedBox(height: 7),
-            const Text('يشغّل main() ويعرض print() والقيمة الراجعة، مع حد للوقت والخطوات ومن دون صلاحيات ملفات أو شبكة أو عمليات نظام.'),
+            const AcademyUiText('يشغّل main() ويعرض print() والقيمة الراجعة، مع حد للوقت والخطوات ومن دون صلاحيات ملفات أو شبكة أو عمليات نظام.'),
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _runDart,
               icon: const Icon(Icons.play_arrow),
-              label: const Text('تشغيل Dart'),
+              label: const AcademyUiText('تشغيل Dart'),
             ),
             if (_console.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -803,19 +803,18 @@ class AcademyPreview extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Expanded(child: Text('مشغّل Python التعليمي', style: TextStyle(fontWeight: FontWeight.bold))),
+            const Expanded(child: AcademyUiText('مشغّل Python التعليمي', style: TextStyle(fontWeight: FontWeight.bold))),
             IconButton(tooltip: 'مسح المخرجات', onPressed: () => setState(() => _console = ''),
               icon: const Icon(Icons.delete_sweep_outlined)),
           ]),
-          const Text(
-            'يدعم المتغيرات والحسابات والشروط والحلقات والدوال وinput() وprint(). لا يسمح باستيراد المكتبات أو الوصول للملفات والشبكة.',
+          const AcademyUiText('يدعم المتغيرات والحسابات والشروط والحلقات والدوال وinput() وprint(). لا يسمح باستيراد المكتبات أو الوصول للملفات والشبكة.',
             style: TextStyle(fontSize: 11, height: 1.45)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, children: [
             FilledButton.icon(onPressed: _pythonRunning ? null : _runPython,
-              icon: const Icon(Icons.play_arrow), label: const Text('تشغيل')),
+              icon: const Icon(Icons.play_arrow), label: const AcademyUiText('تشغيل')),
             OutlinedButton.icon(onPressed: _pythonRunning ? _cancelPython : null,
-              icon: const Icon(Icons.stop), label: const Text('إيقاف')),
+              icon: const Icon(Icons.stop), label: const AcademyUiText('إيقاف')),
           ]),
           if (_pythonInputRequest != null) ...[
             const SizedBox(height: 8),
@@ -845,6 +844,21 @@ class AcademyPreview extends StatelessWidget {
         ]),
       );
     }
+    final path = _selectedFile.toLowerCase();
+    final isWebSource = path.endsWith('.html') || path.endsWith('.htm') ||
+        path.endsWith('.css') || path.endsWith('.js') || path.endsWith('.mjs');
+    if (!isWebSource) {
+      return Center(child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Text(
+          academyEnglish.value
+              ? 'This file is editable and saved, but no local runtime or visual renderer is installed for this language or data format. No fake execution result is shown.'
+              : 'هذا الملف قابل للتحرير والحفظ، لكن لا يوجد محرك تشغيل أو عارض محلي لهذه اللغة أو صيغة البيانات. لن نعرض نتيجة تشغيل وهمية.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Color(0xFF64766D), height: 1.6),
+        ),
+      ));
+    }
     final document = _webDocument();
     return widget.useNativePreview ? LiveWebPreview(source: document) : SafeHtmlPreview(source: document);
   }
@@ -871,7 +885,7 @@ class AcademyPreview extends StatelessWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
           title: Text(_projectName, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -906,8 +920,8 @@ class AcademyPreview extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    OutlinedButton.icon(onPressed: _addFlutterTemplate, icon: const Icon(Icons.phone_android), label: const Text('قالب Flutter')),
-                    OutlinedButton.icon(onPressed: _deleteFile, icon: const Icon(Icons.delete_outline), label: const Text('حذف الملف')),
+                    OutlinedButton.icon(onPressed: _addFlutterTemplate, icon: const Icon(Icons.phone_android), label: const AcademyUiText('قالب Flutter')),
+                    OutlinedButton.icon(onPressed: _deleteFile, icon: const Icon(Icons.delete_outline), label: const AcademyUiText('حذف الملف')),
                   ],
                 ),
               ],
@@ -917,14 +931,14 @@ class AcademyPreview extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(child: Text('المعاينة فقط', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                    const Expanded(child: AcademyUiText('المعاينة فقط', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
                     if (_files.containsKey('lib/main.dart'))
                       TextButton(onPressed: () => setState(() => _showFlutter = true), child: const Text('Flutter')),
-                    TextButton(onPressed: () => setState(() => _showFlutter = false), child: const Text('ويب')),
+                    TextButton(onPressed: () => setState(() => _showFlutter = false), child: const AcademyUiText('ويب')),
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text('هذه الشاشة لعرض وتجربة الكود فقط، ولا تنشئ ملفات APK.', style: TextStyle(fontSize: 11, color: Color(0xFF64766D))),
+                const AcademyUiText('هذه الشاشة لعرض وتجربة الكود فقط، ولا تنشئ ملفات APK.', style: TextStyle(fontSize: 11, color: Color(0xFF64766D))),
                 const SizedBox(height: 8),
                 Expanded(
                   child: Card(

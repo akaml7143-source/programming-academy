@@ -1,3 +1,4 @@
+import '../services/academy_locale.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -246,14 +247,14 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
   Widget build(BuildContext context) {
     final question = _questions[_index];
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('مركز التحديات والاختبارات | Challenge Center'),
+          title: const AcademyUiText('مركز التحديات والاختبارات | Challenge Center'),
           actions: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 14),
-              child: Center(child: Text('أفضل نتيجة: $_best/${_questions.length}')),
+              child: Center(child: Text(academyEnglish.value ? 'Best score: $_best/${_questions.length}' : 'أفضل نتيجة: $_best/${_questions.length}')),
             ),
           ],
         ),
@@ -298,9 +299,9 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    Text(question.prompt, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                    Text(academyEnglish.value ? question.promptEn : question.prompt, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                                     const SizedBox(height: 5),
-                                    Text(question.promptEn, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.blueGrey, fontSize: 13)),
+                                    if (!academyEnglish.value) Text(question.promptEn, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.blueGrey, fontSize: 13)),
                                   ],
                                 ),
                                 const SizedBox(height: 14),
@@ -336,9 +337,9 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
                                               child: Column(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
-                                                  Text(entry.value, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                                  Text(academyEnglish.value ? question.optionsEn[entry.key] : entry.value, style: const TextStyle(fontWeight: FontWeight.w600)),
                                                   const SizedBox(height: 3),
-                                                  Text(question.optionsEn[entry.key], textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.blueGrey, fontSize: 12)),
+                                                  if (!academyEnglish.value) Text(question.optionsEn[entry.key], textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.blueGrey, fontSize: 12)),
                                                 ],
                                               ),
                                             ),
@@ -354,13 +355,13 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
-                                        _selected == question.answer
-                                            ? 'إجابة صحيحة. ${question.explanation}'
-                                            : 'الإجابة الصحيحة: ${question.options[question.answer]}. ${question.explanation}',
+                                        academyEnglish.value
+                                            ? (_selected == question.answer ? 'Correct. ${question.explanationEn}' : 'Correct answer: ${question.optionsEn[question.answer]}. ${question.explanationEn}')
+                                            : (_selected == question.answer ? 'إجابة صحيحة. ${question.explanation}' : 'الإجابة الصحيحة: ${question.options[question.answer]}. ${question.explanation}'),
                                         style: const TextStyle(color: Color(0xFF087F5B), height: 1.6),
                                       ),
                                       const SizedBox(height: 5),
-                                      if (!academyEnglish.value) Text(
+                                      if (!academyEnglish.value) if (!academyEnglish.value) Text(
                                         _selected == question.answer
                                             ? 'Correct. ${question.explanationEn}'
                                             : 'Correct answer: ${question.optionsEn[question.answer]}. ${question.explanationEn}',
@@ -378,9 +379,9 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
                         FilledButton(
                           onPressed: _checked ? _next : (_selected == null ? null : _check),
                           child: Text(
-                            _checked
-                                ? (_index == _questions.length - 1 ? 'عرض النتيجة' : 'السؤال التالي')
-                                : 'تحقق من الإجابة',
+                            academyEnglish.value
+                                ? (_checked ? (_index == _questions.length - 1 ? 'Show results' : 'Next question') : 'Check answer')
+                                : (_checked ? (_index == _questions.length - 1 ? 'عرض النتيجة' : 'السؤال التالي') : 'تحقق من الإجابة'),
                           ),
                         ),
                       ],
@@ -402,13 +403,13 @@ class _ChallengeCenterScreenState extends State<ChallengeCenterScreen> {
           children: [
             const Icon(Icons.emoji_events_outlined, size: 54, color: Color(0xFFB7791F)),
             const SizedBox(height: 12),
-            const Text('أكملت التحدي! | Challenge completed', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 21)),
+            const AcademyUiText('أكملت التحدي! | Challenge completed', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 21)),
             const SizedBox(height: 10),
-            Text('نتيجتك: $_score من ${_questions.length} — $percentage%', style: const TextStyle(fontSize: 18, color: Color(0xFF087F5B))),
+            Text(academyEnglish.value ? 'Your score: $_score of ${_questions.length} — $percentage%' : 'نتيجتك: $_score من ${_questions.length} — $percentage%', style: const TextStyle(fontSize: 18, color: Color(0xFF087F5B))),
             const SizedBox(height: 8),
-            Text('أفضل نتيجة محفوظة: $_best من ${_questions.length}'),
+            Text(academyEnglish.value ? 'Saved best score: $_best of ${_questions.length}' : 'أفضل نتيجة محفوظة: $_best من ${_questions.length}'),
             const SizedBox(height: 16),
-            FilledButton.icon(onPressed: _restart, icon: const Icon(Icons.refresh), label: const Text('إعادة التحدي')),
+            FilledButton.icon(onPressed: _restart, icon: const Icon(Icons.refresh), label: const AcademyUiText('إعادة التحدي')),
           ],
         ),
       ),
