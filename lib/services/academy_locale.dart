@@ -384,7 +384,7 @@ const Map<String, String> _academyEnglishPrefixes = {
   'الدالة غير معروفة أو غير مسموحة: ': 'Unknown or disallowed function: ',
   'المتغير غير معرّف: ': 'Undefined variable: ',
   'هذا التعبير غير متاح: ': 'This expression is not supported: ',
-  'تعذّر تشغيل الكود:\\n': 'Could not run code:\\n',
+  'تعذّر تشغيل الكود:\n': 'Could not run code:\\n',
   'تعذّر تحديث المعاينة: ': 'Could not update the preview: ',
   'تم الضغط على: ': 'Pressed: ',
 };

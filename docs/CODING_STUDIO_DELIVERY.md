@@ -69,9 +69,9 @@ The existing local preference keys and project data schema are retained: `comple
 
 
 
-## Release-candidate verification — build #110
+## Release-candidate verification — build #116
 
-- Build #116 completed successfully for commit `26b626794090743b4de1ecf66a494b50450ae68c`.
+- Build #116 completed successfully for commit `a36c6906b5410da8c4051e00f8711d5abbcf7538`.
 - Python teaching-interpreter tests, Flutter analysis, Flutter tests, Android release APK packaging, and artifact upload passed in GitHub Actions.
 - The workflow artifact is `programming-academy-android`; this is the Academy app APK, not a learner-project APK.
 - The current UI pass extends Arabic/English coverage across the developer toolbox, editor controls, interpreter diagnostics, preview messages, lesson/progress views, and the visual library. Python and Dart runtime error messages are translated in the selected interface language. User-authored code, filenames, notes, and saved project names remain unchanged when the interface language changes.
