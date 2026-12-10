@@ -187,7 +187,7 @@ void main() {
     await tester.tap(find.text('8. الاختبارات والتحديات'));
     await tester.pumpAndSettle();
 
-    expect(find.text('مركز التحديات والاختبارات'), findsOneWidget);
+    expect(find.text('مركز التحديات والاختبارات | Challenge Center'), findsOneWidget);
     await tester.tap(find.text('إطفاء الجهاز'));
     await tester.pump();
     await tester.tap(find.text('تحقق من الإجابة'));
