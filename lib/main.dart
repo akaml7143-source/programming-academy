@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'services/academy_locale.dart';
 
 import 'data/academy_data.dart';
 import 'data/academy_curriculum_extension.dart';
@@ -24,7 +27,16 @@ class AcademyApp extends StatelessWidget {
       seedColor: const Color(0xFF087F5B),
       brightness: Brightness.light,
     );
-    return MaterialApp(
+    return ValueListenableBuilder<bool>(
+      valueListenable: academyEnglish,
+      builder: (context, isEnglish, _) => MaterialApp(
+      locale: Locale(isEnglish ? 'en' : 'ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       title: 'Programming Academy',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -45,6 +57,7 @@ class AcademyApp extends StatelessWidget {
         ),
       ),
       home: AcademyShell(useNativePreview: useNativePreview),
+      ),
     );
   }
 }
@@ -71,6 +84,7 @@ class _AcademyShellState extends State<AcademyShell> {
 
   Future<void> loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
+    academyEnglish.value = prefs.getBool('academy_language_english') ?? false;
     final saved = prefs.getStringList('completed_lessons') ?? <String>[];
     if (!mounted) return;
     setState(() {
@@ -85,6 +99,13 @@ class _AcademyShellState extends State<AcademyShell> {
     setState(() => completed = updated);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('completed_lessons', updated.toList());
+  }
+
+  Future<void> changeLanguage(bool english) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('academy_language_english', english);
+    academyEnglish.value = english;
+    if (mounted) setState(() => selectedIndex = 6);
   }
 
   void openLesson(AcademyLesson lesson) {
@@ -123,6 +144,7 @@ class _AcademyShellState extends State<AcademyShell> {
     if (loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final isEnglish = academyEnglish.value;
     final pages = <Widget>[
       HomeScreen(completed: completed, onOpenCourse: openCourse, onOpenLesson: openLesson, onOpenVisualLibrary: openVisualLibrary),
       CoursesScreen(completed: completed, onOpenCourse: openCourse),
@@ -130,21 +152,23 @@ class _AcademyShellState extends State<AcademyShell> {
       ProgressScreen(completed: completed),
       const GlossaryScreen(),
       DeveloperToolboxScreen(onOpenLab: () => setState(() => selectedIndex = 2), useNativePreview: widget.useNativePreview),
+      LanguageSettingsScreen(isEnglish: isEnglish, onChanged: changeLanguage),
     ];
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         body: SafeArea(child: pages[selectedIndex]),
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: (index) => setState(() => selectedIndex = index),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'الدورات'),
-            NavigationDestination(icon: Icon(Icons.code), label: 'المختبر'),
-            NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'إنجازاتي'),
-            NavigationDestination(icon: Icon(Icons.translate), label: 'المصطلحات'),
-            NavigationDestination(icon: Icon(Icons.build_circle_outlined), selectedIcon: Icon(Icons.build_circle), label: 'الأدوات'),
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: isEnglish ? 'Home' : 'الرئيسية'),
+            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: isEnglish ? 'Courses' : 'الدورات'),
+            NavigationDestination(icon: Icon(Icons.code), label: isEnglish ? 'Lab' : 'المختبر'),
+            NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: isEnglish ? 'Progress' : 'إنجازاتي'),
+            NavigationDestination(icon: Icon(Icons.translate), label: isEnglish ? 'Glossary' : 'المصطلحات'),
+            NavigationDestination(icon: Icon(Icons.build_circle_outlined), selectedIcon: Icon(Icons.build_circle), label: isEnglish ? 'Tools' : 'الأدوات'),
+            NavigationDestination(icon: Icon(Icons.language), selectedIcon: Icon(Icons.language), label: isEnglish ? 'Language' : 'اللغة'),
           ],
         ),
       ),
@@ -152,15 +176,47 @@ class _AcademyShellState extends State<AcademyShell> {
   }
 }
 
-class BilingualPair extends StatelessWidget {
-  const BilingualPair({
-    super.key,
-    required this.value,
-    this.center = false,
-    this.englishStyle,
-    this.arabicStyle,
-  });
+class LanguageSettingsScreen extends StatelessWidget {
+  const LanguageSettingsScreen({super.key, required this.isEnglish, required this.onChanged});
+  final bool isEnglish;
+  final ValueChanged<bool> onChanged;
 
+  @override
+  Widget build(BuildContext context) => PageFrame(
+    child: ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        Text(isEnglish ? 'Language settings' : 'إعدادات اللغة',
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+        const SizedBox(height: 8),
+        Text(isEnglish
+          ? 'Choose the language used for learning content and main navigation. Your lessons, notes, and projects are kept.'
+          : 'اختر لغة محتوى التعلم والتنقل الرئيسي. لن تتأثر الدروس المحفوظة أو الملاحظات أو المشاريع عند تغيير اللغة.',
+          textAlign: isEnglish ? TextAlign.left : TextAlign.right,
+          style: const TextStyle(height: 1.6, color: Color(0xFF52645C))),
+        const SizedBox(height: 20),
+        Card(child: ListTile(
+          leading: const Icon(Icons.translate, color: Color(0xFF087F5B)),
+          title: const Text('العربية'), subtitle: const Text('Arabic'),
+          trailing: Icon(isEnglish ? Icons.radio_button_unchecked : Icons.radio_button_checked, color: const Color(0xFF087F5B)),
+          onTap: () => onChanged(false))),
+        Card(child: ListTile(
+          leading: const Icon(Icons.language, color: Color(0xFF087F5B)),
+          title: const Text('English'), subtitle: const Text('English interface'),
+          trailing: Icon(isEnglish ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: const Color(0xFF087F5B)),
+          onTap: () => onChanged(true))),
+        const SizedBox(height: 12),
+        Text(isEnglish
+          ? 'Some specialist tool labels are still being localized; code, file names, and programming keywords stay in their original form.'
+          : 'بعض تسميات الأدوات التخصصية ما زالت قيد الترجمة؛ تبقى الأكواد وأسماء الملفات والكلمات البرمجية بلغتها الأصلية.',
+          style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.5)),
+      ],
+    ),
+  );
+}
+
+class BilingualPair extends StatelessWidget {
+  const BilingualPair({super.key, required this.value, this.center = false, this.englishStyle, this.arabicStyle});
   final BilingualText value;
   final bool center;
   final TextStyle? englishStyle;
@@ -168,22 +224,14 @@ class BilingualPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.end,
-      children: [
-        Text(
-          value.en,
-          textDirection: TextDirection.ltr,
-          textAlign: center ? TextAlign.center : TextAlign.right,
-          style: englishStyle ?? const TextStyle(color: Colors.grey, fontSize: 12, height: 1.5),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value.ar,
-          textAlign: center ? TextAlign.center : TextAlign.right,
-          style: arabicStyle ?? const TextStyle(color: Color(0xFF243F34), fontSize: 14, height: 1.6),
-        ),
-      ],
+    final english = academyEnglish.value;
+    return Text(
+      english ? value.en : value.ar,
+      textDirection: english ? TextDirection.ltr : TextDirection.rtl,
+      textAlign: center ? TextAlign.center : (english ? TextAlign.left : TextAlign.right),
+      style: english
+        ? (englishStyle ?? const TextStyle(color: Colors.grey, fontSize: 13, height: 1.5))
+        : (arabicStyle ?? const TextStyle(color: Color(0xFF243F34), fontSize: 14, height: 1.6)),
     );
   }
 }
@@ -255,7 +303,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.school_rounded, color: Colors.white, size: 30),
                     SizedBox(width: 10),
-                    Text('أكاديمية البرمجة', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                    Text(academyEnglish.value ? 'Programming Academy' : 'أكاديمية البرمجة', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -293,7 +341,7 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  FilledButton(onPressed: () => onOpenLesson(nextLesson), child: const Text('ابدأ الدرس')),
+                  FilledButton(onPressed: () => onOpenLesson(nextLesson), child: const Text(academyEnglish.value ? 'Start lesson' : 'ابدأ الدرس')),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -326,9 +374,9 @@ class HomeScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('المكتبة الصورية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+                          Text(academyEnglish.value ? 'Visual library' : 'المكتبة الصورية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
                           SizedBox(height: 4),
-                          Text('رسومات ومخططات تشرح البرمجة بصرياً', textAlign: TextAlign.right, style: TextStyle(color: Colors.grey, fontSize: 12)),
+                          Text(academyEnglish.value ? 'Diagrams that explain programming visually' : 'رسومات ومخططات تشرح البرمجة بصرياً', textAlign: TextAlign.right, style: TextStyle(color: Colors.grey, fontSize: 12)),
                           SizedBox(height: 3),
                           Text('Visual programming library', textDirection: TextDirection.ltr, style: TextStyle(color: Color(0xFF087F5B), fontSize: 11)),
                         ],
@@ -444,11 +492,11 @@ class CourseCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(course.titleAr, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(academyEnglish.value ? course.titleEn : course.titleAr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               Text(course.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 8),
-              Text(course.description.ar, textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF52645C), height: 1.5, fontSize: 12)),
+              Text(academyEnglish.value ? course.description.en : course.description.ar, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF52645C), height: 1.5, fontSize: 12)),
               const SizedBox(height: 12),
               ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: ratio, minHeight: 6, backgroundColor: const Color(0xFFEAF0EC))),
               const SizedBox(height: 6),
@@ -473,7 +521,7 @@ class CoursesScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const Text('مسارات التعلم', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+          const Text(academyEnglish.value ? 'Learning paths' : 'مسارات التعلم', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
           const SizedBox(height: 4),
           const Text('Courses • English title, then Arabic meaning.', textDirection: TextDirection.ltr, style: TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 12),
@@ -497,20 +545,20 @@ class CourseDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: Text(course.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: AppBar(title: Text(academyEnglish.value ? course.titleEn : course.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: PageFrame(
           child: ListView(
             padding: const EdgeInsets.all(18),
             children: [
               BilingualPair(value: BilingualText(course.titleEn, course.description.ar)),
               const SizedBox(height: 18),
-              const Text('الموضوعات التي ستتعلمها', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const Text(academyEnglish.value ? 'What you will learn' : 'الموضوعات التي ستتعلمها', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
               ...course.topics.map((topic) => Padding(padding: const EdgeInsets.only(bottom: 10), child: BilingualPair(value: topic))),
               const SizedBox(height: 12),
-              const Text('الدروس المتاحة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const Text(academyEnglish.value ? 'Available lessons' : 'الدروس المتاحة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               ...course.lessons.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -683,10 +731,10 @@ class _LessonScreenState extends State<LessonScreen> {
   Widget build(BuildContext context) {
     final lesson = widget.lesson;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: academyEnglish.value ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(lesson.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Text(academyEnglish.value ? lesson.titleEn : lesson.titleAr, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             if (widget.alreadyCompleted || saved)
               const Padding(padding: EdgeInsetsDirectional.only(end: 16), child: Icon(Icons.verified, color: Color(0xFF087F5B))),
@@ -698,14 +746,14 @@ class _LessonScreenState extends State<LessonScreen> {
             children: [
               Text(lesson.titleEn, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 13)),
               const SizedBox(height: 5),
-              Text(lesson.titleAr, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
+              Text(academyEnglish.value ? lesson.titleEn : lesson.titleAr, textAlign: academyEnglish.value ? TextAlign.left : TextAlign.right, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF173B30))),
               const SizedBox(height: 8),
               Text(lesson.minutes.toString() + ' دقيقة', style: const TextStyle(color: Colors.grey)),
               const SizedBox(height: 14),
-              LessonSection(title: 'ملخص الدرس', child: BilingualPair(value: lesson.summary)),
+              LessonSection(title: academyEnglish.value ? 'Lesson summary' : 'ملخص الدرس', child: BilingualPair(value: lesson.summary)),
               const SizedBox(height: 12),
               LessonSection(
-                title: 'الشرح',
+                title: academyEnglish.value ? 'Explanation' : 'الشرح',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: lesson.explanations.map((item) => Padding(padding: const EdgeInsets.only(bottom: 13), child: BilingualPair(value: item))).toList(),
@@ -713,7 +761,7 @@ class _LessonScreenState extends State<LessonScreen> {
               ),
               const SizedBox(height: 12),
               LessonSection(
-                title: 'مثال برمجي • Code example',
+                title: academyEnglish.value ? 'Code example' : 'مثال برمجي • Code example',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

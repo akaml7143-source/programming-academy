@@ -198,4 +198,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2/30'), findsOneWidget);
   });
+
+  testWidgets('Language preference changes without clearing saved learning data', (tester) async {
+    const savedProject = '{"id":"keep-project","name":"Saved project","files":{"main.py":"print(1)"}}';
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'completed_lessons': <String>['python-01', 'dart-01'],
+      'academy_workspace_projects': <String>[savedProject],
+      'academy_toolbox_notes': <String>['ملاحظة محفوظة'],
+    });
+    await tester.pumpWidget(const AcademyApp(useNativePreview: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اللغة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('academy_language_english'), isTrue);
+    expect(prefs.getStringList('completed_lessons'), <String>['python-01', 'dart-01']);
+    expect(prefs.getStringList('academy_workspace_projects'), <String>[savedProject]);
+    expect(prefs.getStringList('academy_toolbox_notes'), <String>['ملاحظة محفوظة']);
+  });
 }
