@@ -604,8 +604,9 @@ class AcademyPreview extends StatelessWidget {
       _fullRuntimeOutput = academyUi('جارٍ إرسال البرنامج إلى محرك التنفيذ...');
       _fullRuntimeLanguage = '';
     });
-    final runtime = await _configuredRuntime();
+    Judge0RuntimeService? runtime;
     try {
+      runtime = await _configuredRuntime();
       final result = await runtime.run(
         fileName: _selectedFile,
         projectFiles: Map<String, String>.from(_files)..[_selectedFile] = source,
@@ -625,7 +626,7 @@ class AcademyPreview extends StatelessWidget {
         _fullRuntimeLanguage = '';
       });
     } finally {
-      runtime.close();
+      runtime?.close();
     }
   }
 
