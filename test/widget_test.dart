@@ -288,15 +288,9 @@ void main() {
     runModeButton.onPressed!.call();
     await tester.pumpAndSettle();
 
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is SelectableText &&
-            widget.data == 'ستظهر مخرجات البرنامج هنا.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('تشغيل'), findsOneWidget);
+    final selectedRunMode = tester.widget<flutter.FilledButton>(runModeControl);
+    expect(selectedRunMode.onPressed, isNull);
+    expect(find.byKey(const ValueKey<String>('python-run-button')), findsOneWidget);
   });
 
 
