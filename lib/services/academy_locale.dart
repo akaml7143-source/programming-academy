@@ -112,7 +112,7 @@ const Map<String, String> _academyEnglishUi = {
   "الخطوة التالية": "Next step",
   "اكتمل الكود": "Code complete",
   "ماذا يخزن المتغير؟": "What does a variable store?",
-  "ما وظيفة الشرط؟": "What is the purpose of a condition?",,
+  "ما وظيفة الشرط؟": "What is the purpose of a condition?",
   "مركز أدوات المطوّر": "Developer tools center",
   "محرر الأكواد الاحترافي": "Professional code editor",
   "محرر متعدد الملفات مع أرقام الأسطر والتلوين والإكمال التلقائي والبحث.": "Multi-file editor with line numbers, syntax highlighting, completion, and search.",
