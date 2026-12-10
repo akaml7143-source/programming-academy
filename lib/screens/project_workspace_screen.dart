@@ -233,7 +233,7 @@ button {
         content: TextField(
           autofocus: true,
           onChanged: (text) => name = text,
-          decoration: const InputDecoration(labelText: academyUi('اسم المشروع')),
+          decoration: InputDecoration(labelText: academyUi('اسم المشروع')),
         ),
         actions: [
           TextButton(

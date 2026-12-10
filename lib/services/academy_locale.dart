@@ -129,7 +129,7 @@ const Map<String, String> _academyEnglishUi = {
   "مكتبة المشاريع العملية": "Project library",
   "إدارة المشاريع متعددة الملفات المحفوظة محلياً على الجهاز.": "Manage multi-file projects saved locally on this device.",
   "الاختبارات والتحديات": "Tests and challenges",
-  "12 سؤالاً متدرجاً مع شرح فوري وحفظ أفضل نتيجة.": "30 progressive questions with explanations and a saved best score.",
+  "30 سؤالاً متدرجاً مع شرح فوري وحفظ أفضل نتيجة.": "30 progressive questions with explanations and a saved best score.",
   "دفتر الملاحظات": "Notes",
   "أضف ملاحظاتك وعدّلها واحذفها؛ تحفظ محلياً.": "Add, edit, and delete notes; saved locally.",
   "التعلم دون إنترنت": "Offline learning",
@@ -137,8 +137,7 @@ const Map<String, String> _academyEnglishUi = {
   "بناء APK": "Build APK",
   "هذا المسار يبني تطبيق الأكاديمية نفسه بعد رفع التحديث إلى GitHub. بعد نجاح الفحص والاختبارات يظهر ملف APK في صفحة Actions. بناء مشاريع Flutter التي تنشئها أنت داخل التطبيق يحتاج خدمة بناء منفصلة ولم يُفعّل بعد.": "This workflow builds the Academy app after changes are pushed to GitHub. The APK appears in Actions after checks pass. Building learner-created Flutter apps requires a separate build service and is not enabled.",
   "محتوى الدروس": "Learning content",
-  "محتوى الدروس والبيانات المضمّنة في نسخة التطبيق متاح محلياً دون اتصال. خدمات البناء وأي خدمة خارجية تحتاج اتصالاً بالإنترنت.": "Bundled lessons and data are available locally without a connection. Build workflows and external services require internet access."
-
+  "محتوى الدروس والبيانات المضمّنة في نسخة التطبيق متاح محلياً دون اتصال. خدمات البناء وأي خدمة خارجية تحتاج اتصالاً بالإنترنت.": "Bundled lessons and data are available locally without a connection. Build workflows and external services require internet access.",
   "مشروع": "Project",
   "مشروع بدون اسم": "Untitled project",
   "ملاحظاتي المحفوظة": "Saved notes",
