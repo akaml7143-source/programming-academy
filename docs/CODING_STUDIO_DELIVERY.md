@@ -42,7 +42,7 @@ This document distinguishes implemented behavior from limited or unavailable cap
 
 User code has no arbitrary system shell, user file, or network access. Time, step, source-size, and output limits apply to the restricted teaching interpreters. Never label text rendering as code execution, the experimental Flutter view as a full simulator, or the Academy APK as a learner-project APK.
 
-Build #110 passed: the restricted Python interpreter tests, Flutter analysis, Flutter tests, Android release APK packaging, and artifact upload all completed successfully. Physical Android device installation and interaction remain unverified.
+Build #116 passed: the restricted Python interpreter tests, Flutter analysis, Flutter tests, Android release APK packaging, and artifact upload all completed successfully. Physical Android device installation and interaction remain unverified.
 
 
 ## Precise runtime and preview support matrix — current release candidate
@@ -71,8 +71,8 @@ The existing local preference keys and project data schema are retained: `comple
 
 ## Release-candidate verification — build #110
 
-- Build #110 completed successfully for commit `26b626794090743b4de1ecf66a494b50450ae68c`.
+- Build #116 completed successfully for commit `26b626794090743b4de1ecf66a494b50450ae68c`.
 - Python teaching-interpreter tests, Flutter analysis, Flutter tests, Android release APK packaging, and artifact upload passed in GitHub Actions.
 - The workflow artifact is `programming-academy-android`; this is the Academy app APK, not a learner-project APK.
-- The current UI pass extends Arabic/English coverage across the developer toolbox, editor controls, Dart runner messages, lesson/progress views, and the visual library. User-authored code, filenames, notes, and saved project names remain unchanged when the interface language changes.
-- Build #110 does not prove installation or behavior on a physical Android device, and does not prove airplane-mode behavior. Those remain unverified until device testing.
+- The current UI pass extends Arabic/English coverage across the developer toolbox, editor controls, interpreter diagnostics, preview messages, lesson/progress views, and the visual library. Python and Dart runtime error messages are translated in the selected interface language. User-authored code, filenames, notes, and saved project names remain unchanged when the interface language changes.
+- Build #116 does not prove installation or behavior on a physical Android device, and does not prove airplane-mode behavior. Those remain unverified until device testing.

@@ -7,8 +7,17 @@ final ValueNotifier<bool> academyEnglish = ValueNotifier<bool>(false);
 String academyText(String arabic, String english) =>
     academyEnglish.value ? english : arabic;
 
-String academyUi(String arabic) =>
-    academyEnglish.value ? (_academyEnglishUi[arabic] ?? arabic) : arabic;
+String academyUi(String arabic) {
+  if (!academyEnglish.value) return arabic;
+  final exact = _academyEnglishUi[arabic];
+  if (exact != null) return exact;
+  for (final entry in _academyEnglishPrefixes.entries) {
+    if (arabic.startsWith(entry.key)) {
+      return '${entry.value}${arabic.substring(entry.key.length)}';
+    }
+  }
+  return arabic;
+}
 
 class AcademyUiText extends flutter.StatelessWidget {
   const AcademyUiText(this.arabic, {
@@ -325,4 +334,57 @@ const Map<String, String> _academyEnglishUi = {
   "اكتب كوداً لعرضه داخل الهاتف.": "Type code to display it inside the phone.",
   "معاينة Flutter التجريبية": "Experimental Flutter preview",
   "معاينة مباشرة": "Live preview",
+  "تجاوز البرنامج الحد المسموح من خطوات التنفيذ.": "The program exceeded the allowed execution-step limit.",
+  "أوقف المستخدم تنفيذ البرنامج.": "Execution was stopped by the user.",
+  "انتهى الوقت المسموح لتنفيذ البرنامج.": "The allowed execution time expired.",
+  "حلقة range كبيرة جداً؛ الحد الأقصى 10000 عنصر.": "The range is too large; the limit is 10,000 items.",
+  "عدد عناصر print كبير جداً.": "Too many values were passed to print().",
+  "وصل البرنامج إلى الحد الأقصى للمخرجات.": "The program reached the output limit.",
+  "النص الناتج كبير جداً.": "The resulting text is too large.",
+  "العدد الناتج كبير جداً.": "The resulting number is too large.",
+  "مجموعة البيانات أكبر من الحد المسموح.": "The data collection exceeds the allowed limit.",
+  "اسم المتغير غير مسموح.": "This variable name is not allowed.",
+  "الكود يحتوي على تعليمات أكثر من الحد المسموح.": "The code contains more instructions than allowed.",
+  "اكتمل تنفيذ البرنامج.": "Program execution completed.",
+  "لا يمكن توزيع هذه القيمة على المتغيرات.": "This value cannot be unpacked into the variables.",
+  "عدد القيم لا يطابق عدد المتغيرات.": "The number of values does not match the number of variables.",
+  "التعديل متاح للقوائم والقواميس فقط.": "Assignment is only supported for lists and dictionaries.",
+  "نوع الإسناد هذا غير متاح في المختبر.": "This assignment form is not supported in the lab.",
+  "الإسناد المختصر متاح للمتغيرات فقط.": "Augmented assignment is only supported for variables.",
+  "العملية أو المتغير غير متاح.": "This operation or variable is not available.",
+  "حلقة for تقبل مجموعة صغيرة أو range حتى 10000 عنصر.": "A for loop accepts a small collection or a range of up to 10,000 items.",
+  "تجاوزت حلقة while الحد الأقصى للتكرار.": "The while loop exceeded the maximum iteration limit.",
+  "هذا النوع من معاملات الدوال غير مدعوم حالياً.": "This type of function parameter is not supported yet.",
+  "استخدم معاملات الدالة بالترتيب.": "Pass function arguments in order.",
+  "عدد المعاملات أو عمق استدعاء الدالة تجاوز الحد.": "The argument count or function-call depth exceeded the limit.",
+  "المعاملات الموسعة غير متاحة.": "Expanded arguments are not supported.",
+  "input يقبل رسالة واحدة فقط.": "input() accepts only one prompt.",
+  "هذه الدالة أو الخاصية غير متاحة.": "This function or property is not available.",
+  "get متاحة للقواميس فقط، وتقبل مفتاحاً وقيمة افتراضية.": "get() is only available for dictionaries and accepts a key and optional default value.",
+  "لا يمكن تشغيل هذا النوع من الاستدعاءات.": "This kind of function call is not supported.",
+  "هذه العملية غير متاحة؛ الأسس غير مدعومة.": "This operation is not supported; exponentiation is unavailable.",
+  "الأس كبير جداً في المختبر التعليمي.": "The exponent is too large for the teaching lab.",
+  "العدد الناتج عن الأس كبير جداً.": "The exponentiation result is too large.",
+  "حجم النص أو القائمة بعد الضرب كبير جداً.": "The resulting text or list is too large after multiplication.",
+  "هذه العملية غير متاحة.": "This operation is not available.",
+  "نوع المقارنة هذا غير متاح.": "This comparison type is not supported.",
+  "الفهرسة متاحة للقوائم والنصوص والقواميس فقط.": "Indexing is only available for lists, strings, and dictionaries.",
+  "تنسيق النص غير مدعوم.": "This string-formatting operation is not supported.",
+  "اكتب كود Dart أولاً.": "Enter Dart code first.",
+  "لا يسمح باستيراد هذه المكتبات أو ملفات المشروع الخارجية في مختبر Dart.": "Imports of these libraries or external project files are blocked in the Dart lab.",
+  "أوقف المختبر البرنامج لأنه تجاوز حد خطوات التنفيذ.": "The lab stopped the program because it exceeded the execution-step limit.",
+  "انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.": "The time limit was reached. Check loops and lengthy operations.",
+  "اكتمل التنفيذ. لم يطبع البرنامج أي مخرجات.": "Execution completed. The program produced no output.",
+  "زر": "Button",
+};
+
+const Map<String, String> _academyEnglishPrefixes = {
+  'خطأ صياغة في السطر ': 'Syntax error on line ',
+  'هذه التعليمة غير متاحة: ': 'This statement is not supported: ',
+  'الدالة غير معروفة أو غير مسموحة: ': 'Unknown or disallowed function: ',
+  'المتغير غير معرّف: ': 'Undefined variable: ',
+  'هذا التعبير غير متاح: ': 'This expression is not supported: ',
+  'تعذّر تشغيل الكود:\\n': 'Could not run code:\\n',
+  'تعذّر تحديث المعاينة: ': 'Could not update the preview: ',
+  'تم الضغط على: ': 'Pressed: ',
 };

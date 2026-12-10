@@ -202,7 +202,7 @@ A stage is not complete merely because its pages were opened. It is complete whe
 
 ## Implementation status | حالة التنفيذ
 
-- Implemented now: eight learning paths, 64 bilingual lessons, saved local progress, searchable bilingual glossary, multi-file code workspace, progressive lesson-code walkthrough, restricted Python and Dart interpreters, live WebView preview for web code, an experimental Flutter preview, and 31 locally rendered offline diagrams.
+- Implemented now: eight learning paths, 64 bilingual lessons, saved local progress, searchable bilingual glossary, multi-file code workspace, progressive lesson-code walkthrough, restricted Python and Dart interpreters, live WebView preview for web code, an experimental Flutter preview, and 59 locally rendered offline diagrams.
 - المنفذ حالياً: ثمانية مسارات، و64 درساً ثنائي اللغة، وحفظ التقدم محلياً، وقاموس ثنائي اللغة قابل للبحث، ومساحة عمل متعددة الملفات، وشرح الكود خطوة بخطوة، ومفسرا Python وDart محدودان، ومعاينة WebView حية لكود الويب، ومعاينة Flutter تجريبية، و31 مخططاً مرئياً محلياً يعمل دون إنترنت.
 - Still planned: expanding the lesson catalogue beyond this substantial batch, full language SDK/emulator compatibility, deeper hands-on capstone projects, spaced-review scheduling, cloud backup/synchronization, and complete device-based release verification.
 - ما زال ضمن التطوير: إضافة دروس أكثر من هذه الدفعة الموسعة، ودعم أدوات التشغيل الكاملة للغات ومحاكي Flutter شامل، ومشاريع تخرج تطبيقية أعمق، وجدولة مراجعة متباعدة، ونسخ احتياطي ومزامنة سحابية، والتحقق النهائي على الأجهزة الفعلية.
