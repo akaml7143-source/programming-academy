@@ -231,6 +231,8 @@ button {
         ..addListener(_onChanged);
       _showFlutter = false;
       _showSourceInPhone = true;
+      _showPythonUiPreview = false;
+      _pythonUiPreview = null;
       _console = '';
     });
   }
@@ -1123,14 +1125,6 @@ class AcademyPreview extends StatelessWidget {
         child: UniversalAppPreview(source: _pythonUiPreview!),
       );
     }
-    final universalFile = _universalPreviewFile;
-    if (universalFile != null) {
-      return _deviceFrame(
-        fileLabel: universalFile.key,
-        footer: academyUi('مخطط واجهة موحد؛ لا يشغّل ملفات اللغة الأخرى'),
-        child: UniversalAppPreview(source: universalFile.value),
-      );
-    }
     if (_showFlutter || _flutterPreviewClassName != null) {
       return _deviceFrame(
         fileLabel: _selectedFile.toLowerCase().endsWith('.dart')
@@ -1206,7 +1200,9 @@ class AcademyPreview extends StatelessWidget {
             Expanded(
               child: _showSourceInPhone
                   ? _phoneSourceBody()
-                  : Padding(
+                  : _showPythonUiPreview && _pythonUiPreview != null
+                      ? UniversalAppPreview(source: _pythonUiPreview!)
+                      : Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1316,16 +1312,28 @@ class AcademyPreview extends StatelessWidget {
         path.endsWith('.css') ||
         path.endsWith('.js') ||
         path.endsWith('.mjs');
-    if (!isWebSource) return _sourcePreview();
+    if (isWebSource) {
+      final document = _webDocument();
+      return _deviceFrame(
+        fileLabel: _selectedFile,
+        footer: academyUi('معاينة مباشرة'),
+        child: widget.useNativePreview
+            ? LiveWebPreview(source: document)
+            : SafeHtmlPreview(source: document),
+      );
+    }
+
+    final universalFile = _universalPreviewFile;
+    if (universalFile != null) {
+      return _deviceFrame(
+        fileLabel: universalFile.key,
+        footer: academyUi('مخطط واجهة موحد؛ لا يشغّل ملفات اللغة الأخرى'),
+        child: UniversalAppPreview(source: universalFile.value),
+      );
+    }
+    return _sourcePreview();
 
     final document = _webDocument();
-    return _deviceFrame(
-      fileLabel: _selectedFile,
-      footer: academyUi('معاينة مباشرة'),
-      child: widget.useNativePreview
-          ? LiveWebPreview(source: document)
-          : SafeHtmlPreview(source: document),
-    );
   }
 
   @override
