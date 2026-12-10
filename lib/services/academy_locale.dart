@@ -376,6 +376,7 @@ const Map<String, String> _academyEnglishUi = {
   "انتهى الوقت المسموح. افحص الحلقات والعمليات الطويلة.": "The time limit was reached. Check loops and lengthy operations.",
   "اكتمل التنفيذ. لم يطبع البرنامج أي مخرجات.": "Execution completed. The program produced no output.",
   "تعذّر تشغيل الكود:": "Could not run code:",
+  "الكود أطول من الحد المسموح (20000 حرف).": "The code exceeds the 20,000-character limit.",
   "زر": "Button",
 };
 

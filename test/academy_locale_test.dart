@@ -25,6 +25,10 @@ void main() {
       academyUi('اكتمل تنفيذ البرنامج.'),
       'Program execution completed.',
     );
+    expect(
+      academyUi('الكود أطول من الحد المسموح (20000 حرف).'),
+      'The code exceeds the 20,000-character limit.',
+    );
   });
 
   test('translates dynamic Python interpreter diagnostics and keeps details', () {

@@ -1147,6 +1147,12 @@ class AcademyPreview extends StatelessWidget {
   void dispose() {
     _saveTimer?.cancel();
     _pythonSubscription?.cancel();
+    if (_pythonRunning) {
+      // Do not leave the Python worker waiting for input after this screen closes.
+      unawaited(
+        PythonRuntimeService.instance.cancel().catchError((Object _) {}),
+      );
+    }
     _pythonInput.dispose();
     if (!_loading) {
       // Save the latest editor buffer before disposing the controller.

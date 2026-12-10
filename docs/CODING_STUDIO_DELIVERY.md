@@ -8,7 +8,7 @@ This document distinguishes implemented behavior from limited or unavailable cap
 - Editor: syntax highlighting, line numbers, folding gutter, language-aware completion words, find/replace, indentation increase/decrease, line duplication, trailing-space cleanup, copy, and local autosave.
 - Projects: multiple HTML, CSS, JavaScript, Dart, and Python files; create, add, delete, switch, reopen, and export JSON.
 - Guided lessons reveal code chunks one step at a time, retain the completed code above, and show a progressive preview. HTML/CSS/JavaScript lessons use the in-app WebView; non-web lessons show clearly labelled reference output, while Flutter lessons show an illustrative mock screen.\n- Web preview: Android WebView with a restrictive Content Security Policy blocking network connections, frames, and form submission. It is a preview surface only; it does not build APK files.
-- Python: embedded educational runtime with an AST allow-listed interpreter supporting a limited subset, interactive input(), print(), basic values, arithmetic, conditions, bounded loops, simple functions, and dictionary get().
+- Python: embedded educational runtime with an AST allow-listed interpreter supporting a limited subset, interactive input(), print(), basic values, arithmetic, conditions, bounded loops, simple functions, and dictionary get(). An active run is cancelled when the learner leaves the workspace.
 - Dart: D4rt interpreter with time/step limits and no user filesystem imports.
 - Challenges: 30 offline questions with explanations, progress, and saved best score. The tools screen reports the same count.
 - Local lesson progress, drafts, projects, and notes.
