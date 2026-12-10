@@ -185,7 +185,6 @@ const Map<String, String> _academyEnglishUi = {
   "اختيار محرك اللغة": "Choose language engine",
   "تلقائي حسب امتداد الملف": "Automatic by file extension",
   "تعذّر تحميل قائمة المحركات. تحقق من الاتصال أو إعدادات الخادم.": "Could not load the engine list. Check the connection or server settings.",
-  "إعادة المحاولة": "Retry",
   "تشغيل بالمحرك الكامل": "Run with full engine",
   "مدخلات البرنامج (stdin)": "Program input (stdin)",
   "رابط محرك التنفيذ (Judge0)": "Execution engine URL (Judge0)",
